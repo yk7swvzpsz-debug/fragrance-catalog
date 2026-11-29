@@ -29,13 +29,16 @@ function table(rows) {
 
 const empty = parseSettings(null);
 check('missing table keeps defaults', empty.siteTitle === 'Fragrance Catalog' && empty.tabs.men === 'Men' && empty.tabs.sold === 'Sold');
+check('missing table shows the Sold tab', empty.showSoldTab === true);
 
 const blanks = parseSettings(table([
   ['Site title', ''],
   ['Tab: Men', '   '],
+  ['Show Sold tab', ''],
   ['How to use', 'ignore me']
 ]));
 check('blank values keep defaults', blanks.siteTitle === 'Fragrance Catalog' && blanks.tabs.men === 'Men');
+check('blank Show Sold tab stays visible', blanks.showSoldTab === true);
 check('unknown keys are ignored', blanks.tabs.women === 'Women');
 
 const custom = parseSettings(table([
@@ -60,6 +63,24 @@ const alt = parseSettings(table([
   ['tab men', 'Mens']
 ]));
 check('title and tab men aliases work', alt.siteTitle === 'Alt Title' && alt.tabs.men === 'Mens');
+
+const showYes = parseSettings(table([
+  ['Show Sold tab', 'Yes'],
+  ['show sold', 'YES']
+]));
+check('Yes leaves the Sold tab visible', showYes.showSoldTab === true);
+
+const showNo = parseSettings(table([['Show Sold tab', 'No']]));
+check('No hides the Sold tab', showNo.showSoldTab === false);
+
+const showHide = parseSettings(table([['  SHOW SOLD TAB ', '  Hide  ']]));
+check('Hide hides the Sold tab, key match is trimmed and case-insensitive', showHide.showSoldTab === false);
+
+const showPaddedNo = parseSettings(table([['show sold tab', ' no ']]));
+check('padded no hides the Sold tab', showPaddedNo.showSoldTab === false);
+
+const showOther = parseSettings(table([['Show Sold tab', 'maybe']]));
+check('other non-blank values leave the Sold tab visible', showOther.showSoldTab === true);
 
 if (failed) {
   console.error(failed + ' check(s) failed');

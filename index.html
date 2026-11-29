@@ -320,7 +320,7 @@ body.dark .modal-nav { background: rgba(0,0,0,0.8); border-color: #555; color: #
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.11.28.1";
+const SITE_VERSION = "2026.11.28.2";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -400,22 +400,27 @@ try {
 
 let inventory = [];
 let inventoryLoaded = false;
+let currentFilter = "all";
+let siteSettings = null;
 
 const SHEET_ID = '1qbzipee61G8YtRI9JAKAmtv7PNl7CtKWYD_xeKu_-cc';
 
 const DEFAULT_SETTINGS = {
   siteTitle: 'Fragrance Catalog',
-  tabs: { all: 'All', men: 'Men', women: 'Women', unisex: 'Unisex', sold: 'Sold' }
+  tabs: { all: 'All', men: 'Men', women: 'Women', unisex: 'Unisex', sold: 'Sold' },
+  showSoldTab: true
 };
 
 function parseSettings(table) {
   const defaults = {
     siteTitle: 'Fragrance Catalog',
-    tabs: { all: 'All', men: 'Men', women: 'Women', unisex: 'Unisex', sold: 'Sold' }
+    tabs: { all: 'All', men: 'Men', women: 'Women', unisex: 'Unisex', sold: 'Sold' },
+    showSoldTab: true
   };
   const settings = {
     siteTitle: defaults.siteTitle,
-    tabs: Object.assign({}, defaults.tabs)
+    tabs: Object.assign({}, defaults.tabs),
+    showSoldTab: defaults.showSoldTab
   };
   const rows = (table && table.rows) || [];
   const map = {};
@@ -434,11 +439,17 @@ function parseSettings(table) {
     const val = map['tab: ' + key] || map['tab ' + key] || '';
     if (val) settings.tabs[key] = val;
   }
+  const showSold = map['show sold tab'] || map['show sold'] || '';
+  if (showSold) {
+    const v = showSold.toLowerCase();
+    settings.showSoldTab = !(v === 'no' || v === 'hide');
+  }
   return settings;
 }
 
 function applySettings(settings) {
   const safe = settings || parseSettings(null);
+  siteSettings = safe;
   const title = safe.siteTitle || DEFAULT_SETTINGS.siteTitle;
   document.title = title;
   const heading = document.querySelector('header h1');
@@ -449,6 +460,18 @@ function applySettings(settings) {
     const key = tab.dataset.filter;
     if (safe.tabs[key]) tab.textContent = safe.tabs[key];
   });
+  const soldTab = document.querySelector('.tab[data-filter="sold"]');
+  if (soldTab) soldTab.style.display = safe.showSoldTab ? '' : 'none';
+  if (!safe.showSoldTab && currentFilter === 'sold') {
+    currentFilter = 'all';
+    document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
+      tab.classList.toggle('active', tab.dataset.filter === 'all');
+    });
+  }
+  if (!safe.showSoldTab && typeof closeModal === 'function' && typeof modalItem !== 'undefined' && modalItem && modalItem.qty === 0) {
+    closeModal();
+  }
+  if (inventoryLoaded) render();
 }
 
 function loadSheetJsonp(sheetName, handlerName, onTable, onError) {
@@ -609,8 +632,6 @@ function toggleTheme() {
   document.body.classList.toggle("dark");
 }
 
-let currentFilter = "all";
-
 function escAttr(value) {
   return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
@@ -690,8 +711,11 @@ function navModal(dir) {
 function getFiltered() {
   const query = (document.getElementById("search")?.value || "").toLowerCase().trim();
   const sortBy = document.getElementById("sort")?.value || "default";
+  const hideSold = siteSettings && siteSettings.showSoldTab === false;
+  const filter = (hideSold && currentFilter === "sold") ? "all" : currentFilter;
   let result = inventory.filter(item => {
-    const matchesFilter = currentFilter === "all" || (currentFilter === "sold" ? item.qty === 0 : item.gender === currentFilter);
+    if (hideSold && item.qty === 0) return false;
+    const matchesFilter = filter === "all" || (filter === "sold" ? item.qty === 0 : item.gender === filter);
     const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
     const matchesUpon = sortBy !== "upon-request" || item.uponRequest;
     return matchesFilter && matchesSearch && matchesUpon;

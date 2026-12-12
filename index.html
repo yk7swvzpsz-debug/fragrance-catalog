@@ -250,6 +250,11 @@ body.dark .modal-nav { background: rgba(0,0,0,0.8); border-color: #555; color: #
 .pc::before{bottom:100%}
 .pc::after{top:100%}
 .pc[hidden]{display:none}
+/* While the pop-up is open: dark page background + dark tint above/below it, so the iPhone
+   Safari status-bar strip matches the dark backdrop. Removed again when the pop-up closes. */
+html.pc-open, html.pc-open body, html.pc-open body.dark { background: #151515; }
+html.pc-open .pc::before, html.pc-open .pc::after { top: auto; bottom: 100%; height: 100vh; height: 100lvh; background: #151515; }
+html.pc-open .pc::after { top: 100%; bottom: auto; }
 .pc:focus{outline:none}
 .pc.is-open{opacity:1;transition:opacity .3s cubic-bezier(.22,.61,.36,1)}
 .pc-fig{margin:0;width:100%;transform:scale(.96);transition:transform .3s ease-out}
@@ -385,7 +390,7 @@ body.dark .card.pc-land{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 10px 30px rg
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.12.12.3";
+const SITE_VERSION = "2026.12.12.4";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -998,11 +1003,48 @@ const pcCarousel = (function () {
       document.body.classList.add("modal-open");
     }
     lb.hidden = false;
+    setPopupChrome(true);
     renderAll(false, false);
     requestAnimationFrame(function () { requestAnimationFrame(function () { lb.classList.add("is-open"); }); });
     lb.focus({ preventScroll: true });
   }
 
+  // iPhone Safari tints the strip behind the clock/battery from the page background /
+  // theme-color. Make it the backdrop color (#151515) while the pop-up is open and put
+  // everything back (theme-color removed if the page had none) once it closes.
+  // Let the fixed backdrop extend under the status bar while open (viewport-fit=cover).
+  // The page behind is scroll-locked and fully covered, so its layout is not affected visibly.
+  const viewportMeta = document.querySelector('meta[name="viewport"]');
+  const viewportOrig = viewportMeta ? viewportMeta.getAttribute("content") : null;
+  function setViewportCover(on) {
+    if (!viewportMeta) return;
+    if (on) {
+      if (!/viewport-fit\s*=\s*cover/.test(viewportOrig || "")) viewportMeta.setAttribute("content", (viewportOrig ? viewportOrig + ", " : "") + "viewport-fit=cover");
+    } else if (viewportOrig !== null) viewportMeta.setAttribute("content", viewportOrig);
+  }
+  const themeMetaExisted = !!document.querySelector('meta[name="theme-color"]');
+  function setPopupChrome(on) {
+    const root = document.documentElement;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (on) {
+      if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "theme-color"); document.head.appendChild(meta); }
+      if (!meta.hasAttribute("data-pc-prev")) meta.setAttribute("data-pc-prev", meta.getAttribute("content") || "");
+      meta.setAttribute("content", "#151515");
+      root.classList.add("pc-open");
+      setViewportCover(true);
+    } else {
+      root.classList.remove("pc-open");
+      setViewportCover(false);
+      if (meta) {
+        if (!themeMetaExisted) meta.remove();
+        else {
+          const prev = meta.getAttribute("data-pc-prev");
+          if (prev) meta.setAttribute("content", prev); else meta.removeAttribute("content");
+          meta.removeAttribute("data-pc-prev");
+        }
+      }
+    }
+  }
   function lockedOffset() { return -(parseFloat(document.body.style.top) || 0); }
   function unlockAt(y) {
     const root = document.documentElement;
@@ -1052,6 +1094,7 @@ const pcCarousel = (function () {
   function finish() {
     lb.hidden = true;
     lb.classList.remove("is-open");
+    setPopupChrome(false);
     unlockAt(landY);
     closing = false;
     if (landCard) glow(landCard);
@@ -1075,6 +1118,7 @@ const pcCarousel = (function () {
     closing = false; landCard = null; landY = scrollY;
     lb.hidden = true;
     lb.classList.remove("is-open");
+    setPopupChrome(false);
     unlockAt(scrollY);
   }
 

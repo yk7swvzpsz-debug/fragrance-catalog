@@ -257,6 +257,7 @@ body.dark .modal-nav { background: rgba(0,0,0,0.8); border-color: #555; color: #
    the backdrop fade, so the iPhone Safari status-bar strip matches it. Eases back on close. */
 html.pc-open, html.pc-open:has(body.dark), html.pc-open body, html.pc-open body.dark { background: #151515; }
 html.pc-instant, html.pc-instant body { transition: none !important; }
+html.pc-open, html.pc-open body { overscroll-behavior-x: none; }
 html.pc-open .pc::before, html.pc-open .pc::after { top: auto; bottom: 100%; height: 100vh; height: 100lvh; background: #151515; }
 html.pc-open .pc::after { top: 100%; bottom: auto; }
 .pc:focus{outline:none}
@@ -315,10 +316,28 @@ body.dark .pc-notes dd{color:#cfcfcf}
   .pc-fig,.pc.is-open .pc-fig{transform:none}
   .pc-dots-track,.pc-dot{transition:none}
 }
+/* smooth swipe: native horizontal scrolling with snap; cards ride the scroll, JS only tilts them */
+.pc-scroll{position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:none;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;outline:none;cursor:grab}
+.pc-scroll::-webkit-scrollbar{display:none}
+.pc-scroll.is-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.pc-track{position:relative;height:100%;display:flex;box-sizing:content-box;padding:0 calc(50% - var(--sw,160px) / 2)}
+.pc-slot{perspective:1400px;position:relative;flex:0 0 var(--sw,320px);width:var(--sw,320px);height:100%;scroll-snap-align:center;scroll-snap-stop:always}
+.pc-slot>.pc-card{position:absolute;top:8px;left:50%;margin-left:calc(var(--cw) / -2);transition:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pc-slot>.pc-card.is-center{cursor:default}
 /* soft glow on the card the carousel closed on */
 .card.pc-land{box-shadow:0 0 0 2px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.16);transition:box-shadow .3s ease-out}
 .card.pc-fade{transition:box-shadow 1.2s ease-out}
 body.dark .card.pc-land{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 10px 30px rgba(0,0,0,.5)}
+/* back to top button */
+.to-top{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(28,28,30,.52);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transform:scale(.7);pointer-events:none;transition:opacity .25s ease,transform .25s cubic-bezier(.22,.61,.36,1),background-color .15s;-webkit-tap-highlight-color:transparent}
+.to-top.is-visible{opacity:1;transform:scale(1);pointer-events:auto}
+.to-top svg{width:22px;height:22px;margin-top:-1px}
+.to-top:active{background:rgba(28,28,30,.7)}
+.to-top:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.dark .to-top{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26);color:#fff}
+body.modal-open .to-top,body:has(#addtohome-page[style*="display: block"]) .to-top,body:has(#addtohome-page[style*="display:block"]) .to-top{opacity:0 !important;pointer-events:none !important}
+@media (min-width:760px){ .to-top{right:calc(28px + env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px))} }
+@media (prefers-reduced-motion: reduce){ .to-top{transition:opacity .15s ease} .to-top,.to-top.is-visible{transform:none} }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -394,7 +413,7 @@ body.dark .card.pc-land{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 10px 30px rg
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.12.12.5";
+const SITE_VERSION = "2026.12.12.7";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -807,6 +826,9 @@ function preloadImage(url) {
 }
 
 // Product pop-up: a swipe carousel through the cards currently shown in the grid.
+// Swiping uses the browser's own horizontal scrolling with snap points, so the finger,
+// momentum and snapping are handled natively (like a normal scroll). Each item is a
+// snap slot; its card is tilted/scaled/dimmed from the scroll position once per frame.
 const pcCarousel = (function () {
   const lb = document.getElementById("modal");
   const stage = document.getElementById("pc-stage");
@@ -819,14 +841,20 @@ const pcCarousel = (function () {
   const nextBtn = lb.querySelector(".pc-next");
   lb.tabIndex = -1;
   let list = [], N = 0, index = 0, openIndex = 0, opener = null, scrollY = 0;
-  let closing = false, closeTimer = null, snapTimer = null, animating = false;
+  let closing = false, closeTimer = null;
 
   function el(tag, cls, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
   function fullTitle(item) { return item.concentration ? item.name + " " + item.concentration : item.name; }
+  function reduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
-  // five cards: slots -2..2 around the current item
-  const cards = [];
-  for (let s = -2; s <= 2; s++) {
+  const scroller = el("div", "pc-scroll");
+  scroller.tabIndex = -1;
+  const track = el("div", "pc-track", scroller);
+  stage.insertBefore(scroller, stage.firstChild);
+  let slots = []; // { slot, card: {el, img, ...}, item index }
+  let stepW = 1, maxScroll = 0;
+
+  function makeCard() {
     const c = el("div", "pc-card");
     c.setAttribute("aria-hidden", "true");
     const photo = el("div", "pc-photo", c);
@@ -838,13 +866,116 @@ const pcCarousel = (function () {
     const name = el("div", "pc-name", info);
     const meta = el("div", "pc-meta", info);
     const notes = el("dl", "pc-notes", info);
+    const card = { el: c, img: img, sold: sold, badge: badge, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
     img.addEventListener("error", function () {
-      const card = cards.find(function (k) { return k.img === img; });
-      if (card && card.item && img.getAttribute("src") !== card.item.img) img.setAttribute("src", card.item.img);
+      if (card.item && img.getAttribute("src") !== card.item.img && img.getAttribute("src") !== cardImageUrl(card.item.img)) img.setAttribute("src", card.item.img);
     });
-    stage.appendChild(c);
-    cards.push({ el: c, img: img, sold: sold, badge: badge, info: info, brand: brand, name: name, meta: meta, notes: notes, slot: s, item: null });
+    return card;
   }
+  function priceHtml(item) {
+    if (item.retail) return '<span class="retail">$' + item.retail + '</span>' + (item.sale ? '<span class="sale">$' + item.sale + '</span>' : "");
+    if (item.sale) return '<span class="sale">$' + item.sale + '</span>';
+    return "";
+  }
+  function fillCard(card, i) {
+    const item = list[i];
+    card.i = i;
+    card.item = item;
+    card.full = false;
+    card.img.setAttribute("src", cardImageUrl(item.img)); // small thumbnail while moving
+    card.img.alt = item.brand + " " + fullTitle(item);
+    card.sold.style.display = item.qty === 0 ? "block" : "none";
+    card.badge.hidden = !item.uponRequest;
+    card.brand.textContent = item.brand;
+    card.name.textContent = fullTitle(item);
+    card.meta.innerHTML = (item.size ? '<span class="pc-size">' + escAttr(item.size) + '</span>' : "") + priceHtml(item);
+    const rows = [["Top", item.notes.top], ["Heart", item.notes.heart], ["Base", item.notes.base]].filter(function (r) { return r[1]; });
+    card.notes.innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + escAttr(r[1]) + "</dd>"; }).join("");
+    card.notes.hidden = rows.length === 0;
+    card.info.scrollTop = 0;
+  }
+  function buildSlots() {
+    track.innerHTML = "";
+    slots = [];
+    for (let i = 0; i < N; i++) {
+      const slot = el("div", "pc-slot", track);
+      slots.push({ slot: slot, card: null, i: i });
+    }
+  }
+  // keep real cards only near the current position (window of 7); far slots stay empty
+  function ensureCards(center) {
+    for (let k = 0; k < N; k++) {
+      const s = slots[k];
+      const near = Math.abs(k - center) <= 3;
+      if (near && !s.card) {
+        s.card = makeCard();
+        fillCard(s.card, k);
+        s.slot.appendChild(s.card.el);
+      } else if (!near && s.card && Math.abs(k - center) > 5) {
+        s.slot.removeChild(s.card.el);
+        s.card = null;
+      }
+    }
+  }
+  // centered card (and its immediate neighbors once settled): swap the thumbnail for the full photo, decoded off the main thread
+  function upgrade(card) {
+    if (!card || !card.item || card.full) return;
+    const item = card.item;
+    const thumb = cardImageUrl(item.img);
+    if (thumb === item.img) { card.full = true; return; }
+    card.full = true;
+    const loader = preloadImage(item.img);
+    const done = function () {
+      if (card.item !== item || !loader.naturalWidth) return;
+      card.img.setAttribute("src", item.img);
+    };
+    const ready = function () { if (loader.decode) loader.decode().then(done, done); else done(); };
+    if (loader.complete && loader.naturalWidth) ready(); else loader.addEventListener("load", ready, { once: true });
+  }
+
+  function measure() {
+    const first = slots[0] && slots[0].slot;
+    if (!first) return;
+    const card = slots.map(function (s) { return s.card; }).find(Boolean);
+    const cw = card ? card.el.offsetWidth : 1;
+    const gap = Math.round(Math.max(12, Math.min(22, window.innerWidth * 0.04)));
+    stepW = cw + gap;
+    scroller.style.setProperty("--sw", stepW + "px");
+    maxScroll = Math.max(0, (N - 1) * stepW);
+  }
+  function progressNow() { return stepW ? scroller.scrollLeft / stepW : 0; }
+
+  // tilt / scale / fade each nearby card from how far it is from the center
+  let frame = 0, lastProgress = -1;
+  function paint(force) {
+    frame = 0;
+    const p = progressNow();
+    if (!force && Math.abs(p - lastProgress) < 0.0005) return;
+    lastProgress = p;
+    const red = reduced();
+    const center = Math.round(p);
+    ensureCards(center);
+    for (let k = Math.max(0, center - 5); k <= Math.min(N - 1, center + 5); k++) {
+      const c = slots[k].card;
+      if (!c) continue;
+      const pos = k - p;
+      const a = Math.min(Math.abs(pos), 1.5);
+      const scale = 1 - 0.1 * Math.min(a, 1) - 0.06 * Math.max(0, a - 1);
+      let t = "";
+      if (!red) t += "rotateY(" + (Math.max(-1, Math.min(1, pos)) * -10).toFixed(2) + "deg) ";
+      t += "scale(" + scale.toFixed(4) + ")";
+      if (t !== c.lastT) { c.el.style.transform = t; c.lastT = t; }
+      const o = (1 - 0.35 * Math.min(a, 1) - 0.65 * Math.max(0, a - 1)).toFixed(3);
+      if (o !== c.lastO) { c.el.style.opacity = o; c.lastO = o; }
+      const d = (0.22 * Math.min(a, 1)).toFixed(3);
+      if (d !== c.lastD) { c.el.style.setProperty("--dim", d); c.lastD = d; }
+      const z = String(10 - Math.round(Math.abs(pos) * 2));
+      if (z !== c.lastZ) { c.el.style.zIndex = z; c.lastZ = z; }
+    }
+    const near = Math.abs(p - index) < 0.02;
+    slots.forEach(function (s) { if (s.card) s.card.el.classList.toggle("is-center", s.i === index && near); });
+  }
+  function schedulePaint() { if (!frame) frame = requestAnimationFrame(function () { paint(false); }); }
 
   let dots = [];
   const CELL = 12, WIN = 5, EXTRA = 12;
@@ -853,75 +984,10 @@ const pcCarousel = (function () {
     dots = [];
     for (let k = 0; k < N; k++) dots.push(el("span", "pc-dot", dotsTrack));
   }
-
-  function reduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function cardW() { return cards[2].el.offsetWidth || 1; }
-  function gap() { return Math.round(Math.max(12, Math.min(22, window.innerWidth * 0.04))); }
-  function stepPx() { return cardW() + gap(); }
-
-  function priceHtml(item) {
-    if (item.retail) return '<span class="retail">$' + item.retail + '</span>' + (item.sale ? '<span class="sale">$' + item.sale + '</span>' : "");
-    if (item.sale) return '<span class="sale">$' + item.sale + '</span>';
-    return "";
-  }
-  function fillCard(c) {
-    const i = index + c.slot;
-    const item = (i >= 0 && i < N) ? list[i] : null;
-    if (c.item === item) return;
-    c.item = item;
-    if (!item) { c.el.classList.add("is-empty"); return; }
-    c.el.classList.remove("is-empty");
-    const cached = preloadCache[item.img];
-    const src = (cached && cached.complete && cached.naturalWidth) ? item.img : cardImageUrl(item.img);
-    c.img.setAttribute("src", src);
-    c.img.alt = item.brand + " " + fullTitle(item);
-    c.sold.style.display = item.qty === 0 ? "block" : "none";
-    c.badge.hidden = !item.uponRequest;
-    c.brand.textContent = item.brand;
-    c.name.textContent = fullTitle(item);
-    c.meta.innerHTML = (item.size ? '<span class="pc-size">' + escAttr(item.size) + '</span>' : "") + priceHtml(item);
-    const rows = [["Top", item.notes.top], ["Heart", item.notes.heart], ["Base", item.notes.base]].filter(function (r) { return r[1]; });
-    c.notes.innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + escAttr(r[1]) + "</dd>"; }).join("");
-    c.notes.hidden = rows.length === 0;
-    c.info.scrollTop = 0;
-  }
-  // centered card: swap the thumbnail for the full-size photo once it is loaded
-  function upgrade(c) {
-    const item = c.item;
-    if (!item || c.img.getAttribute("src") === item.img) return;
-    const loader = preloadImage(item.img);
-    const swap = function () { if (c.item === item && c.slot === 0 && loader.naturalWidth) c.img.setAttribute("src", item.img); };
-    if (loader.complete) swap(); else loader.addEventListener("load", swap, { once: true });
-  }
-
-  // progress: 0 at rest, +1 when moved fully to the next item, -1 to the previous
-  function layout(progress, animate) {
-    const st = stepPx(), red = reduced();
-    const tr = animate && !red ? "transform .3s cubic-bezier(.22,.61,.36,1),opacity .3s ease-out" : "none";
-    cards.forEach(function (c) {
-      fillCard(c);
-      const pos = c.slot - progress;
-      const a = Math.min(Math.abs(pos), 1.5);
-      const x = pos * st;
-      const scale = 1 - 0.1 * Math.min(a, 1) - 0.06 * Math.max(0, a - 1);
-      let t = "translate3d(" + x.toFixed(2) + "px,0,0)";
-      if (!red) t += " rotateY(" + (Math.max(-1, Math.min(1, pos)) * -10).toFixed(2) + "deg)";
-      t += " scale(" + scale.toFixed(4) + ")";
-      c.el.style.transition = tr;
-      c.el.style.transform = t;
-      c.el.style.opacity = (1 - 0.35 * Math.min(a, 1) - 0.65 * Math.max(0, a - 1)).toFixed(3);
-      c.el.style.setProperty("--dim", (0.22 * Math.min(a, 1)).toFixed(3));
-      c.el.style.zIndex = String(10 - Math.round(Math.abs(pos) * 2));
-      c.el.classList.toggle("is-center", c.slot === 0 && progress === 0);
-      if (c.slot === 0 && progress === 0) upgrade(c);
-    });
-  }
-
   function updateDots(animate) {
     const start = Math.max(0, Math.min(Math.max(0, N - WIN), index - Math.floor(WIN / 2)));
     const end = Math.min(N - 1, start + WIN - 1);
     const anim = animate && !reduced();
-    // the active dot is a wider pill; dots after it shift right so spacing stays even
     const xOf = function (i) { return i * CELL + (i > index ? EXTRA : 0); };
     const mid = (xOf(start) + xOf(end) + (end === index ? 6 + EXTRA : 6)) / 2;
     dotsTrack.style.transition = anim ? "" : "none";
@@ -947,50 +1013,106 @@ const pcCarousel = (function () {
     livePos.textContent = (index + 1) + " of " + N;
     prevBtn.hidden = index === 0;
     nextBtn.hidden = index === N - 1;
-    // full photos for the next/previous items so they are sharp the moment they are centered
-    [1, -1, 2].forEach(function (d) { const it = list[index + d]; if (it) preloadImage(it.img); });
   }
-  function renderAll(animateSwap, animateDots) {
-    cards.forEach(function (c) { c.item = undefined; });
-    layout(0, false);
-    if (animateSwap && reduced()) { stage.classList.remove("is-swap"); void stage.offsetWidth; stage.classList.add("is-swap"); }
-    renderLabels();
-    updateDots(animateDots !== false);
+  function preloadAround() {
+    [0, 1, -1, 2].forEach(function (d) { const it = list[index + d]; if (it) preloadImage(it.img); });
   }
+  // neighbors' full photos: fetched and decoded in the background once the swipe has settled,
+  // one at a time, so they never compete with the swipe itself
+  let neighborToken = 0;
+  function preloadNeighborsLater() {
+    const token = ++neighborToken;
+    const run = function () {
+      if (token !== neighborToken || lb.hidden) return;
+      const items = [1, -1, 2, -2].map(function (d) { return list[index + d]; }).filter(Boolean);
+      (function next() {
+        if (token !== neighborToken || !items.length) return;
+        const it = items.shift();
+        const img = preloadImage(it.img);
+        const done = function () { next(); };
+        if (img.complete) { if (img.decode) img.decode().then(done, done); else done(); }
+        else { img.addEventListener("load", function () { if (img.decode) img.decode().then(done, done); else done(); }, { once: true }); img.addEventListener("error", done, { once: true }); }
+      })();
+    };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 600 }); else setTimeout(run, 150);
+  }
+  let settleTimer = null, touching = false;
+  function onSettled() {
+    settleTimer = null;
+    if (lb.hidden) return;
+    const p = progressNow();
+    const i = Math.max(0, Math.min(N - 1, Math.round(p)));
+    if (Math.abs(p - i) > 0.01) return; // still moving
+    if (i !== index) { index = i; renderLabels(); updateDots(true); }
+    paint(true);
+    ensureCards(index);
+    const c = slots[index] && slots[index].card;
+    upgrade(c); // only the centered card shows the full-size photo
+    preloadNeighborsLater();
+  }
+  function queueSettled(delay) {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(onSettled, delay == null ? 90 : delay);
+  }
+  function syncNearest() {
+    // update the dots/labels as the scroll passes the halfway point, like before
+    const i = Math.max(0, Math.min(N - 1, Math.round(progressNow())));
+    if (i !== index) { index = i; renderLabels(); updateDots(true); }
+  }
+  scroller.addEventListener("scroll", function () {
+    neighborToken++; // a new move cancels pending neighbor preloads until it settles
+    schedulePaint();
+    syncNearest();
+    queueSettled(120);
+  }, { passive: true });
+  if ("onscrollend" in window) scroller.addEventListener("scrollend", function () { queueSettled(0); });
+  scroller.addEventListener("touchstart", function () { touching = true; }, { passive: true });
+  scroller.addEventListener("touchend", function () { touching = false; queueSettled(140); }, { passive: true });
+  // At the first/last item, a swipe past the end must not turn into the browser's back/forward
+  // swipe (Chrome on Android / installed app). Block only that outward overscroll.
+  let edgeX = null;
+  scroller.addEventListener("touchstart", function (e) { edgeX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  scroller.addEventListener("touchmove", function (e) {
+    if (edgeX == null || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - edgeX;
+    if ((scroller.scrollLeft <= 0 && dx > 0) || (scroller.scrollLeft >= maxScroll - 1 && dx < 0)) e.preventDefault();
+  }, { passive: false });
 
-  function go(to) {
+  function jumpTo(i) {
+    const prev = scroller.style.scrollBehavior;
+    scroller.style.scrollBehavior = "auto";
+    scroller.scrollLeft = i * stepW;
+    scroller.style.scrollBehavior = prev;
+  }
+  let anim = null;
+  function scrollToIndex(to, smooth) {
     to = Math.max(0, Math.min(N - 1, to));
-    clearTimeout(snapTimer);
-    if (to === index || reduced() || Math.abs(to - index) > 1) {
-      const swap = to !== index;
-      index = to; animating = false; renderAll(swap);
-      return;
-    }
-    const dir = to > index ? 1 : -1;
-    animating = true;
-    layout(dir, true);
-    index = to;
-    renderLabels();
-    updateDots(true);
-    snapTimer = setTimeout(function () {
-      // rotate slots so the new current card is the center one, without a visible jump
-      cards.forEach(function (c) { c.slot -= dir; if (c.slot < -2) c.slot += 5; if (c.slot > 2) c.slot -= 5; });
-      animating = false;
-      layout(0, false);
-    }, 310);
+    if (anim) { cancelAnimationFrame(anim); anim = null; }
+    const target = to * stepW;
+    if (!smooth || reduced()) { jumpTo(to); schedulePaint(); syncNearest(); queueSettled(0); return; }
+    // scroll-snap fights per-frame scrollLeft writes, so switch it off for the animation
+    const from = scroller.scrollLeft, dist = target - from;
+    if (Math.abs(dist) < 1) { queueSettled(0); return; }
+    scroller.classList.add("is-drag");
+    const dur = 320, t0 = performance.now();
+    const ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+    (function step(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      scroller.scrollLeft = from + dist * ease(t);
+      if (t < 1) { anim = requestAnimationFrame(step); return; }
+      anim = null;
+      scroller.scrollLeft = target;
+      scroller.classList.remove("is-drag");
+      syncNearest();
+      queueSettled(0);
+    })(t0);
   }
-  function settle() {
-    if (!animating) return;
-    clearTimeout(snapTimer);
-    animating = false;
-    cards.forEach(function (c) { c.item = undefined; });
-    cards.forEach(function (c, i) { c.slot = i - 2; });
-    layout(0, false);
-  }
+  function go(to) { scrollToIndex(to, true); }
+  function settle() { /* native scroll needs no manual settling */ }
 
   function open(item) {
     if (!item) return;
-    clearTimeout(closeTimer); clearTimeout(snapTimer); closing = false; animating = false;
+    clearTimeout(closeTimer); closing = false;
     list = renderedList.length ? renderedList.slice() : getFiltered();
     let i = list.indexOf(item);
     if (i < 0) i = list.findIndex(function (it) { return it.brand === item.brand && it.name === item.name && it.size === item.size; });
@@ -999,7 +1121,7 @@ const pcCarousel = (function () {
     openIndex = index = i;
     opener = document.activeElement;
     buildDots();
-    cards.forEach(function (c, k) { c.slot = k - 2; });
+    buildSlots();
     if (!document.body.classList.contains("modal-open")) {
       scrollY = window.scrollY || window.pageYOffset;
       document.body.style.top = "-" + scrollY + "px";
@@ -1008,7 +1130,15 @@ const pcCarousel = (function () {
     }
     lb.hidden = false;
     preparePopupChrome();
-    renderAll(false, false);
+    ensureCards(index);
+    measure();
+    jumpTo(index);
+    lastProgress = -1;
+    paint(true);
+    renderLabels();
+    updateDots(false);
+    preloadAround();
+    queueSettled(0);
     requestAnimationFrame(function () { requestAnimationFrame(function () { lb.classList.add("is-open"); fadePopupChrome(true); }); });
     lb.focus({ preventScroll: true });
   }
@@ -1084,6 +1214,7 @@ const pcCarousel = (function () {
     void root.offsetHeight;
     requestAnimationFrame(function () { root.classList.remove("pc-instant"); });
   }
+
   function lockedOffset() { return -(parseFloat(document.body.style.top) || 0); }
   function unlockAt(y) {
     const root = document.documentElement;
@@ -1113,6 +1244,7 @@ const pcCarousel = (function () {
   function prepareLanding() {
     landCard = null;
     landY = scrollY;
+    index = Math.max(0, Math.min(N - 1, Math.round(progressNow())));
     if (index === openIndex) return;
     const card = gridCardFor(list[index]);
     if (!card) return;
@@ -1133,7 +1265,6 @@ const pcCarousel = (function () {
   function finish() {
     lb.hidden = true;
     lb.classList.remove("is-open");
-    // Chrome fade-back was started with the backdrop fade; make sure it has finished.
     restorePopupChrome();
     unlockAt(landY);
     closing = false;
@@ -1145,7 +1276,6 @@ const pcCarousel = (function () {
   function close() {
     if (lb.hidden || closing) return;
     closing = true;
-    clearTimeout(snapTimer);
     prepareLanding();
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       lb.classList.remove("is-open");
@@ -1155,7 +1285,7 @@ const pcCarousel = (function () {
   }
   function closeNow() {
     if (lb.hidden) return;
-    clearTimeout(snapTimer); clearTimeout(closeTimer);
+    clearTimeout(closeTimer);
     closing = false; landCard = null; landY = scrollY;
     lb.hidden = true;
     lb.classList.remove("is-open");
@@ -1163,60 +1293,81 @@ const pcCarousel = (function () {
     unlockAt(scrollY);
   }
 
-  // pointer: the drag follows the finger; a small movement is a tap
-  let pid = null, sx = 0, sy = 0, dx = 0, moved = false, horiz = false, downTarget = null, lastT = 0, lastX = 0, vx = 0;
-  lb.addEventListener("pointerdown", function (e) {
-    if (lb.hidden || closing || pid !== null) return;
-    if (e.button && e.button !== 0) return;
-    if (e.target.closest && e.target.closest(".pc-btn,.pc-nav")) return;
-    settle();
-    pid = e.pointerId; sx = lastX = e.clientX; sy = e.clientY; dx = 0; moved = false; horiz = false; vx = 0;
-    downTarget = e.target; lastT = e.timeStamp;
-  });
-  lb.addEventListener("pointermove", function (e) {
-    if (e.pointerId !== pid) return;
-    dx = e.clientX - sx;
-    const dy = e.clientY - sy;
-    if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) >= 10) {
-      moved = true; horiz = Math.abs(dx) > Math.abs(dy);
-      if (horiz && lb.setPointerCapture) { try { lb.setPointerCapture(pid); } catch (err) {} }
-    }
-    if (!moved || !horiz) return;
-    e.preventDefault();
-    const dt = e.timeStamp - lastT;
-    if (dt > 0) vx = (e.clientX - lastX) / dt;
-    lastT = e.timeStamp; lastX = e.clientX;
-    let d = dx;
-    if ((index === 0 && d > 0) || (index === N - 1 && d < 0)) d = d * 0.3; // resist at the ends
-    if (!reduced()) layout(-d / stepPx(), false);
+  // taps: outside the cards closes; a side card comes to the center; the center photo opens the zoom.
+  // A swipe is a scroll, so it never counts as a tap.
+  let downX = 0, downY = 0, downScroll = 0, downT = 0, downTarget = null, dragged = false, suppressTap = false;
+  scroller.addEventListener("pointerdown", function (e) {
+    downX = e.clientX; downY = e.clientY; downScroll = scroller.scrollLeft; downT = e.timeStamp; downTarget = e.target; dragged = false;
+    if (anim) { cancelAnimationFrame(anim); anim = null; scroller.classList.remove("is-drag"); }
   });
   function tap(target) {
     const cardEl = target && target.closest ? target.closest(".pc-card") : null;
-    if (!cardEl) { close(); return; } // outside the cards
-    const c = cards.find(function (k) { return k.el === cardEl; });
-    if (!c || !c.item) { close(); return; }
-    if (c.slot !== 0) { go(index + c.slot); return; } // a peeking neighbor: bring it to the center
+    if (!cardEl) {
+      // the tap may land in the gap between cards: check what is under the point
+      const under = document.elementFromPoint ? null : null;
+      close();
+      return;
+    }
+    const s = slots.find(function (k) { return k.card && k.card.el === cardEl; });
+    if (!s) { close(); return; }
+    if (s.i !== index || Math.abs(progressNow() - index) > 0.02) { go(s.i); return; } // a peeking neighbor: bring it to the center
     if (target.closest(".pc-photo")) openLightbox();
   }
-  function endPointer(e, cancelled) {
-    if (e.pointerId !== pid) return;
-    pid = null;
-    if (cancelled) { if (moved && horiz) layout(0, true); return; }
-    if (!moved) { tap(downTarget); return; }
-    if (!horiz) return; // vertical drags never close or move the carousel
-    const w = cardW();
-    let to = index;
-    if (dx < 0 && (dx < -w * 0.18 || vx < -0.4)) to = index + 1;
-    else if (dx > 0 && (dx > w * 0.18 || vx > 0.4)) to = index - 1;
-    to = Math.max(0, Math.min(N - 1, to));
-    if (to === index) { layout(0, true); return; }
-    go(to);
+  scroller.addEventListener("click", function (e) {
+    if (lb.hidden || closing) return;
+    if (suppressTap) { suppressTap = false; return; }
+    if (Math.abs(scroller.scrollLeft - downScroll) > 3 || Math.abs(e.clientX - downX) > 10 || Math.abs(e.clientY - downY) > 10) return;
+    tap(e.target);
+  });
+  // taps on the dark area above/below the stage (outside the scroller)
+  lb.addEventListener("click", function (e) {
+    if (lb.hidden || closing) return;
+    if (e.target.closest && e.target.closest(".pc-btn,.pc-nav,.pc-scroll")) return;
+    close();
+  });
+
+  // desktop mouse: drag to scroll (touch uses native scrolling)
+  let mouseId = null, mStartX = 0, mStartScroll = 0, mMoved = false, mLastX = 0, mLastT = 0, mV = 0;
+  scroller.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    mouseId = e.pointerId; mStartX = mLastX = e.clientX; mStartScroll = scroller.scrollLeft; mMoved = false; mV = 0; mLastT = e.timeStamp;
+  });
+  scroller.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== mouseId) return;
+    const dx = e.clientX - mStartX;
+    if (!mMoved && Math.abs(dx) > 4) {
+      mMoved = true;
+      scroller.classList.add("is-drag");
+      try { scroller.setPointerCapture(mouseId); } catch (err) {}
+    }
+    if (!mMoved) return;
+    e.preventDefault();
+    const dt = e.timeStamp - mLastT;
+    if (dt > 0) mV = (e.clientX - mLastX) / dt;
+    mLastT = e.timeStamp; mLastX = e.clientX;
+    scroller.scrollLeft = mStartScroll - dx;
+  });
+  function endMouse(e) {
+    if (e.pointerId !== mouseId) return;
+    mouseId = null;
+    if (!mMoved) return;
+    suppressTap = true;
+    setTimeout(function () { suppressTap = false; }, 50);
+    scroller.classList.remove("is-drag");
+    const p = progressNow();
+    const startIdx = Math.round(mStartScroll / stepW);
+    let to = Math.round(p);
+    if (mV < -0.4 && to <= startIdx) to = startIdx + 1;
+    else if (mV > 0.4 && to >= startIdx) to = startIdx - 1;
+    else if (to === startIdx && Math.abs(p - startIdx) > 0.18) to = startIdx + (p > startIdx ? 1 : -1);
+    scrollToIndex(to, true);
   }
-  lb.addEventListener("pointerup", function (e) { endPointer(e, false); });
-  lb.addEventListener("pointercancel", function (e) { endPointer(e, true); });
-  lb.addEventListener("dragstart", function (e) { e.preventDefault(); });
-  prevBtn.addEventListener("click", function () { settle(); go(index - 1); });
-  nextBtn.addEventListener("click", function () { settle(); go(index + 1); });
+  scroller.addEventListener("pointerup", endMouse);
+  scroller.addEventListener("pointercancel", function (e) { if (e.pointerId === mouseId) { mouseId = null; scroller.classList.remove("is-drag"); } });
+  scroller.addEventListener("dragstart", function (e) { e.preventDefault(); });
+
+  prevBtn.addEventListener("click", function () { go(index - 1); });
+  nextBtn.addEventListener("click", function () { go(index + 1); });
   closeBtn.addEventListener("click", close);
   shareBtn.addEventListener("click", function () { shareItem(); });
   document.addEventListener("keydown", function (e) {
@@ -1224,8 +1375,8 @@ const pcCarousel = (function () {
     const zoom = document.getElementById("lightbox");
     if (zoom && zoom.style.display === "flex") { if (e.key === "Escape") closeLightbox(); return; }
     if (e.key === "Escape") { e.preventDefault(); close(); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); settle(); go(index + 1); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); settle(); go(index - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
     else if (e.key === "Tab") {
       const f = [shareBtn, closeBtn, prevBtn, nextBtn].filter(function (b) { return !b.hidden; });
       let i = f.indexOf(document.activeElement);
@@ -1234,13 +1385,19 @@ const pcCarousel = (function () {
       f[i].focus({ preventScroll: true });
     }
   });
-  window.addEventListener("resize", function () { if (!lb.hidden) { layout(0, false); updateDots(false); } });
+  window.addEventListener("resize", function () {
+    if (lb.hidden) return;
+    measure();
+    jumpTo(index);
+    paint(true);
+    updateDots(false);
+  });
 
   return {
     open: open, close: close, closeNow: closeNow,
-    step: function (d) { settle(); go(index + d); },
+    step: function (d) { go(index + d); },
     isOpen: function () { return !lb.hidden; },
-    state: function () { return { index: index, n: N, item: list[index] }; }
+    state: function () { return { index: index, n: N, item: list[index], progress: progressNow() }; }
   };
 })();
 window.pcCarousel = pcCarousel;
@@ -1288,7 +1445,7 @@ function closeModal() {
   pcCarousel.closeNow();
 }
 document.addEventListener("touchmove", function(e) {
-  if (document.body.classList.contains("modal-open") && !e.target.closest(".modal-content, .pc-info")) {
+  if (document.body.classList.contains("modal-open") && !e.target.closest(".modal-content, .pc-info, .pc-scroll")) {
     e.preventDefault();
   }
 }, { passive: false });
@@ -1519,6 +1676,41 @@ function closeAddToHome() {
   document.querySelector("header").style.display = "flex";
   document.getElementById("controls").style.display = "flex";
 }
+</script>
+<button type="button" class="to-top" id="to-top" aria-label="Back to top" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+<script>
+// Back to top: shows once the page is scrolled past half of its scrollable height.
+(function () {
+  const btn = document.getElementById("to-top");
+  if (!btn) return;
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = Math.max(doc.scrollHeight, document.body.scrollHeight) - window.innerHeight;
+    const y = window.scrollY || window.pageYOffset || 0;
+    const modalOpen = document.body.classList.contains("modal-open");
+    const show = max > 0 && y >= max * 0.5 && !modalOpen;
+    if (show !== btn.classList.contains("is-visible")) {
+      btn.classList.toggle("is-visible", show);
+      btn.setAttribute("aria-hidden", show ? "false" : "true");
+      btn.tabIndex = show ? 0 : -1;
+    }
+  }
+  function queue() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  window.addEventListener("load", queue);
+  // re-check when the grid re-renders or the pop-up opens/closes
+  new MutationObserver(queue).observe(document.getElementById("grid"), { childList: true });
+  new MutationObserver(queue).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  btn.addEventListener("click", function () {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    btn.blur();
+  });
+  queue();
+})();
 </script>
 </body>
 </html>

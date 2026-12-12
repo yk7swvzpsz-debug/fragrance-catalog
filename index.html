@@ -385,7 +385,7 @@ body.dark .card.pc-land{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 10px 30px rg
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.12.12.1";
+const SITE_VERSION = "2026.12.12.2";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -1271,10 +1271,8 @@ function setView(cols) {
       anchorTop = top;
     }
   });
-  grid.classList.remove("view-1", "view-2", "view-3");
-  grid.classList.add("view-" + cols);
-  document.querySelectorAll(".view-toggle button").forEach(b => b.classList.remove("active"));
-  document.getElementById("view-" + cols).classList.add("active");
+  chosenView = Number(cols);
+  applyView();
   if (!anchor) return;
   const restore = function () {
     const shift = anchor.getBoundingClientRect().top - anchorTop;
@@ -1283,6 +1281,22 @@ function setView(cols) {
   restore();
   requestAnimationFrame(restore);
 }
+// Layout choice. null = nothing picked yet (first load).
+// Desktop: the page opens in the auto-fit layout (no view class on the grid), and the
+// rightmost button (3) selects that same auto-fit layout. Phones behave exactly as before.
+let chosenView = null;
+function isDesktopWidth() { return window.matchMedia("(min-width: 701px)").matches; }
+function applyView() {
+  const grid = document.getElementById("grid");
+  const desktop = isDesktopWidth();
+  grid.classList.remove("view-1", "view-2", "view-3");
+  if (chosenView && !(desktop && chosenView === 3)) grid.classList.add("view-" + chosenView);
+  const active = chosenView || (desktop ? 3 : 2);
+  document.querySelectorAll(".view-toggle button").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + active).classList.add("active");
+}
+applyView();
+window.addEventListener("resize", applyView);
 document.querySelectorAll(".tab").forEach(tab => {
   if (tab.onclick && tab.onclick.toString().includes("openAddToHome")) return;
   tab.onclick = () => {

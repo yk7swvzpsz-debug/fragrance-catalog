@@ -274,8 +274,7 @@ html.pc-open .pc::after { top: 100%; bottom: auto; }
 .pc-card.is-center .pc-photo{cursor:zoom-in}
 .pc-photo .modal-sold{font-size:22px;padding:10px 26px}
 .pc-badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.06);color:#222;font-size:11px;font-weight:500;line-height:1.2;padding:4px 8px;border-radius:2px;white-space:nowrap}
-.pc-info{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:16px 22px 20px;background:#fff;border-top:1px solid #f0efec;scrollbar-width:thin;scrollbar-color:#ccc transparent;-webkit-user-select:text;user-select:text}
-.pc-card:not(.is-center) .pc-info{overflow:hidden}
+.pc-info{flex:1 1 auto;min-height:0;overflow:clip;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;padding:16px 22px 20px;background:#fff;border-top:1px solid #f0efec;scrollbar-width:thin;scrollbar-color:#ccc transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pc-info::-webkit-scrollbar{width:4px}
 .pc-info::-webkit-scrollbar-thumb{background:#ccc;border-radius:4px}
 .pc-brand{font-size:11.5px;letter-spacing:.9px;text-transform:uppercase;color:#888;text-align:center}
@@ -317,11 +316,11 @@ body.dark .pc-notes dd{color:#cfcfcf}
   .pc-dots-track,.pc-dot{transition:none}
 }
 /* smooth swipe: native horizontal scrolling with snap; cards ride the scroll, JS only tilts them */
-.pc-scroll{position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:none;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;outline:none;cursor:grab}
+.pc-scroll{position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:none;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;outline:none;cursor:grab;-webkit-touch-callout:none}
 .pc-scroll::-webkit-scrollbar{display:none}
 .pc-scroll.is-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
 .pc-track{position:relative;height:100%;display:flex;box-sizing:content-box;padding:0 calc(50% - var(--sw,160px) / 2)}
-.pc-slot{perspective:1400px;position:relative;flex:0 0 var(--sw,320px);width:var(--sw,320px);height:100%;scroll-snap-align:center;scroll-snap-stop:always}
+.pc-slot{perspective:1400px;position:relative;flex:0 0 var(--sw,320px);width:var(--sw,320px);height:100%;scroll-snap-align:center}
 .pc-slot>.pc-card{position:absolute;top:8px;left:50%;margin-left:calc(var(--cw) / -2);transition:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .pc-slot>.pc-card.is-center{cursor:default}
 /* soft glow on the card the carousel closed on */
@@ -413,7 +412,7 @@ body.modal-open .to-top,body:has(#addtohome-page[style*="display: block"]) .to-t
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.12.12.7";
+const SITE_VERSION = "2026.12.12.8";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -892,7 +891,8 @@ const pcCarousel = (function () {
     const rows = [["Top", item.notes.top], ["Heart", item.notes.heart], ["Base", item.notes.base]].filter(function (r) { return r[1]; });
     card.notes.innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + escAttr(r[1]) + "</dd>"; }).join("");
     card.notes.hidden = rows.length === 0;
-    card.info.scrollTop = 0;
+    card.info._ntop = 0;
+    for (const ch of card.info.children) ch.style.transform = "";
   }
   function buildSlots() {
     track.innerHTML = "";
@@ -1050,9 +1050,17 @@ const pcCarousel = (function () {
     upgrade(c); // only the centered card shows the full-size photo
     preloadNeighborsLater();
   }
+  let lastScrollAt = 0;
   function queueSettled(delay) {
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(onSettled, delay == null ? 90 : delay);
+    settleTimer = setTimeout(checkSettled, delay == null ? 90 : delay);
+  }
+  function checkSettled() {
+    settleTimer = null;
+    if (touching) return; // finger is down: wait
+    // if the scroll position is still changing (momentum), wait until it stops
+    if (!hasScrollEnd && performance.now() - lastScrollAt < 110) { queueSettled(120); return; }
+    onSettled();
   }
   function syncNearest() {
     // update the dots/labels as the scroll passes the halfway point, like before
@@ -1060,21 +1068,32 @@ const pcCarousel = (function () {
     if (i !== index) { index = i; renderLabels(); updateDots(true); }
   }
   scroller.addEventListener("scroll", function () {
+    lastScrollAt = performance.now();
     neighborToken++; // a new move cancels pending neighbor preloads until it settles
     schedulePaint();
     syncNearest();
     queueSettled(120);
   }, { passive: true });
-  if ("onscrollend" in window) scroller.addEventListener("scrollend", function () { queueSettled(0); });
-  scroller.addEventListener("touchstart", function () { touching = true; }, { passive: true });
-  scroller.addEventListener("touchend", function () { touching = false; queueSettled(140); }, { passive: true });
+  const hasScrollEnd = "onscrollend" in window;
+  if (hasScrollEnd) scroller.addEventListener("scrollend", function () { if (!touching) queueSettled(0); });
+  scroller.addEventListener("touchstart", function () {
+    touching = true;
+    // a finger on the carousel takes over: stop any arrow/tap animation and give snapping back to the browser
+    if (anim) { cancelAnimationFrame(anim); anim = null; }
+    if (scroller.classList.contains("is-drag")) scroller.classList.remove("is-drag");
+    clearTimeout(settleTimer);
+  }, { passive: true });
+  scroller.addEventListener("touchend", function () { touching = false; queueSettled(hasScrollEnd ? 400 : 160); }, { passive: true });
+  scroller.addEventListener("touchcancel", function () { touching = false; queueSettled(200); }, { passive: true });
   // At the first/last item, a swipe past the end must not turn into the browser's back/forward
   // swipe (Chrome on Android / installed app). Block only that outward overscroll.
-  let edgeX = null;
-  scroller.addEventListener("touchstart", function (e) { edgeX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  let edgeX = null, edgeY = null;
+  scroller.addEventListener("touchstart", function (e) { edgeX = e.touches.length === 1 ? e.touches[0].clientX : null; edgeY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
   scroller.addEventListener("touchmove", function (e) {
     if (edgeX == null || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - edgeX;
+    const dy = e.touches[0].clientY - (edgeY == null ? e.touches[0].clientY : edgeY);
+    if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return; // not yet a clear horizontal swipe
     if ((scroller.scrollLeft <= 0 && dx > 0) || (scroller.scrollLeft >= maxScroll - 1 && dx < 0)) e.preventDefault();
   }, { passive: false });
 
@@ -1366,6 +1385,29 @@ const pcCarousel = (function () {
   scroller.addEventListener("pointercancel", function (e) { if (e.pointerId === mouseId) { mouseId = null; scroller.classList.remove("is-drag"); } });
   scroller.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
+  // Long notes: a clearly vertical drag on the centered card's text scrolls the notes.
+  // Anything sideways is left to the carousel's native horizontal scrolling.
+  let nInfo = null, nX = 0, nY = 0, nTop = 0, nDir = null;
+  scroller.addEventListener("touchstart", function (e) {
+    nInfo = null; nDir = null;
+    if (e.touches.length !== 1) return;
+    const info = e.target.closest && e.target.closest(".pc-card.is-center .pc-info");
+    if (!info || info.scrollHeight <= info.clientHeight + 1) return;
+    nInfo = info; nX = e.touches[0].clientX; nY = e.touches[0].clientY; nTop = info._ntop || 0;
+  }, { passive: true });
+  scroller.addEventListener("touchmove", function (e) {
+    if (!nInfo || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - nX, dy = e.touches[0].clientY - nY;
+    if (!nDir && Math.max(Math.abs(dx), Math.abs(dy)) > 8) nDir = Math.abs(dy) > Math.abs(dx) * 1.5 ? "v" : "h";
+    if (nDir !== "v") return;
+    const max = Math.max(0, nInfo.scrollHeight - nInfo.clientHeight);
+    const top = Math.max(0, Math.min(max, nTop - dy));
+    nInfo._ntop = top;
+    for (const ch of nInfo.children) ch.style.transform = top ? "translateY(" + (-top).toFixed(1) + "px)" : "";
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  scroller.addEventListener("touchend", function () { nInfo = null; nDir = null; }, { passive: true });
+
   prevBtn.addEventListener("click", function () { go(index - 1); });
   nextBtn.addEventListener("click", function () { go(index + 1); });
   closeBtn.addEventListener("click", close);
@@ -1386,9 +1428,10 @@ const pcCarousel = (function () {
     }
   });
   window.addEventListener("resize", function () {
-    if (lb.hidden) return;
+    if (lb.hidden || touching) return;
+    const keep = Math.max(0, Math.min(N - 1, Math.round(progressNow())));
     measure();
-    jumpTo(index);
+    jumpTo(keep);
     paint(true);
     updateDots(false);
   });
@@ -1445,7 +1488,7 @@ function closeModal() {
   pcCarousel.closeNow();
 }
 document.addEventListener("touchmove", function(e) {
-  if (document.body.classList.contains("modal-open") && !e.target.closest(".modal-content, .pc-info, .pc-scroll")) {
+  if (document.body.classList.contains("modal-open") && !e.target.closest(".modal-content, .pc-info, .pc-scroll, .pc")) {
     e.preventDefault();
   }
 }, { passive: false });

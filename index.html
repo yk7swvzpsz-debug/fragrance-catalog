@@ -1007,6 +1007,25 @@ const pcCarousel = (function () {
   function preloadAround() {
     [0, 1, -1, 2].forEach(function (d) { const it = list[index + d]; if (it) preloadImage(it.img); });
   }
+  // neighbors' full photos: fetched and decoded in the background once the swipe has settled,
+  // one at a time, so they never compete with the swipe itself
+  let neighborToken = 0;
+  function preloadNeighborsLater() {
+    const token = ++neighborToken;
+    const run = function () {
+      if (token !== neighborToken || lb.hidden) return;
+      const items = [1, -1, 2, -2].map(function (d) { return list[index + d]; }).filter(Boolean);
+      (function next() {
+        if (token !== neighborToken || !items.length) return;
+        const it = items.shift();
+        const img = preloadImage(it.img);
+        const done = function () { next(); };
+        if (img.complete) { if (img.decode) img.decode().then(done, done); else done(); }
+        else { img.addEventListener("load", function () { if (img.decode) img.decode().then(done, done); else done(); }, { once: true }); img.addEventListener("error", done, { once: true }); }
+      })();
+    };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 600 }); else setTimeout(run, 150);
+  }
   let settleTimer = null, touching = false;
   function onSettled() {
     settleTimer = null;
@@ -1017,8 +1036,9 @@ const pcCarousel = (function () {
     if (i !== index) { index = i; renderLabels(); updateDots(true); }
     paint(true);
     ensureCards(index);
-    [0, 1, -1].forEach(function (d) { const s = slots[index + d]; if (s && s.card) upgrade(s.card); });
-    preloadAround();
+    const c = slots[index] && slots[index].card;
+    upgrade(c); // only the centered card shows the full-size photo
+    preloadNeighborsLater();
   }
   function queueSettled(delay) {
     clearTimeout(settleTimer);
@@ -1030,6 +1050,7 @@ const pcCarousel = (function () {
     if (i !== index) { index = i; renderLabels(); updateDots(true); }
   }
   scroller.addEventListener("scroll", function () {
+    neighborToken++; // a new move cancels pending neighbor preloads until it settles
     schedulePaint();
     syncNearest();
     queueSettled(120);

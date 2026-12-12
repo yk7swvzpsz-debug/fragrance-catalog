@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Fragrance Catalog</title>
 <meta property="og:title" content="Fragrance Catalog">
 <meta property="og:description" content="Browse available fragrances">
@@ -13,7 +13,10 @@
   .spin { display: inline-block; animation: spin 1.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #fff; color: #111; transition: background 0.3s, color 0.3s; }
+  html { background: #fff; transition: background-color 0.3s ease-out; }
+  html:has(body.dark) { background: #111; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #fff; color: #111; transition: background 0.3s ease-out, color 0.3s; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .search-field.is-stuck { top: calc(8px + env(safe-area-inset-top)) !important; }
   body.dark { background: #111; color: #eee; }
   header { padding: 24px 40px; display: flex; justify-content: space-between; align-items: center; }
   body.dark header { }
@@ -250,9 +253,10 @@ body.dark .modal-nav { background: rgba(0,0,0,0.8); border-color: #555; color: #
 .pc::before{bottom:100%}
 .pc::after{top:100%}
 .pc[hidden]{display:none}
-/* While the pop-up is open: dark page background + dark tint above/below it, so the iPhone
-   Safari status-bar strip matches the dark backdrop. Removed again when the pop-up closes. */
-html.pc-open, html.pc-open body, html.pc-open body.dark { background: #151515; }
+/* While the pop-up is open: page background eases to the backdrop color (#151515) in step with
+   the backdrop fade, so the iPhone Safari status-bar strip matches it. Eases back on close. */
+html.pc-open, html.pc-open:has(body.dark), html.pc-open body, html.pc-open body.dark { background: #151515; }
+html.pc-instant, html.pc-instant body { transition: none !important; }
 html.pc-open .pc::before, html.pc-open .pc::after { top: auto; bottom: 100%; height: 100vh; height: 100lvh; background: #151515; }
 html.pc-open .pc::after { top: 100%; bottom: auto; }
 .pc:focus{outline:none}
@@ -390,7 +394,7 @@ body.dark .card.pc-land{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 10px 30px rg
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.12.12.4";
+const SITE_VERSION = "2026.12.12.5";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -1003,47 +1007,82 @@ const pcCarousel = (function () {
       document.body.classList.add("modal-open");
     }
     lb.hidden = false;
-    setPopupChrome(true);
+    preparePopupChrome();
     renderAll(false, false);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { lb.classList.add("is-open"); }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { lb.classList.add("is-open"); fadePopupChrome(true); }); });
     lb.focus({ preventScroll: true });
   }
 
-  // iPhone Safari tints the strip behind the clock/battery from the page background /
-  // theme-color. Make it the backdrop color (#151515) while the pop-up is open and put
-  // everything back (theme-color removed if the page had none) once it closes.
-  // Let the fixed backdrop extend under the status bar while open (viewport-fit=cover).
-  // The page behind is scroll-locked and fully covered, so its layout is not affected visibly.
-  const viewportMeta = document.querySelector('meta[name="viewport"]');
-  const viewportOrig = viewportMeta ? viewportMeta.getAttribute("content") : null;
-  function setViewportCover(on) {
-    if (!viewportMeta) return;
-    if (on) {
-      if (!/viewport-fit\s*=\s*cover/.test(viewportOrig || "")) viewportMeta.setAttribute("content", (viewportOrig ? viewportOrig + ", " : "") + "viewport-fit=cover");
-    } else if (viewportOrig !== null) viewportMeta.setAttribute("content", viewportOrig);
-  }
+  // iPhone Safari colors the strip behind the clock/battery from theme-color / the page
+  // background. Ease both from the current page color (white, or #111 in dark mode) to the
+  // backdrop color #151515 while the pop-up fades in, and back while it fades out.
+  const PC_BACKDROP = [0x15, 0x15, 0x15];
   const themeMetaExisted = !!document.querySelector('meta[name="theme-color"]');
-  function setPopupChrome(on) {
-    const root = document.documentElement;
+  let chromeRAF = 0, chromeToken = 0, chromeRGB = null;
+  function pageRGB() { return document.body.classList.contains("dark") ? [0x11, 0x11, 0x11] : [0xff, 0xff, 0xff]; }
+  function hexRGB(c) { return "#" + c.map(function (v) { v = Math.round(v).toString(16); return v.length < 2 ? "0" + v : v; }).join(""); }
+  function themeMeta() {
     let meta = document.querySelector('meta[name="theme-color"]');
-    if (on) {
-      if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "theme-color"); document.head.appendChild(meta); }
-      if (!meta.hasAttribute("data-pc-prev")) meta.setAttribute("data-pc-prev", meta.getAttribute("content") || "");
-      meta.setAttribute("content", "#151515");
-      root.classList.add("pc-open");
-      setViewportCover(true);
-    } else {
-      root.classList.remove("pc-open");
-      setViewportCover(false);
-      if (meta) {
-        if (!themeMetaExisted) meta.remove();
-        else {
-          const prev = meta.getAttribute("data-pc-prev");
-          if (prev) meta.setAttribute("content", prev); else meta.removeAttribute("content");
-          meta.removeAttribute("data-pc-prev");
-        }
-      }
+    if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "theme-color"); document.head.appendChild(meta); }
+    return meta;
+  }
+  function setChromeRGB(c) { chromeRGB = c; themeMeta().setAttribute("content", hexRGB(c)); }
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+    return function (x) {
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x; if (Math.abs(e) < 1e-4) break; const d = (3 * ax * t + 2 * bx) * t + cx; if (Math.abs(d) < 1e-6) break; t -= e / d; }
+      return sy(Math.max(0, Math.min(1, t)));
+    };
+  }
+  const easeOpen = bezier(0.22, 0.61, 0.36, 1); // same curve as the backdrop fade-in
+  const easeClose = bezier(0, 0, 0.58, 1);      // ease-out, same as the backdrop fade-out
+  function stopChromeAnim() { chromeToken++; if (chromeRAF) cancelAnimationFrame(chromeRAF); chromeRAF = 0; }
+  function preparePopupChrome() {
+    // Put theme-color at the current page color before anything fades, so adding it is invisible.
+    stopChromeAnim();
+    if (!chromeRGB) setChromeRGB(pageRGB());
+  }
+  function fadePopupChrome(opening) {
+    stopChromeAnim();
+    const token = chromeToken;
+    const root = document.documentElement;
+    const from = chromeRGB || pageRGB();
+    const to = opening ? PC_BACKDROP : pageRGB();
+    root.classList.toggle("pc-open", opening);
+    const ms = reduced() ? 200 : 300;
+    const ease = opening ? easeOpen : easeClose;
+    const t0 = performance.now();
+    function step(now) {
+      if (token !== chromeToken) return;
+      const t = Math.min(1, (now - t0) / ms);
+      const k = ease(t);
+      setChromeRGB(from.map(function (v, i) { return v + (to[i] - v) * k; }));
+      if (t < 1) { chromeRAF = requestAnimationFrame(step); return; }
+      chromeRAF = 0;
+      if (!opening) restorePopupChrome();
     }
+    chromeRAF = requestAnimationFrame(step);
+  }
+  function restorePopupChrome() {
+    // Back to normal: drop the theme-color tag if the page had none, so Safari goes back to
+    // coloring the strip from the page itself (light or dark).
+    stopChromeAnim();
+    chromeRGB = null;
+    const root = document.documentElement;
+    root.classList.remove("pc-open");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && !themeMetaExisted) meta.remove();
+  }
+  function resetPopupChromeNow() {
+    // Instant close: restore without a fade and without a slow background transition.
+    const root = document.documentElement;
+    root.classList.add("pc-instant");
+    restorePopupChrome();
+    void root.offsetHeight;
+    requestAnimationFrame(function () { root.classList.remove("pc-instant"); });
   }
   function lockedOffset() { return -(parseFloat(document.body.style.top) || 0); }
   function unlockAt(y) {
@@ -1094,7 +1133,8 @@ const pcCarousel = (function () {
   function finish() {
     lb.hidden = true;
     lb.classList.remove("is-open");
-    setPopupChrome(false);
+    // Chrome fade-back was started with the backdrop fade; make sure it has finished.
+    restorePopupChrome();
     unlockAt(landY);
     closing = false;
     if (landCard) glow(landCard);
@@ -1109,6 +1149,7 @@ const pcCarousel = (function () {
     prepareLanding();
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       lb.classList.remove("is-open");
+      fadePopupChrome(false);
       closeTimer = setTimeout(finish, reduced() ? 220 : 340);
     }); });
   }
@@ -1118,7 +1159,7 @@ const pcCarousel = (function () {
     closing = false; landCard = null; landY = scrollY;
     lb.hidden = true;
     lb.classList.remove("is-open");
-    setPopupChrome(false);
+    resetPopupChromeNow();
     unlockAt(scrollY);
   }
 

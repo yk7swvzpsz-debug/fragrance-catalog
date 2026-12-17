@@ -27,13 +27,13 @@
   header h1 { font-family: "Pirata One", serif; font-size: 34px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1; }
   @media (max-width: 700px) { header h1 { font-size: 32px; } }
   @media (max-width: 360px) { header h1 { font-size: 28px; } }
-  .theme-toggle { width: 64px; height: 32px; background: #000; border-radius: 999px; position: relative; cursor: pointer; border: none; }
-  .theme-toggle .knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
-  .theme-toggle .icon { position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; }
-  .theme-toggle .moon { right: 8px; color: #fff; }
-  .theme-toggle .sun { left: 8px; color: #000; display: none; }
+  .theme-toggle { flex-shrink: 0; width: 54px; height: 27px; background: #000; border-radius: 999px; position: relative; cursor: pointer; border: none; }
+  .theme-toggle .knob { position: absolute; top: 2.5px; left: 2.5px; width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+  .theme-toggle .icon { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; line-height: 1; }
+  .theme-toggle .moon { right: 7px; color: #fff; }
+  .theme-toggle .sun { left: 7px; color: #000; display: none; }
   body.dark .theme-toggle { background: #fff; }
-  body.dark .theme-toggle .knob { transform: translateX(32px); background: #000; }
+  body.dark .theme-toggle .knob { transform: translateX(27px); background: #000; }
   body.dark .theme-toggle .moon { display: none; }
   body.dark .theme-toggle .sun { display: block; }
   .tabs { display: flex; gap: 8px; padding: 20px 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; white-space: nowrap; }

@@ -531,7 +531,7 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.12.20.1";
+const SITE_VERSION = "2026.12.21.1";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -613,6 +613,44 @@ let inventory = [];
 let inventoryLoaded = false;
 let currentFilter = "all";
 let siteSettings = null;
+
+// Remember the selected tab across refreshes in this browser tab (sessionStorage),
+// so a refresh on Sold stays on Sold. A new browser tab still starts on All.
+const TAB_STORAGE_KEY = "fc-tab";
+function isKnownTab(key) {
+  return !!key && !!document.querySelector('.tab[data-filter="' + key + '"]');
+}
+function saveActiveTab(key) {
+  try { sessionStorage.setItem(TAB_STORAGE_KEY, key); } catch (e) {}
+}
+function activateTab(key) {
+  const target = document.querySelector('.tab[data-filter="' + key + '"]');
+  if (!target) return;
+  currentFilter = key;
+  document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
+    tab.classList.toggle('active', tab === target);
+  });
+  // Keep the button visible in the horizontally scrolling tab row without moving the page vertically.
+  try {
+    const row = target.parentElement;
+    if (row && row.scrollWidth > row.clientWidth) {
+      const left = target.offsetLeft - row.offsetLeft;
+      if (left < row.scrollLeft || left + target.offsetWidth > row.scrollLeft + row.clientWidth) {
+        row.scrollLeft = Math.max(0, left - (row.clientWidth - target.offsetWidth) / 2);
+      }
+    }
+  } catch (e) {}
+}
+function restoreActiveTab() {
+  let saved = "";
+  try { saved = sessionStorage.getItem(TAB_STORAGE_KEY) || ""; } catch (e) {}
+  if (!saved || saved === "all" || !isKnownTab(saved)) return;
+  // Deep links (?item=...) open the product card from whatever list is showing, so start on All
+  // to make sure the linked item is in that list.
+  try { if (new URLSearchParams(window.location.search).get("item")) return; } catch (e) {}
+  activateTab(saved);
+}
+restoreActiveTab();
 
 const SHEET_ID = '1qbzipee61G8YtRI9JAKAmtv7PNl7CtKWYD_xeKu_-cc';
 
@@ -1714,6 +1752,7 @@ document.querySelectorAll(".tab").forEach(tab => {
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
     tab.classList.add("active");
     currentFilter = tab.dataset.filter;
+    saveActiveTab(currentFilter);
     render();
   };
 });

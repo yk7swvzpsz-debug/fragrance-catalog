@@ -263,6 +263,8 @@ body.dark .modal-nav { background: rgba(0,0,0,0.8); border-color: #555; color: #
    the backdrop fade, so the iPhone Safari status-bar strip matches it. Eases back on close. */
 html.pc-open, html.pc-open:has(body.dark), html.pc-open body, html.pc-open body.dark { background: #151515; }
 html.pc-instant, html.pc-instant body { transition: none !important; }
+/* Restoring the saved theme on load is instant (no light-to-dark fade). */
+html.theme-boot, html.theme-boot body { transition: none !important; }
 html.pc-open, html.pc-open body { overscroll-behavior-x: none; }
 html.pc-open .pc::before, html.pc-open .pc::after { top: auto; bottom: 100%; height: 100vh; height: 100lvh; background: #151515; }
 html.pc-open .pc::after { top: 100%; bottom: auto; }
@@ -440,6 +442,27 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
 <title>Fragrance Catalog</title>
 </head>
 <body>
+<script>
+// Restore the saved light/dark choice before any content is drawn, so a refresh
+// in dark mode stays dark with no white flash. Transitions stay off until the
+// first frame has painted, then normal toggle fades come back.
+(function () {
+  var root = document.documentElement;
+  root.classList.add("theme-boot");
+  var dark = false;
+  try { dark = localStorage.getItem("fc-theme") === "dark"; } catch (e) {}
+  if (dark) {
+    document.body.classList.add("dark");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", "#111111");
+  }
+  var done = function () {
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("theme-boot"); }); });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", done);
+  else done();
+})();
+</script>
 <header>
   <h1>Fragrance Catalog</h1>
   <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
@@ -508,7 +531,7 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.12.16.2";
+const SITE_VERSION = "2026.12.20.1";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -817,7 +840,14 @@ loadInventory();
 loadSettings();
 
 function toggleTheme() {
-  document.body.classList.toggle("dark");
+  const dark = document.body.classList.toggle("dark");
+  // Remember the choice so refreshes keep it.
+  try { localStorage.setItem("fc-theme", dark ? "dark" : "light"); } catch (e) {}
+  // Keep a theme-color tag in step (the pop-up manages its own while it is open).
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta && !document.documentElement.classList.contains("pc-open")) {
+    meta.setAttribute("content", dark ? "#111111" : "#ffffff");
+  }
 }
 
 function escAttr(value) {

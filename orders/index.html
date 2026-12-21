@@ -220,11 +220,79 @@ select:focus,input:focus{outline:none;border-color:var(--ice)}
   .hb:hover{background:rgba(143,211,255,.06)}
 }
 :focus-visible{outline:2px solid #8FD3FF;outline-offset:2px}
+
+/* login gate */
+.login-wrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.login-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.login-card h1{font-size:30px;margin:8px 0 4px}
+.login-card .sub{margin-bottom:6px;font-size:15px}
+.login-card label{margin-top:14px}
+.login-card input{background:#0d0d10}
+.login-card .btn{width:100%;font-size:18px;margin-top:16px;padding:15px}
+.login-foot{text-align:center;margin-top:18px;font-size:13.5px}
+.login-foot a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.login-foot small{display:block;color:#6f7882;font-size:12px;margin-top:6px;line-height:1.4}
+.btn{appearance:none;border:0;border-radius:14px;background:var(--ice);color:#06131c;font-weight:800;font-size:16px;padding:13px 18px;box-shadow:0 5px 0 var(--ice-d),0 8px 18px rgba(143,211,255,.18);cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ice-d)}
+.err{color:#ff8a8a;font-size:14px;min-height:18px;margin-top:10px}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input{width:100%;background:#0d0d10;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font-size:16px;font-family:inherit}
+input:focus{outline:none;border-color:var(--ice)}
+.modebar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid rgba(255,211,143,.35);background:rgba(255,211,143,.07);color:var(--amber);border-radius:14px;padding:9px 12px;font-size:13px;font-weight:600;margin:14px 0 0;line-height:1.35}
+.modebar button{appearance:none;border:1px solid rgba(255,211,143,.5);background:transparent;color:var(--amber);border-radius:999px;padding:5px 11px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.modebar.private{border-color:rgba(61,220,132,.35);background:rgba(61,220,132,.06);color:var(--green)}
+/* locked placeholders */
+.ph-lock{display:flex;gap:10px;align-items:flex-start;border:1px dashed #333842;border-radius:14px;padding:14px;color:var(--muted);font-size:13.5px;line-height:1.4}
+.ph-lock svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--ice)}
+.ph-lock b{color:var(--text)}
+.kpi.lockedkpi{border-style:dashed;background:transparent}
+.kpi.lockedkpi .v{color:var(--muted);font-size:20px}
+.kpi .v.good{color:var(--green)}
+.kpi .v.bad{color:#ff8a80}
+/* partner leaderboard */
+.lb{display:grid;gap:8px}
+.lb-row{appearance:none;width:100%;text-align:left;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line);background:#0f0f13;border-radius:14px;padding:10px 12px;color:var(--text);cursor:pointer}
+.lb-row.on{border-color:var(--ice);background:rgba(143,211,255,.08)}
+.lb-row .rk{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;background:#1d1d23;color:var(--muted)}
+.lb-row.top .rk{background:var(--ice);color:#06131c}
+.lb-main{min-width:0}
+.lb-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lb-top b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-top span{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb-track{height:8px;border-radius:999px;background:#0a0a0c;border:1px solid #1c1c22;margin:7px 0 6px;overflow:hidden}
+.lb-track i{display:block;height:100%;background:linear-gradient(90deg,#4fa6d9,#8FD3FF);border-radius:999px}
+.lb-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:600}
+.lb-meta b{color:var(--text);font-weight:700}
+.tag.owner{color:#F2A7C6;border-color:rgba(242,167,198,.45);background:rgba(242,167,198,.08)}
+.tag.profit{color:var(--green);border-color:rgba(61,220,132,.4)}
+.lc .extra,.tbl .extra{font-size:12px;color:var(--muted);margin-top:4px}
+.tbl .profit{color:var(--green);font-weight:800}
+@media (min-width:760px){.kpis.seven{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="login" class="login-wrap" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <span class="eyebrow">Back Office</span>
+    <h1>Sign in</h1>
+    <p class="sub">Private sales &amp; inventory dashboard</p>
+    <div id="epWrap">
+      <label for="ep">Private endpoint URL</label>
+      <input id="ep" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste the Apps Script /exec URL">
+    </div>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="err" id="lerr" role="alert"></div>
+    <button class="btn" id="lbtn" type="submit">Sign in</button>
+    <div class="login-foot" id="previewLinkWrap" hidden>
+      <a href="?preview=1" id="previewLink">View Public Preview</a>
+      <small>Public preview uses the public catalog sheet. Owner / Partner, Cost Basis / Net Profit and Listed / Sold Date analytics light up once the private endpoint is connected.</small>
+    </div>
+  </form>
+</div>
+<div class="wrap" id="app" hidden>
+  <div class="modebar" id="modebar" hidden></div>
   <header class="top">
     <div>
       <div class="brandline"><span class="eyebrow">Sales &amp; Inventory</span></div>
@@ -236,6 +304,7 @@ select:focus,input:focus{outline:none;border-color:var(--ice)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
         <span>Refresh</span>
       </button>
+      <button class="glass" id="signOutBtn" type="button" hidden>Sign out</button>
       <a class="glass" href="../" id="catalogLink">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
         <span>View Catalog</span>
@@ -247,6 +316,7 @@ select:focus,input:focus{outline:none;border-color:var(--ice)}
     <div class="frow"><span class="flabel">Timeframe</span><div class="pills" id="fTime">
       <button class="fp on" data-v="all" type="button">All Time</button>
       <button class="fp" data-v="month" type="button" id="monthPill">This Month</button>
+      <button class="fp" data-v="30" type="button" id="d30Pill">Last 30 Days</button>
     </div><span class="fnote" id="timeNote"></span></div>
     <div class="frow"><span class="flabel">Gender</span><div class="pills" id="fGender">
       <button class="fp on" data-v="all" type="button">All</button>
@@ -264,6 +334,7 @@ select:focus,input:focus{outline:none;border-color:var(--ice)}
       <button class="fp" data-v="standard" type="button">Standard</button>
       <button class="fp" data-v="special" type="button">Special Request</button>
     </div></div>
+    <div class="frow" id="ownerRow"><span class="flabel">Owner</span><div class="pills" id="fOwner"><button class="fp on" data-v="all" type="button">All</button></div></div>
     <div class="frow"><span class="flabel">Brand</span><div class="fctl">
       <select id="fBrand" aria-label="Brand filter"><option value="all">All brands</option></select>
     </div></div>
@@ -276,6 +347,16 @@ select:focus,input:focus{outline:none;border-color:var(--ice)}
     <div class="kpi"><div class="k">Avg Sale Price</div><div class="v" id="kAvg">—</div><div class="s" id="kAvgS"></div></div>
     <div class="kpi"><div class="k">Special Request Sold</div><div class="v" id="kSp">—</div><div class="s" id="kSpS"></div></div>
     <div class="kpi wide"><div class="k">Active Inventory</div><div class="v" id="kInv">—</div><div class="s" id="kInvS"></div></div>
+    <div class="kpi" id="kProfitCard"><div class="k">Net Profit</div><div class="v" id="kProfit">—</div><div class="s" id="kProfitS"></div></div>
+    <div class="kpi" id="kMarginCard"><div class="k">Profit Margin</div><div class="v" id="kMargin">—</div><div class="s" id="kMarginS"></div></div>
+    <div class="kpi" id="kDaysCard"><div class="k">Avg Days to Sell</div><div class="v" id="kDays">—</div><div class="s" id="kDaysS"></div></div>
+  </section>
+
+  <section class="grid" id="partnerSection">
+    <div class="acard">
+      <div class="ah"><div><h2>Partner Performance</h2><p>Owner / Partner leaderboard · tap a partner to filter</p></div></div>
+      <div id="partnerBoard"></div>
+    </div>
   </section>
 
   <section class="grid">
@@ -374,8 +455,12 @@ var money = function(n){n=Math.round(n||0);return "$"+n.toLocaleString("en-US")}
 var money2 = function(n){return "$"+(n||0).toLocaleString("en-US",{minimumFractionDigits: n%1?2:0, maximumFractionDigits:2})};
 var pct = function(n){return (Math.round(n*10)/10).toLocaleString("en-US")+"%"};
 
-var state = { gender:"all", seg:"all", req:"all", brand:"all", time:"all", tab:"sold", q:"", sort:"recent", brandMetric:"rev", genderMetric:"n" };
+var state = { gender:"all", seg:"all", req:"all", brand:"all", time:"all", owner:"all", tab:"sold", q:"", sort:"recent", brandMetric:"rev", genderMetric:"n" };
 var items = [], hasDate = false, lastSync = null, loadFailed = false, loading = false;
+var caps = { owner:false, cost:false, listed:false, sold:false };
+var mode = "public"; // "public" preview or "private" signed-in
+var DIRECT = "Direct / Mine";
+var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
 /* ---------- sheet loading (same public gviz JSONP feed as the catalog) ---------- */
 function loadSheet(cb, err){
@@ -399,31 +484,72 @@ function loadSheet(cb, err){
 
 function parseInventory(table){
   var cols = table.cols || [];
-  var FALLBACK = {brand:0,name:1,gender:2,concentration:3,size:4,retail:5,sale:6,sold:12,hidden:13,upon:14,date:-1};
-  var LABELS = {brand:["brand"],name:["name"],gender:["gender"],concentration:["concentration"],size:["size"],retail:["retail","retail price"],sale:["sale","sale price"],sold:["sold"],hidden:["hidden"],upon:["upon request","special request"],date:["sold date","date sold","sold on"]};
+  var headers = cols.map(function(c){ return c && c.label != null ? String(c.label) : ""; });
+  var rows = (table.rows || []).map(function(row){
+    return ((row && row.c) || []).map(function(x){
+      if (!x) return { v: "", f: "" };
+      return { v: x.v == null ? "" : x.v, f: x.f == null ? "" : String(x.f) };
+    });
+  });
+  return parseTable(headers, rows);
+}
+
+/* Private endpoint payload: { ok:true, values:[[...]], display:[[...]] } with row 0 = headers, columns A:T */
+function parsePrivate(data){
+  var values = data.values || [];
+  var display = data.display || [];
+  var headers = (display[0] || values[0] || []).map(function(h){ return String(h == null ? "" : h); });
+  var rows = [];
+  for (var r = 1; r < values.length; r++) {
+    var vr = values[r] || [], dr = display[r] || [];
+    var n = Math.max(vr.length, dr.length), row = [];
+    for (var c = 0; c < n; c++) row.push({ v: vr[c] == null ? "" : vr[c], f: dr[c] == null ? "" : String(dr[c]) });
+    rows.push(row);
+  }
+  return parseTable(headers, rows, true);
+}
+
+function parseTable(headers, rows, isPrivate){
+  var FALLBACK = {brand:0,name:1,gender:2,concentration:3,size:4,retail:5,sale:6,sold:12,hidden:13,upon:14,listed:-1,date:-1,cost:-1,owner:-1};
+  var LABELS = {
+    brand:["brand"], name:["name"], gender:["gender"], concentration:["concentration"], size:["size"],
+    retail:["retail","retail price"], sale:["sale","sale price"], sold:["sold"], hidden:["hidden"],
+    upon:["upon request","special request"],
+    listed:["listed date","date listed","listing date"],
+    date:["sold date","date sold","sold on"],
+    cost:["cost basis","cost","acquisition cost"],
+    owner:["owner","owner / partner","partner","owner/partner"]
+  };
   var idx = {}, found = {};
   for (var k in LABELS) idx[k] = -1;
-  cols.forEach(function(c,i){
-    var label = c && c.label != null ? String(c.label).trim().toLowerCase() : "";
+  headers.forEach(function(h,i){
+    var label = String(h || "").trim().toLowerCase().replace(/\s+/g, " ");
     if (!label) return;
     for (var key in LABELS){ if (idx[key] < 0 && LABELS[key].indexOf(label) !== -1){ idx[key] = i; found[key] = true; } }
   });
-  for (var key in FALLBACK){ if (idx[key] < 0 && key !== "date") idx[key] = FALLBACK[key]; }
-  var rows = table.rows || [];
+  for (var key in FALLBACK){ if (idx[key] < 0 && FALLBACK[key] >= 0) idx[key] = FALLBACK[key]; }
+  // Private A:T layout fallback by position when a header is missing: R = Listed Date, S = Sold Date, T = Cost Basis.
+  var width = headers.length;
+  rows.forEach(function(r){ width = Math.max(width, r.length); });
+  if (isPrivate && width >= 20) {
+    if (idx.listed < 0) idx.listed = 17;
+    if (idx.date < 0) idx.date = 18;
+    if (idx.cost < 0) idx.cost = 19;
+  }
   var out = [];
-  rows.forEach(function(row, ri){
-    var c = (row && row.c) || [];
+  rows.forEach(function(c, ri){
     var cell = function(i){ return i >= 0 ? c[i] : null; };
-    var get = function(i){ var x = cell(i); if (!x) return ""; if (x.v != null) return String(x.v).trim(); return x.f != null ? String(x.f).trim() : ""; };
-    var num = function(i){ var x = cell(i); if (!x || x.v == null) return 0; if (typeof x.v === "number") return x.v; return parseFloat(String(x.v).replace(/[$,]/g,"")) || 0; };
+    var get = function(i){ var x = cell(i); if (!x) return ""; if (x.f) return String(x.f).trim(); return x.v != null ? String(x.v).trim() : ""; };
+    var raw = function(i){ var x = cell(i); if (!x) return ""; return x.v != null && x.v !== "" ? x.v : (x.f || ""); };
+    var num = function(i){ var x = cell(i); if (!x) return 0; if (typeof x.v === "number") return x.v; var t = String(x.v !== "" && x.v != null ? x.v : (x.f || "")); return parseFloat(t.replace(/[$,\s]/g, "")) || 0; };
+    var hasNum = function(i){ var x = cell(i); if (!x) return false; var t = String(x.v !== "" && x.v != null ? x.v : (x.f || "")).trim(); return t !== "" && !isNaN(parseFloat(t.replace(/[$,\s]/g, ""))); };
     var brand = get(idx.brand), name = get(idx.name);
     if (!brand && !name) return;
     var soldRaw = get(idx.sold).toLowerCase();
     var sold = soldRaw === "yes" || soldRaw === "sold";
     var hidden = get(idx.hidden).toLowerCase() === "yes";
     var g = get(idx.gender).toLowerCase();
-    var date = null;
-    if (idx.date >= 0){ var dc = cell(idx.date); date = parseDate(dc); }
+    var ownerRaw = idx.owner >= 0 ? get(idx.owner) : "";
     out.push({
       row: ri, brand: brand, name: name,
       gender: g === "men" || g === "women" || g === "unisex" ? g : (g || "unisex"),
@@ -431,20 +557,37 @@ function parseInventory(table){
       retail: num(idx.retail), sale: num(idx.sale),
       sold: sold, hidden: hidden,
       special: get(idx.upon).toLowerCase() === "yes",
-      segment: segmentOf(brand), date: date
+      segment: segmentOf(brand),
+      date: idx.date >= 0 ? parseAnyDate(raw(idx.date), get(idx.date)) : null,
+      listed: idx.listed >= 0 ? parseAnyDate(raw(idx.listed), get(idx.listed)) : null,
+      cost: idx.cost >= 0 && hasNum(idx.cost) ? num(idx.cost) : null,
+      owner: ownerRaw || DIRECT
     });
   });
-  var dateCol = idx.date >= 0 && out.some(function(x){return x.date});
-  return { items: out, hasDate: dateCol };
+  var c = {
+    owner: idx.owner >= 0,
+    cost: idx.cost >= 0,
+    listed: idx.listed >= 0,
+    sold: idx.date >= 0 && out.some(function(x){ return x.date; })
+  };
+  return { items: out, hasDate: c.sold, caps: c };
 }
-function parseDate(c){
-  if (!c || c.v == null) return null;
-  var v = c.v;
+function parseAnyDate(v, disp){
+  if (v == null || v === "") { if (!disp) return null; v = disp; }
+  if (Object.prototype.toString.call(v) === "[object Date]") return isNaN(v) ? null : v;
   var m = /^Date\((\d+),(\d+),(\d+)/.exec(String(v));
   if (m) return new Date(+m[1], +m[2], +m[3]);
-  if (typeof v === "number"){ var d = new Date(Math.round((v - 25569) * 86400000)); return isNaN(d) ? null : new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
-  var p = new Date(String(v)); return isNaN(p) ? null : p;
+  if (typeof v === "number") { var d = new Date(Math.round((v - 25569) * 86400000)); return isNaN(d) ? null : new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+  var t = String(v).trim();
+  var iso = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+  if (iso) return new Date(+iso[1], +iso[2] - 1, +iso[3]);
+  var mdy = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2}|\d{4})/.exec(t);
+  if (mdy) { var y = +mdy[3]; if (y < 100) y += 2000; return new Date(y, +mdy[1] - 1, +mdy[2]); }
+  if (disp && disp !== t) return parseAnyDate(disp, "");
+  var p = new Date(t); return isNaN(p) ? null : p;
 }
+function daysBetween(a, b){ return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000); }
+function fmtD(d){ return d ? (d.getMonth()+1) + "/" + d.getDate() + "/" + String(d.getFullYear()).slice(2) : ""; }
 
 /* ---------- filtering ---------- */
 function passes(x, skip){
@@ -452,15 +595,20 @@ function passes(x, skip){
   if (skip !== "seg" && state.seg !== "all" && x.segment !== state.seg) return false;
   if (skip !== "req" && state.req !== "all" && (state.req === "special") !== x.special) return false;
   if (skip !== "brand" && state.brand !== "all" && x.brand !== state.brand) return false;
-  if (state.time === "month" && hasDate){
-    if (!x.date) return false;
-    var n = new Date();
-    if (x.date.getFullYear() !== n.getFullYear() || x.date.getMonth() !== n.getMonth()) return false;
-  }
+  if (skip !== "owner" && state.owner !== "all" && x.owner !== state.owner) return false;
   return true;
 }
-function soldSet(skip){ return items.filter(function(x){ return x.sold && passes(x, skip); }); }
-function activeSet(skip){ return items.filter(function(x){ return !x.sold && !x.hidden && passes(x, skip); }); }
+function inTime(d){
+  if (state.time === "all" || !hasDate) return true;
+  if (!d) return false;
+  var n = new Date();
+  if (state.time === "month") return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth();
+  if (state.time === "30") { var start = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 29); return d >= start; }
+  return true;
+}
+function soldSet(skip){ return items.filter(function(x){ return x.sold && passes(x, skip) && inTime(x.date); }); }
+// Active stock: in a timeframe view, count bottles listed within that timeframe (when Listed Date exists).
+function activeSet(skip){ return items.filter(function(x){ return !x.sold && !x.hidden && passes(x, skip) && (!caps.listed || inTime(x.listed)); }); }
 function sum(arr, f){ return arr.reduce(function(a,x){ return a + f(x); }, 0); }
 
 /* ---------- render ---------- */
@@ -475,16 +623,32 @@ function render(){
   renderReq();
   renderMonths();
   renderList();
+  renderPrivate();
 }
 
 function setPill(group, v){ document.querySelectorAll("#"+group+" .fp").forEach(function(b){ b.classList.toggle("on", b.dataset.v === v); }); }
 function renderFilters(){
   setPill("fGender", state.gender); setPill("fSeg", state.seg); setPill("fReq", state.req); setPill("fTime", state.time);
-  var mp = $("#monthPill");
-  mp.disabled = !hasDate;
-  mp.innerHTML = hasDate ? "This Month" : 'This Month <span class="lk" aria-hidden="true">🔒</span>';
-  mp.title = hasDate ? "" : "Add a Sold Date column in the sheet to unlock monthly filtering";
-  $("#timeNote").textContent = hasDate ? "" : "Add a Sold Date column in the sheet to unlock monthly filtering";
+  var lockMsg = mode === "private" ? "Add a Sold Date column in the sheet to unlock monthly filtering" : "Connect the private endpoint to unlock monthly filtering";
+  ["#monthPill", "#d30Pill"].forEach(function(sel){
+    var mp = $(sel), label = sel === "#monthPill" ? "This Month" : "Last 30 Days";
+    mp.disabled = !hasDate;
+    mp.innerHTML = hasDate ? label : label + ' <span class="lk" aria-hidden="true">🔒</span>';
+    mp.title = hasDate ? "" : lockMsg;
+  });
+  if (!hasDate && state.time !== "all") state.time = "all";
+  setPill("fTime", state.time);
+  $("#timeNote").textContent = hasDate ? "" : lockMsg;
+  // Owner / Partner pills
+  var orow = $("#ownerRow");
+  orow.hidden = false;
+  if (!caps.owner) {
+    $("#fOwner").innerHTML = '<button class="fp on" data-v="all" type="button">All</button><button class="fp" type="button" disabled>Owner / Partner <span class="lk" aria-hidden="true">🔒</span></button>';
+  } else {
+    var owners = Array.from(new Set(items.map(function(x){ return x.owner; }))).sort(function(a,b){ if (a === DIRECT) return -1; if (b === DIRECT) return 1; return a.localeCompare(b); });
+    if (state.owner !== "all" && owners.indexOf(state.owner) === -1) state.owner = "all";
+    $("#fOwner").innerHTML = '<button class="fp' + (state.owner === "all" ? " on" : "") + '" data-v="all" type="button">All</button>' + owners.map(function(o){ return '<button class="fp' + (state.owner === o ? " on" : "") + '" data-v="' + esc(o) + '" type="button">' + esc(o) + '</button>'; }).join("");
+  }
   var sel = $("#fBrand");
   var brands = Array.from(new Set(items.map(function(x){return x.brand}))).sort(function(a,b){return a.localeCompare(b)});
   var html = '<option value="all">All brands</option>' + brands.map(function(b){ return '<option value="'+esc(b)+'">'+esc(b)+' · '+(segmentOf(b)==="niche"?"Niche":"Designer")+'</option>'; }).join("");
@@ -495,7 +659,9 @@ function renderFilters(){
   if (state.seg !== "all") chips.push(cap(state.seg));
   if (state.req !== "all") chips.push(state.req === "special" ? "Special Request" : "Standard");
   if (state.brand !== "all") chips.push(state.brand);
+  if (state.owner !== "all") chips.push(state.owner);
   if (state.time === "month") chips.push("This Month");
+  if (state.time === "30") chips.push("Last 30 Days");
   var fa = $("#fActive");
   fa.hidden = !chips.length;
   fa.innerHTML = chips.length ? '<span>Filtered by</span>' + chips.map(function(c){return '<span class="chip">'+esc(c)+'</span>'}).join("") + '<button class="clear" id="clearBtn" type="button">Clear all</button>' : "";
@@ -517,7 +683,8 @@ function renderKpis(){
   $("#kSp").textContent = sp.length;
   $("#kSpS").textContent = money(sum(sp, function(x){return x.sale})) + " revenue · " + (s.length ? pct(sp.length / s.length * 100) : "0%") + " of sold";
   $("#kInv").textContent = a.length;
-  $("#kInvS").textContent = "unsold bottles · " + money(sum(a, function(x){return x.sale})) + " potential";
+  $("#kInvS").textContent = "unsold bottles · " + money(sum(a, function(x){return x.sale})) + " potential" + (caps.listed && state.time !== "all" && hasDate ? " · listed in timeframe" : "");
+  renderProfitKpis(s);
 }
 
 function renderCompare(){
@@ -643,10 +810,72 @@ function renderTop(){
   }).join("");
 }
 
+
+/* ---------- private-feed analytics ---------- */
+function lockBox(title, text){ return '<div class="ph-lock">' + LOCK_SVG + '<div><b>' + title + '</b> ' + text + '</div></div>'; }
+function renderProfitKpis(s){
+  var pc = $("#kProfitCard"), mc = $("#kMarginCard"), dc = $("#kDaysCard");
+  var showCost = caps.cost, showDays = caps.listed && caps.sold;
+  pc.classList.toggle("lockedkpi", !showCost); mc.classList.toggle("lockedkpi", !showCost);
+  if (!showCost) {
+    $("#kProfit").textContent = "🔒 Locked";
+    $("#kProfit").className = "v";
+    $("#kProfitS").textContent = mode === "private" ? "Add a Cost Basis column (T) to track profit" : "Lights up when the private endpoint is connected";
+    $("#kMargin").textContent = "🔒 Locked";
+    $("#kMarginS").textContent = "Needs Cost Basis";
+  } else {
+    var withCost = s.filter(function(x){ return x.cost != null; });
+    var profit = sum(s, function(x){ return x.sale - (x.cost || 0); });
+    var rev = sum(s, function(x){ return x.sale; });
+    $("#kProfit").textContent = s.length ? money(profit) : "—";
+    $("#kProfit").className = "v" + (profit < 0 ? " bad" : " good");
+    $("#kProfitS").textContent = withCost.length + " of " + s.length + " sold have cost basis recorded" + (withCost.length < s.length ? " · blank = $0" : "");
+    var revC = sum(withCost, function(x){ return x.sale; });
+    var profC = sum(withCost, function(x){ return x.sale - x.cost; });
+    $("#kMargin").textContent = rev ? pct(profit / rev * 100) : "—";
+    $("#kMarginS").textContent = withCost.length < s.length && revC ? pct(profC / revC * 100) + " on items with cost basis" : "net profit ÷ revenue";
+  }
+  dc.classList.toggle("lockedkpi", !showDays);
+  if (!showDays) {
+    $("#kDays").textContent = "🔒 Locked";
+    $("#kDaysS").textContent = mode === "private" ? "Needs Listed Date + Sold Date" : "Lights up when the private endpoint is connected";
+  } else {
+    var ds = s.filter(function(x){ return x.listed && x.date; }).map(function(x){ return daysBetween(x.listed, x.date); }).filter(function(d){ return d >= 0; });
+    var avg = ds.length ? ds.reduce(function(a,b){ return a + b; }, 0) / ds.length : null;
+    $("#kDays").textContent = avg == null ? "—" : (Math.round(avg * 10) / 10) + " days";
+    $("#kDaysS").textContent = ds.length ? "across " + ds.length + " sold bottle" + (ds.length === 1 ? "" : "s") + " with both dates" : "no sold rows with both dates";
+  }
+  document.querySelector(".kpis").classList.add("seven");
+}
+
+function renderPartners(){
+  var el = $("#partnerBoard");
+  if (!caps.owner) {
+    el.innerHTML = lockBox("Owner / Partner locked.", mode === "private" ? "Add an <b>Owner</b> column in the private sheet to see partner performance. Blank Owner cells count as <b>Direct / Mine</b>." : "Connect the private endpoint to see which consignment partners sell the most. Blank Owner cells count as <b>Direct / Mine</b>.");
+    return;
+  }
+  var sold = soldSet("owner"), active = activeSet("owner");
+  var map = {};
+  items.forEach(function(x){ if (!map[x.owner]) map[x.owner] = { owner:x.owner, n:0, rev:0, profit:0, active:0, activeVal:0 }; });
+  sold.forEach(function(x){ var m = map[x.owner]; m.n++; m.rev += x.sale; m.profit += x.sale - (x.cost || 0); });
+  active.forEach(function(x){ var m = map[x.owner]; m.active++; m.activeVal += x.sale; });
+  var list = Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){ return b.rev - a.rev || b.n - a.n || a.owner.localeCompare(b.owner); });
+  if (!list.length) { el.innerHTML = '<div class="empty">No items yet.</div>'; return; }
+  var max = Math.max.apply(null, list.map(function(m){ return m.rev; })) || 1;
+  el.innerHTML = '<div class="lb">' + list.map(function(m, i){
+    return '<button class="lb-row' + (i === 0 && m.rev > 0 ? " top" : "") + (state.owner === m.owner ? " on" : "") + '" data-o="' + esc(m.owner) + '" type="button" data-tip="<b>' + esc(m.owner) + '</b>' + m.n + ' sold · ' + money(m.rev) + '<br>' + m.active + ' in active stock">' +
+      '<span class="rk">' + (i + 1) + '</span><div class="lb-main"><div class="lb-top"><b>' + esc(m.owner) + '</b><span>' + money(m.rev) + '</span></div>' +
+      '<div class="lb-track"><i style="width:' + (m.rev / max * 100) + '%"></i></div>' +
+      '<div class="lb-meta"><span><b>' + m.n + '</b> sold</span><span>avg <b>' + (m.n ? money(m.rev / m.n) : "—") + '</b></span><span>active stock <b>' + m.active + '</b> · ' + money(m.activeVal) + '</span>' +
+      (caps.cost ? '<span>profit <b>' + money(m.profit) + '</b></span>' : '') + '</div></div></button>';
+  }).join("") + '</div>';
+}
+function renderPrivate(){ renderPartners(); }
+
 function renderMonths(){
   var el = $("#monthChart");
   if (!hasDate){
-    el.innerHTML = '<div class="locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Monthly view locked.</b> Add a <b>Sold Date</b> column in the sheet and fill in the date each bottle sells. Monthly totals and the This Month filter will turn on automatically.</div></div>';
+    el.innerHTML = lockBox("Monthly view locked.", mode === "private" ? "Add a <b>Sold Date</b> column in the sheet and fill in the date each bottle sells. Monthly totals and the timeframe filters turn on automatically." : "Connect the private endpoint to use <b>Sold Date</b>. Monthly totals and the This Month / Last 30 Days filters then turn on automatically.");
     return;
   }
   var base = soldSet().filter(function(x){return x.date});
@@ -666,28 +895,55 @@ function renderList(){
   $("#tabSold").classList.toggle("on", sold); $("#tabActive").classList.toggle("on", !sold);
   var base = sold ? soldSet() : activeSet();
   var q = norm(state.q);
-  var list = base.filter(function(x){ return !q || norm([x.brand, x.name, x.size, x.concentration, x.gender].join(" ")).indexOf(q) !== -1; });
+  var list = base.filter(function(x){ return !q || norm([x.brand, x.name, x.size, x.concentration, x.gender, caps.owner ? x.owner : ""].join(" ")).indexOf(q) !== -1; });
   var s = state.sort;
   list.sort(function(a,b){
     if (s === "high") return b.sale - a.sale || b.row - a.row;
     if (s === "low") return a.sale - b.sale || b.row - a.row;
     if (s === "brand") return a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name);
+    if (sold && caps.sold && a.date && b.date && +a.date !== +b.date) return b.date - a.date;
     return b.row - a.row; // bottom-of-sheet rows are newest
   });
   $("#lCount").textContent = list.length + (sold ? " sold" : " unsold") + " bottle" + (list.length === 1 ? "" : "s") + (list.length !== base.length ? " (of " + base.length + ")" : "");
   $("#lTotal").textContent = (sold ? "Revenue " : "Potential ") + money(sum(list, function(x){return x.sale}));
   $("#lEmpty").hidden = list.length > 0;
   var priceHead = sold ? "Sold For" : "Price";
-  $("#thead").innerHTML = '<tr><th>#</th><th>Fragrance</th><th>Size</th><th>Details</th><th class="r">Retail</th><th class="r">'+priceHead+'</th><th class="r">% Off</th></tr>';
+  var extraHead = (caps.owner ? '<th>Owner</th>' : '') + (caps.cost ? '<th class="r">Cost</th><th class="r">Profit</th>' : '') + ((sold ? caps.sold : caps.listed) || (sold && caps.listed) ? '<th class="r">Dates</th>' : '');
+  $("#thead").innerHTML = '<tr><th>#</th><th>Fragrance</th><th>Size</th><th>Details</th><th class="r">Retail</th><th class="r">'+priceHead+'</th><th class="r">% Off</th>' + extraHead + '</tr>';
   $("#tbody").innerHTML = list.map(function(x,i){
     var off = offPct(x);
-    return '<tr><td class="m">'+(i+1)+'</td><td><div class="b">'+esc(x.brand)+'</div><div class="n">'+esc(x.name)+'</div></td><td>'+esc(x.size)+'<div class="m">'+esc(x.concentration)+'</div></td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag g">'+esc(cap(x.gender))+'</span><span class="tag '+x.segment+'">'+(x.segment==="niche"?"Niche":"Designer")+'</span>'+(x.special?'<span class="tag special">Special Request</span>':'')+'</div></td><td class="r strike">'+(x.retail?money(x.retail):"—")+'</td><td class="r sale">'+money(x.sale)+'</td><td class="r off">'+(off==null?"—":pct(off))+'</td></tr>';
+    return '<tr><td class="m">'+(i+1)+'</td><td><div class="b">'+esc(x.brand)+'</div><div class="n">'+esc(x.name)+'</div></td><td>'+esc(x.size)+'<div class="m">'+esc(x.concentration)+'</div></td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag g">'+esc(cap(x.gender))+'</span><span class="tag '+x.segment+'">'+(x.segment==="niche"?"Niche":"Designer")+'</span>'+(x.special?'<span class="tag special">Special Request</span>':'')+'</div></td><td class="r strike">'+(x.retail?money(x.retail):"—")+'</td><td class="r sale">'+money(x.sale)+'</td><td class="r off">'+(off==null?"—":pct(off))+'</td>' + extraCells(x, sold) + '</tr>';
   }).join("");
   $("#cards").innerHTML = list.map(function(x){
     var off = offPct(x);
     var meta = [x.size, x.concentration].filter(Boolean).join(" · ");
-    return '<div class="lc"><div class="r1"><div style="min-width:0"><div class="b">'+esc(x.brand)+'</div><div class="n">'+esc(x.name)+'</div><div class="m">'+esc(meta)+'</div></div><div class="p"><div class="sale">'+money(x.sale)+'</div>'+(x.retail?'<span class="strike">'+money(x.retail)+'</span>':'')+(off!=null?'<span class="off">'+pct(off)+' off</span>':'')+'</div></div><div class="tags"><span class="tag g">'+esc(cap(x.gender))+'</span><span class="tag '+x.segment+'">'+(x.segment==="niche"?"Niche":"Designer")+'</span>'+(x.special?'<span class="tag special">Special Request</span>':'')+'</div></div>';
+    return '<div class="lc"><div class="r1"><div style="min-width:0"><div class="b">'+esc(x.brand)+'</div><div class="n">'+esc(x.name)+'</div><div class="m">'+esc(meta)+'</div></div><div class="p"><div class="sale">'+money(x.sale)+'</div>'+(x.retail?'<span class="strike">'+money(x.retail)+'</span>':'')+(off!=null?'<span class="off">'+pct(off)+' off</span>':'')+'</div></div><div class="tags"><span class="tag g">'+esc(cap(x.gender))+'</span><span class="tag '+x.segment+'">'+(x.segment==="niche"?"Niche":"Designer")+'</span>'+(x.special?'<span class="tag special">Special Request</span>':'')+(caps.owner?'<span class="tag owner">'+esc(x.owner)+'</span>':'')+(caps.cost && sold && x.cost!=null?'<span class="tag profit">Profit '+money(x.sale - x.cost)+' · '+pct(x.sale ? (x.sale - x.cost)/x.sale*100 : 0)+'</span>':'')+'</div>'+extraLine(x, sold)+'</div>';
   }).join("");
+}
+
+function extraCells(x, sold){
+  var h = '';
+  if (caps.owner) h += '<td>' + esc(x.owner) + '</td>';
+  if (caps.cost) {
+    if (sold) h += '<td class="r m">' + (x.cost != null ? money(x.cost) : '—') + '</td><td class="r profit">' + money(x.sale - (x.cost || 0)) + '</td>';
+    else h += '<td class="r m">' + (x.cost != null ? money(x.cost) : '—') + '</td><td class="r profit">' + (x.cost != null ? money(x.sale - x.cost) : '—') + '</td>';
+  }
+  var dl = dateLine(x, sold);
+  if ((sold ? caps.sold : caps.listed) || (sold && caps.listed)) h += '<td class="r m" style="white-space:nowrap">' + (dl || '—') + '</td>';
+  return h;
+}
+function dateLine(x, sold){
+  var parts = [];
+  if (caps.listed && x.listed) parts.push('Listed ' + fmtD(x.listed));
+  if (sold && caps.sold && x.date) parts.push('Sold ' + fmtD(x.date));
+  if (sold && x.listed && x.date) { var d = daysBetween(x.listed, x.date); if (d >= 0) parts.push(d + ' day' + (d === 1 ? '' : 's') + ' to sell'); }
+  return parts.join(' · ');
+}
+function extraLine(x, sold){
+  var dl = dateLine(x, sold);
+  var c = (!sold && caps.cost && x.cost != null) ? 'Cost ' + money(x.cost) : '';
+  var t = [c, dl].filter(Boolean).join(' · ');
+  return t ? '<div class="extra">' + esc(t) + '</div>' : '';
 }
 
 /* ---------- sync status ---------- */
@@ -699,28 +955,139 @@ function paintSync(){
   $("#syncTxt").textContent = lastSync ? "Live sheet · synced " + fmtTime(lastSync) + " · auto-refreshes every minute" : "Loading live sheet…";
 }
 function fmtTime(d){ return d.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" }); }
+function applyResult(res, srcMode){
+  items = res.items; hasDate = res.hasDate; caps = res.caps || caps; mode = srcMode;
+  lastSync = new Date(); loadFailed = false;
+  if (!hasDate) state.time = "all";
+  if (!caps.owner) state.owner = "all";
+  render(); paintSync(); paintMode();
+}
 function refresh(){
-  if (loading) return;
+  if (loading || $("#app").hidden) return;
   loading = true;
   $("#refreshBtn").classList.add("busy");
+  var done = function(){ loading = false; $("#refreshBtn").classList.remove("busy"); };
+  if (mode === "private") {
+    var sess = getSession();
+    if (!sess) { done(); showLogin(); return; }
+    loadPrivate(sess.endpoint, sess.password).then(function(res){
+      done(); applyResult(res, "private");
+    }).catch(function(e){
+      done();
+      if (e && e.code === "unauthorized") { clearSession(); showLogin("Session expired or password changed. Please sign in again."); return; }
+      loadFailed = true; paintSync();
+    });
+    return;
+  }
   loadSheet(function(res){
-    loading = false; $("#refreshBtn").classList.remove("busy");
-    items = res.items; hasDate = res.hasDate; lastSync = new Date(); loadFailed = false;
-    if (!hasDate) state.time = "all";
-    render(); paintSync();
+    done(); applyResult(res, "public");
     try { console.info("[Back Office] brand classification:", JSON.stringify(classification())); } catch(e){}
   }, function(){
-    loading = false; $("#refreshBtn").classList.remove("busy");
-    loadFailed = true; paintSync();
+    done(); loadFailed = true; paintSync();
     if (!items.length) render();
   });
 }
+
+/* ---------- login gate + private endpoint ---------- */
+var LS_SESSION = "bo_session_v2", LS_ENDPOINT = "bo_endpoint_v2";
+var IS_PREVIEW_BUILD = !!window.BO_PREVIEW_BUILD;
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
+function getSession(){ try { var o = JSON.parse(lsGet(LS_SESSION) || "null"); return o && o.endpoint && o.password ? o : null; } catch(e){ return null; } }
+function clearSession(){ lsSet(LS_SESSION, null); }
+function savedEndpoint(){ var s = getSession(); return (s && s.endpoint) || lsGet(LS_ENDPOINT) || ""; }
+function validEndpoint(u){ return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/(exec|dev)$/.test(u) || /^https:\/\/script\.googleusercontent\.com\//.test(u); }
+
+function loadPrivate(endpoint, password){
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 25000);
+  // text/plain keeps this a "simple" request (no CORS preflight); password travels in the body, never the URL.
+  return fetch(endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ password: password }), redirect: "follow", signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(data){
+      clearTimeout(timer);
+      if (!data || data.ok !== true) { var err = new Error((data && data.error) || "bad response"); err.code = data && data.error === "unauthorized" ? "unauthorized" : "bad"; throw err; }
+      return parsePrivate(data);
+    }, function(e){ clearTimeout(timer); throw e; });
+}
+
+function showLogin(msg){
+  $("#app").hidden = true;
+  $("#login").hidden = false;
+  var ep = savedEndpoint();
+  $("#ep").value = ep;
+  $("#epWrap").hidden = !!ep && validEndpoint(ep);
+  $("#pw").value = "";
+  $("#lerr").textContent = msg || "";
+  var wantPreviewLink = IS_PREVIEW_BUILD || !ep;
+  $("#previewLinkWrap").hidden = !wantPreviewLink;
+  setTimeout(function(){ try { ($("#epWrap").hidden ? $("#pw") : $("#ep")).focus({ preventScroll: true }); } catch(e){} }, 50);
+}
+function showApp(){ $("#login").hidden = true; $("#app").hidden = false; }
+function paintMode(){
+  var bar = $("#modebar");
+  $("#signOutBtn").hidden = mode !== "private";
+  if (mode === "public") {
+    bar.hidden = false; bar.className = "modebar";
+    bar.innerHTML = '<span>Public preview · reading the public catalog sheet. Owner / Partner, Cost Basis / Net Profit and Listed / Sold Date analytics light up once the private endpoint is connected.</span><button type="button" id="toLogin">Sign in</button>';
+  } else {
+    bar.hidden = false; bar.className = "modebar private";
+    bar.innerHTML = '<span>Private · signed in to the private inventory sheet (columns A–T).</span>';
+  }
+  var foot = document.querySelector(".foot");
+  if (foot) foot.textContent = mode === "private" ? "Live from the private inventory spreadsheet · updates automatically whenever a row is marked Sold." : "Live from the public catalog spreadsheet · updates automatically whenever a row is marked Sold.";
+}
+$("#modebar").addEventListener("click", function(e){ if (e.target.closest("#toLogin")) { showLogin(); } });
+$("#loginForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var ep = ($("#epWrap").hidden ? savedEndpoint() : $("#ep").value).trim();
+  var pw = $("#pw").value;
+  $("#lerr").textContent = "";
+  if (!ep) { $("#epWrap").hidden = false; $("#lerr").textContent = "Paste the private endpoint URL first."; return; }
+  if (!validEndpoint(ep)) { $("#epWrap").hidden = false; $("#lerr").textContent = "That doesn't look like an Apps Script web app URL (it should end in /exec)."; return; }
+  if (!pw) { $("#lerr").textContent = "Enter the password."; return; }
+  $("#lbtn").disabled = true; $("#lbtn").textContent = "Signing in…";
+  loadPrivate(ep, pw).then(function(res){
+    $("#lbtn").disabled = false; $("#lbtn").textContent = "Sign in";
+    lsSet(LS_ENDPOINT, ep);
+    lsSet(LS_SESSION, JSON.stringify({ endpoint: ep, password: pw }));
+    if (location.search.indexOf("preview=1") !== -1) history.replaceState(null, "", location.pathname);
+    showApp(); applyResult(res, "private");
+  }).catch(function(err){
+    $("#lbtn").disabled = false; $("#lbtn").textContent = "Sign in";
+    $("#lerr").textContent = err && err.code === "unauthorized" ? "Wrong password." : "Couldn't reach the private endpoint. Check the URL and that the web app is deployed.";
+  });
+});
+$("#signOutBtn").addEventListener("click", function(){
+  clearSession(); items = []; lastSync = null;
+  state.owner = "all"; state.time = "all";
+  showLogin();
+});
+function boot(){
+  var preview = /[?&]preview=1/.test(location.search);
+  var sess = getSession();
+  if (!preview && sess) {
+    mode = "private"; showApp(); paintMode();
+    loading = true;
+    loadPrivate(sess.endpoint, sess.password).then(function(res){
+      loading = false; applyResult(res, "private");
+    }).catch(function(err){
+      loading = false;
+      if (err && err.code === "unauthorized") { clearSession(); showLogin("Password changed or incorrect. Please sign in again."); }
+      else { loadFailed = true; paintSync(); render(); }
+    });
+    return;
+  }
+  if (preview) { mode = "public"; showApp(); paintMode(); refresh(); return; }
+  showLogin();
+}
+boot();
 function classification(){
   var m = {};
   items.forEach(function(x){ m[x.brand] = x.segment + (knownBrand(x.brand) ? "" : " (unlisted)"); });
   return m;
 }
-window.BackOffice = { classification: classification, get items(){ return items; }, state: state, refresh: refresh, get hasDate(){ return hasDate; } };
+window.BackOffice = { classification: classification, get items(){ return items; }, state: state, refresh: refresh, get hasDate(){ return hasDate; }, get caps(){ return caps; }, get mode(){ return mode; } };
 
 /* ---------- events ---------- */
 function bindPills(id, key){
@@ -729,11 +1096,12 @@ function bindPills(id, key){
     state[key] = b.dataset.v; render();
   });
 }
-bindPills("fGender","gender"); bindPills("fSeg","seg"); bindPills("fReq","req"); bindPills("fTime","time");
+bindPills("fGender","gender"); bindPills("fSeg","seg"); bindPills("fReq","req"); bindPills("fTime","time"); bindPills("fOwner","owner");
+$("#partnerBoard").addEventListener("click", function(e){ var t = e.target.closest("[data-o]"); if (!t) return; var k = t.dataset.o; state.owner = state.owner === k ? "all" : k; render(); });
 $("#fBrand").addEventListener("change", function(e){ state.brand = e.target.value; render(); });
 $("#fActive").addEventListener("click", function(e){
   if (!e.target.closest("#clearBtn")) return;
-  state.gender = state.seg = state.req = state.brand = "all"; state.time = "all"; render();
+  state.gender = state.seg = state.req = state.brand = "all"; state.time = "all"; state.owner = "all"; render();
 });
 $("#genderMetric").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b){ state.genderMetric = b.dataset.m; renderGender(); } });
 $("#brandMetric").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b){ state.brandMetric = b.dataset.m; renderBrands(); } });
@@ -773,7 +1141,6 @@ document.addEventListener("click", function(e){
 });
 window.addEventListener("scroll", hideTip, { passive:true });
 
-refresh();
 })();
 </script>
 </body>

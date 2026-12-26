@@ -443,6 +443,31 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
 </head>
 <body>
 <script>
+// Always open at the top of the page on load or refresh, instead of letting the
+// browser jump back to the scroll position from before the refresh.
+(function () {
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  function isReload() {
+    try {
+      var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (nav) return nav.type === "reload";
+      return !!(performance.navigation && performance.navigation.type === 1);
+    } catch (e) { return false; }
+  }
+  function toTop() {
+    if (document.body && document.body.classList.contains("modal-open")) return;
+    window.scrollTo(0, 0);
+  }
+  window.__fcScrollTopOnLoad = toTop;
+  toTop();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", toTop);
+  window.addEventListener("load", toTop);
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted || isReload()) toTop();
+  });
+})();
+</script>
+<script>
 // Restore the saved light/dark choice before any content is drawn, so a refresh
 // in dark mode stays dark with no white flash. Transitions stay off until the
 // first frame has painted, then normal toggle fades come back.
@@ -531,7 +556,7 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
   </div>
 </div>
 <script>
-const SITE_VERSION = "2026.12.21.1";
+const SITE_VERSION = "2026.12.25.1";
 try {
   if (localStorage.getItem("siteVersion") !== SITE_VERSION) {
     localStorage.setItem("siteVersion", SITE_VERSION);
@@ -851,6 +876,16 @@ function loadInventory() {
         console.warn('Sheet loaded but no rows found');
       }
       render();
+      // The catalog arrives after the page loads; some browsers (especially iOS
+      // Safari) restore the old scroll position once the grid gets tall, so
+      // snap back to the top once, right after this first full render.
+      if (!initialGridTopDone) {
+        initialGridTopDone = true;
+        if (typeof window.__fcScrollTopOnLoad === "function") {
+          window.__fcScrollTopOnLoad();
+          requestAnimationFrame(window.__fcScrollTopOnLoad);
+        }
+      }
       openDeepLink();
     } catch (err) {
       console.error('Failed to parse inventory:', err);
@@ -874,6 +909,7 @@ function loadInventory() {
   document.head.appendChild(script);
 }
 
+let initialGridTopDone = false;
 loadInventory();
 loadSettings();
 
@@ -1657,6 +1693,12 @@ document.addEventListener("touchmove", function(e) {
   }
 }, { passive: false });
 
+// While searching, jump straight to the top (instant, not smooth, so it never
+// fights the phone keyboard) so the matching cards show right under the search bar.
+function scrollTopForSearch() {
+  if (document.body.classList.contains("modal-open")) return;
+  if ((window.scrollY || window.pageYOffset || 0) > 0) window.scrollTo(0, 0);
+}
 function syncSearchClear() {
   const input = document.getElementById("search");
   document.getElementById("search-field").classList.toggle("has-text", input.value.length > 0);
@@ -1664,6 +1706,15 @@ function syncSearchClear() {
 document.getElementById("search").addEventListener("input", function () {
   syncSearchClear();
   render();
+  scrollTopForSearch();
+});
+document.getElementById("search").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") scrollTopForSearch();
+});
+document.getElementById("search").addEventListener("search", function () {
+  syncSearchClear();
+  render();
+  scrollTopForSearch();
 });
 document.getElementById("search-clear").addEventListener("click", function (e) {
   e.preventDefault();
@@ -1671,7 +1722,8 @@ document.getElementById("search-clear").addEventListener("click", function (e) {
   input.value = "";
   syncSearchClear();
   render();
-  input.focus();
+  scrollTopForSearch();
+  input.focus({ preventScroll: true });
 });
 document.getElementById("sort")?.addEventListener("change", render);
 

@@ -18,7 +18,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: #fff; transition: background-color 0.3s ease-out; }
   html:has(body.dark) { background: #111; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #fff; color: #111; transition: background 0.3s ease-out, color 0.3s; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; background: #fff; color: #111; transition: background 0.3s ease-out, color 0.3s; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .search-field.is-stuck { top: calc(8px + env(safe-area-inset-top)) !important; }
   body.dark { background: #111; color: #eee; }
   header { padding: 24px 40px; display: flex; justify-content: space-between; align-items: center; }
@@ -435,6 +435,555 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
   body.dark .search-clear:hover { background: rgba(235, 235, 245, 0.42); }
   body.dark .view-toggle button:hover { color: #d1d1d6; }
 }
+
+/* ===== Preview: 10ml Travel Sizes navigation ===== */
+.header-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.menu-btn { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #1c1c1e; padding: 0;
+  background: rgba(250, 250, 252, 0.72); border: 1px solid rgba(0, 0, 0, 0.075);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  transition: background-color .2s ease, border-color .2s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
+.menu-btn svg { width: 20px; height: 20px; }
+.menu-btn:active { transform: scale(0.95); }
+.menu-btn:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.4); outline-offset: 2px; }
+body.dark .menu-btn { color: #f5f5f7; background: rgba(44, 44, 48, 0.55); border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28); }
+body.dark .menu-btn:focus-visible { outline-color: rgba(255, 255, 255, 0.6); }
+@media (max-width: 700px) { .header-actions { gap: 10px; } .menu-btn { width: 38px; height: 38px; } }
+
+/* Section switcher: Full Bottles | 10ml Travel */
+.section-nav { display: flex; justify-content: center; padding: 0 16px 18px; }
+.section-switch { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; max-width: 100%;
+  background: rgba(250, 250, 252, 0.72); border: 1px solid rgba(0, 0, 0, 0.075);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.section-tab { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: #3a3a3c; font: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.01em;
+  padding: 9px 18px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: background-color .2s ease, color .2s ease; -webkit-tap-highlight-color: transparent; }
+.section-tab.active { background: #111; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+.section-tab:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.4); outline-offset: 2px; }
+body.dark .section-switch { background: rgba(44, 44, 48, 0.55); border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28); }
+body.dark .section-tab { color: #d1d1d6; }
+body.dark .section-tab.active { background: #f5f5f7; color: #111; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+body.dark .section-tab:focus-visible { outline-color: rgba(255, 255, 255, 0.6); }
+.section-sold-label { display: none; align-items: center; padding: 9px 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #6e6e73; }
+body.dark .section-sold-label { color: #a1a1a6; }
+body.section-sold .section-sold-label { display: inline-flex; }
+@media (max-width: 700px) { .section-nav { padding: 0 12px 16px; } .section-tab { padding: 9px 15px; font-size: 14px; } }
+@media (max-width: 360px) { .section-tab { padding: 8px 12px; font-size: 13px; gap: 6px; } }
+
+/* NEW pill */
+.new-pill { display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; line-height: 1; padding: 4px 7px 3.5px; border-radius: 999px;
+  color: #2a1d05; background: linear-gradient(135deg, #f6e3a8 0%, #d9b25c 48%, #f1d68c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 0 1px rgba(150, 110, 30, 0.28), 0 1px 4px rgba(170, 125, 35, 0.35);
+  animation: newPillGlow 2.8s ease-in-out infinite; }
+.section-tab.active .new-pill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 0 1px rgba(255, 230, 170, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25); }
+body.dark .new-pill { color: #1f1604; background: linear-gradient(135deg, #f8e7b0 0%, #e0bb66 48%, #f4dc98 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(255, 225, 160, 0.35), 0 0 10px rgba(224, 187, 102, 0.35); }
+@keyframes newPillGlow { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 0 1px rgba(150, 110, 30, 0.28), 0 1px 4px rgba(170, 125, 35, 0.35); } 50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 0 1px rgba(150, 110, 30, 0.32), 0 0 0 4px rgba(217, 178, 92, 0.18), 0 1px 6px rgba(170, 125, 35, 0.4); } }
+@media (prefers-reduced-motion: reduce) { .new-pill { animation: none; } }
+
+/* Sold lives in the menu now */
+.tab[data-filter="sold"] { display: none !important; }
+
+/* 10ml info banner */
+.travel-banner { display: none; margin: -6px auto 18px; padding: 0 40px; }
+body.section-travel .travel-banner { display: block; }
+.travel-banner-inner { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 10px 16px; border-radius: 14px; font-size: 13px; line-height: 1.4; color: #3a3a3c; letter-spacing: 0.01em;
+  background: linear-gradient(135deg, rgba(250, 246, 236, 0.85), rgba(250, 250, 252, 0.7)); border: 1px solid rgba(180, 140, 60, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 14px rgba(0, 0, 0, 0.04);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+.travel-banner-inner svg { width: 16px; height: 16px; flex-shrink: 0; color: #a37f2c; }
+.travel-banner-inner b { font-weight: 600; color: #1c1c1e; }
+body.dark .travel-banner-inner { color: #d1d1d6; background: linear-gradient(135deg, rgba(60, 54, 40, 0.55), rgba(44, 44, 48, 0.55)); border-color: rgba(224, 187, 102, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.3); }
+body.dark .travel-banner-inner svg { color: #e0bb66; }
+body.dark .travel-banner-inner b { color: #f5f5f7; }
+@media (max-width: 700px) { .travel-banner { padding: 0 12px; margin-bottom: 14px; } .travel-banner-inner { font-size: 12px; padding: 9px 12px; gap: 8px; } }
+
+/* 10ml card badge + meta */
+.card-badge.travel-badge { background: rgba(17, 17, 17, 0.82); color: #f4dc98; font-weight: 600; letter-spacing: 0.04em; border-radius: 999px; padding: 4px 9px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+.pc-badge.travel-badge { background: rgba(17, 17, 17, 0.82); color: #f4dc98; font-weight: 600; letter-spacing: 0.04em; border-radius: 999px; padding: 4px 9px; }
+.travel-kind { font-size: 12px; color: #777; margin-top: 2px; text-transform: capitalize; }
+body.dark .travel-kind { color: #a1a1a6; }
+.travel-price { font-weight: 700; font-size: 14px; color: #111; font-variant-numeric: tabular-nums; }
+body.dark .travel-price { color: #f5f5f7; }
+.grid.view-3 .travel-kind { font-size: 11px; }
+.pc-travel-note { margin-top: 10px; font-size: 12.5px; line-height: 1.35; color: #6e6e73; text-align: center; }
+body.dark .pc-travel-note, .pc.dark .pc-travel-note { color: #a1a1a6; }
+@media (max-width: 700px) { .pc-travel-note { font-size: 11px; margin-top: 6px; } .pc .pc-notes { margin-top: 10px; padding-top: 9px; } }
+@media (max-width: 374px) { .pc-travel-note { font-size: 9.5px; } }
+/* keep the size toggle, note and all three note rows visible inside the pop-up */
+.pc-info:has(.size-toggle:not([hidden])) { padding-top: 10px; padding-bottom: 12px; }
+.pc-info:has(.size-toggle:not([hidden])) .pc-brand { }
+.size-toggle { margin-top: 8px; }
+.pc-travel-note { margin-top: 7px; }
+.pc-info:has(.size-toggle:not([hidden])) .pc-notes { margin-top: 8px; padding-top: 8px; gap: 5px 12px; }
+@media (max-width: 700px) { .size-toggle { margin-top: 7px; } .pc-travel-note { margin-top: 5px; } }
+
+.pc-meta .travel-price-modal { color: #c00; font-weight: 700; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+
+/* Slide-out menu */
+.menu-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(0, 0, 0, 0.28); opacity: 0; pointer-events: none; transition: opacity .28s ease;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.menu-backdrop.open { opacity: 1; pointer-events: auto; }
+.menu-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1201; width: min(340px, 86vw); padding: calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; transform: translateX(104%); transition: transform .32s cubic-bezier(.22, .8, .3, 1); visibility: hidden;
+  background: rgba(255, 255, 255, 0.78); border-left: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.12), inset 1px 0 0 rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); color: #1c1c1e; }
+.menu-drawer.open { transform: translateX(0); visibility: visible; }
+body.dark .menu-drawer { background: rgba(28, 28, 30, 0.78); border-left-color: rgba(255, 255, 255, 0.1); color: #f5f5f7;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5), inset 1px 0 0 rgba(255, 255, 255, 0.06); }
+.menu-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 14px; border-bottom: 1px solid rgba(0, 0, 0, 0.07); margin-bottom: 10px; }
+body.dark .menu-head { border-bottom-color: rgba(255, 255, 255, 0.1); }
+.menu-title { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #6e6e73; }
+body.dark .menu-title { color: #a1a1a6; }
+.menu-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(255, 255, 255, 0.6); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+body.dark .menu-close { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
+.menu-close svg { width: 16px; height: 16px; }
+.menu-list { display: flex; flex-direction: column; gap: 4px; }
+.menu-item { appearance: none; -webkit-appearance: none; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: 17px; text-align: left; padding: 14px 12px; border-radius: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: background-color .15s ease; -webkit-tap-highlight-color: transparent; }
+.menu-item .menu-item-label { display: inline-flex; align-items: center; gap: 9px; }
+.menu-item .menu-chev { width: 16px; height: 16px; opacity: 0.35; flex-shrink: 0; }
+.menu-item:hover { background: rgba(0, 0, 0, 0.04); }
+.menu-item.active { background: rgba(0, 0, 0, 0.06); font-weight: 600; }
+body.dark .menu-item:hover { background: rgba(255, 255, 255, 0.06); }
+body.dark .menu-item.active { background: rgba(255, 255, 255, 0.1); }
+.menu-item:focus-visible, .menu-close:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.4); outline-offset: -2px; }
+body.dark .menu-item:focus-visible, body.dark .menu-close:focus-visible { outline-color: rgba(255, 255, 255, 0.6); }
+.menu-sep { height: 1px; background: rgba(0, 0, 0, 0.07); margin: 6px 12px; }
+body.dark .menu-sep { background: rgba(255, 255, 255, 0.1); }
+.menu-foot { margin-top: auto; padding: 14px 12px 4px; font-size: 12px; color: #8e8e93; line-height: 1.45; }
+body.menu-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .menu-drawer, .menu-backdrop { transition: none; } }
+
+
+/* ===== Preview: Althair 10ml example — side-by-side atomizer + size toggle ===== */
+.duo { position: relative; width: 100%; height: 280px; flex-shrink: 0; background: #fafafa; }
+.duo-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 100%; aspect-ratio: 1 / 1; max-width: 100%; }
+.duo .duo-bottle { position: absolute !important; left: 6%; top: 0; width: 100% !important; height: 100% !important; padding: 0 !important; background: transparent !important; object-fit: contain; }
+.duo .duo-atom { position: absolute !important; left: 19.6%; bottom: 2.7%; height: 67.8% !important; width: auto !important; padding: 0 !important; background: transparent !important; }
+.grid.view-3 .duo { height: auto; aspect-ratio: 1 / 1; }
+
+.pc-photo .pc-atom { position: absolute; display: none; left: 0; top: 0; width: auto; height: auto; padding: 0; pointer-events: none; }
+.pc-photo.show-10ml .pc-atom { display: block; }
+.pc-photo.show-10ml > img:not(.pc-atom) { transform: translateX(6%); }
+
+.size-toggle { display: flex; gap: 4px; margin: 12px auto 2px; padding: 3px; width: max-content; max-width: 100%; border-radius: 999px; background: rgba(120, 120, 128, 0.12); border: 1px solid rgba(0, 0, 0, 0.05); }
+.size-toggle[hidden] { display: none; }
+.size-opt { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: #3a3a3c; font: inherit; font-size: 12.5px; font-weight: 500; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background-color .18s ease, color .18s ease; -webkit-tap-highlight-color: transparent; }
+.size-opt.active { background: #111; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+body.dark .size-toggle { background: rgba(120, 120, 128, 0.24); border-color: rgba(255, 255, 255, 0.08); }
+body.dark .size-opt { color: #d1d1d6; }
+body.dark .size-opt.active { background: #f5f5f7; color: #111; }
+@media (max-width: 700px) { .size-toggle { margin-top: 9px; } .size-opt { font-size: 12px; padding: 6px 11px; } }
+
+/* ===== Preview v3: Scent Split–style responsive navigation ===== */
+.editorial-nav { position: relative; z-index: 60; margin: 0 0 22px; background: #f7f6f3; border-top: 1px solid rgba(0, 0, 0, 0.08); border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+body.dark .editorial-nav { background: #181818; border-top-color: rgba(255, 255, 255, 0.09); border-bottom-color: rgba(255, 255, 255, 0.09); }
+.editorial-inner { display: flex; justify-content: center; align-items: stretch; gap: 6px; padding: 0 24px; }
+.ed-link { appearance: none; -webkit-appearance: none; position: relative; border: 0; background: transparent; color: #2c2c2e; font: inherit; font-size: 12.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 15px 20px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: color .18s ease; -webkit-tap-highlight-color: transparent; }
+.ed-link:hover { color: #000; }
+.ed-link.active { font-weight: 700; }
+.ed-link:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.35); outline-offset: -4px; }
+.ed-link .new-pill { font-size: 8.5px; padding: 3px 6px 2.5px; letter-spacing: 0.1em; }
+.ed-chev { width: 11px; height: 11px; opacity: 0.6; transition: transform .2s ease; margin-left: -2px; }
+.brand-menu-wrap.open .ed-chev { transform: rotate(180deg); }
+body.dark .ed-link { color: #d1d1d6; }
+body.dark .ed-link:hover { color: #fff; }
+body.dark .ed-link:focus-visible { outline-color: rgba(255, 255, 255, 0.55); }
+.brand-menu-wrap { position: relative; display: flex; align-items: stretch; }
+.brand-mega { position: absolute; top: 100%; left: 50%; transform: translateX(-50%) translateY(-4px); width: min(860px, calc(100vw - 48px)); padding: 22px 28px 24px; margin-top: 1px;
+  background: #fff; border: 1px solid rgba(0, 0, 0, 0.08); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05);
+  opacity: 0; visibility: hidden; transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
+.brand-menu-wrap.open .brand-mega { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); transition: opacity .18s ease, transform .18s ease; }
+.brand-mega[hidden] { display: none; }
+body.dark .brand-mega { background: #1c1c1c; border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55); }
+.brand-mega-head { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8e8e93; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(0, 0, 0, 0.07); }
+body.dark .brand-mega-head { border-bottom-color: rgba(255, 255, 255, 0.09); }
+.brand-mega-cols { columns: 4; column-gap: 28px; }
+@media (max-width: 980px) { .brand-mega-cols { columns: 3; } .ed-link { padding-left: 14px; padding-right: 14px; } .ed-link::after { left: 14px; right: 14px; } }
+.brand-opt { appearance: none; -webkit-appearance: none; display: block; width: 100%; break-inside: avoid; border: 0; background: transparent; text-align: left; color: #2c2c2e; font: inherit; font-size: 13.5px; line-height: 1.3;
+  padding: 6px 8px; margin: 0 -8px; width: calc(100% + 16px); border-radius: 6px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.brand-opt:hover { background: rgba(0, 0, 0, 0.045); color: #000; }
+.brand-opt.active { font-weight: 600; color: #c8502f; }
+.brand-opt.all { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 12px; }
+body.dark .brand-opt { color: #d1d1d6; }
+body.dark .brand-opt:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+body.dark .brand-opt.active { color: #f08a6c; }
+.brand-opt:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.35); outline-offset: -2px; }
+
+/* Active brand chip */
+.brand-chip-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin: -6px auto 18px; padding: 0 16px; }
+.brand-chip-row[hidden] { display: none; }
+.brand-chip { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 7px 12px 7px 14px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; color: #1c1c1e;
+  background: rgba(250, 250, 252, 0.72); border: 1px solid rgba(0, 0, 0, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.brand-chip .brand-chip-k { color: #8e8e93; font-weight: 400; }
+.brand-chip .brand-chip-x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, 0.07); font-size: 13px; line-height: 1; }
+body.dark .brand-chip { color: #f5f5f7; background: rgba(44, 44, 48, 0.55); border-color: rgba(255, 255, 255, 0.13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.28); }
+body.dark .brand-chip .brand-chip-x { background: rgba(255, 255, 255, 0.12); }
+.brand-chip-reset { appearance: none; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: #6e6e73; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px; }
+body.dark .brand-chip-reset { color: #a1a1a6; }
+
+/* Mobile drawer: By Brands accordion */
+.menu-brands-toggle .menu-chev { transition: transform .22s ease; }
+.menu-brands-toggle[aria-expanded="true"] .menu-chev { transform: rotate(90deg); }
+.menu-brands { display: flex; flex-direction: column; padding: 2px 0 6px 14px; margin: 0 0 4px 12px; border-left: 1px solid rgba(0, 0, 0, 0.08); max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.menu-brands[hidden] { display: none; }
+body.dark .menu-brands { border-left-color: rgba(255, 255, 255, 0.1); }
+.menu-brand { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; text-align: left; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.menu-brand:hover { background: rgba(0, 0, 0, 0.04); }
+.menu-brand.active { font-weight: 600; background: rgba(0, 0, 0, 0.06); }
+.menu-brand.all { font-weight: 600; }
+body.dark .menu-brand:hover { background: rgba(255, 255, 255, 0.06); }
+body.dark .menu-brand.active { background: rgba(255, 255, 255, 0.1); }
+
+@media (min-width: 769px) {
+  .menu-btn { display: none !important; }
+}
+@media (max-width: 768px) {
+  .editorial-nav { display: none !important; }
+  .header-actions .menu-btn { display: inline-flex; }
+}
+
+/* ===== Preview v3: wider atomizer spacing + trust card ===== */
+.duo .duo-bottle { left: 8.95%; }
+.duo .duo-atom { left: 15.55%; }
+.pc-photo.show-10ml > img:not(.pc-atom) { transform: none; }
+
+.pc-trust { margin: 10px 0 0; border-radius: 14px; padding: 10px 12px 8px; background: #faf6ee; border: 1px solid rgba(170, 130, 55, 0.18); text-align: left; }
+.pc-trust[hidden] { display: none; }
+.pc-trust-cols { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 0 10px; align-items: center; }
+.pc-trust-div { width: 1px; align-self: stretch; background: rgba(120, 90, 30, 0.16); }
+.pc-trust-col { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pc-trust-col svg { width: 20px; height: 20px; flex-shrink: 0; color: #b08a36; stroke-width: 1.5; }
+.pc-trust-t { font-size: 10px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #2b2416; line-height: 1.2; white-space: nowrap; }
+.pc-trust-s { font-size: 10.5px; color: #6f675a; line-height: 1.25; margin-top: 2px; }
+.pc-trust-foot { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(120, 90, 30, 0.14); font-size: 10.5px; line-height: 1.3; color: #8a8173; text-align: center; }
+body.dark .pc-trust { background: #262420; border-color: rgba(224, 187, 102, 0.2); }
+body.dark .pc-trust-div { background: rgba(224, 187, 102, 0.2); }
+body.dark .pc-trust-col svg { color: #dcb865; }
+body.dark .pc-trust-t { color: #f1e6cc; }
+body.dark .pc-trust-s { color: #b8b0a2; }
+body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102, 0.16); }
+.pc-info:has(.pc-trust:not([hidden])) .pc-notes { margin-top: 10px; padding-top: 9px; }
+@media (max-width: 700px) {
+  .pc-info:has(.pc-trust:not([hidden])) { padding: 11px 14px 12px; }
+  .pc-trust { margin-top: 8px; padding: 8px 9px 7px; border-radius: 12px; }
+  .pc-trust-cols { gap: 0 7px; }
+  .pc-trust-col { gap: 6px; }
+  .pc-trust-col svg { width: 17px; height: 17px; }
+  .pc-trust-t { font-size: 9px; letter-spacing: 0.06em; }
+  .pc-trust-s { font-size: 9.5px; }
+  .pc-trust-foot { margin-top: 6px; padding-top: 6px; font-size: 9.5px; }
+  .pc-info:has(.pc-trust:not([hidden])) .pc-notes { margin-top: 8px; padding-top: 7px; gap: 5px 10px; }
+  .pc-info:has(.pc-trust:not([hidden])) .pc-notes dd { font-size: 12.5px; }
+}
+@media (max-width: 374px) { .pc-trust-col svg { display: none; } }
+
+/* 10ml pop-up: give the info area room for the trust card + all notes */
+.pc-card:has(.pc-photo.show-10ml) .pc-photo { flex-basis: calc(var(--ph) * 0.8); height: calc(var(--ph) * 0.8); }
+@media (max-width: 700px) { .pc-card:has(.pc-photo.show-10ml) .pc-photo { flex-basis: calc(var(--ph) * 0.86); height: calc(var(--ph) * 0.86); } }
+
+/* ===== Preview v4: atomizer on the RIGHT, bases dead-level on the same studio line ===== */
+.duo .duo-bottle { left: -5.90%; }
+.duo .duo-atom { left: 70.13%; top: 34.67%; bottom: auto; height: 63.39% !important; width: auto !important; }
+
+/* ===== Preview v5: glossy liquid-glass 2-pill mode switcher + dynamic editorial nav ===== */
+.tabs, .travel-banner { display: none !important; }
+.mode-switch-row { display: flex; justify-content: center; padding: 2px 16px 18px; }
+.mode-switch { position: relative; display: inline-flex; gap: 4px; padding: 5px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(236, 238, 242, 0.55));
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(20, 40, 80, 0.08);
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
+body.dark .mode-switch { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 30px rgba(0, 0, 0, 0.45); }
+.mode-pill { appearance: none; -webkit-appearance: none; position: relative; isolation: isolate; overflow: hidden; border: 1px solid transparent; border-radius: 13px;
+  min-width: 150px; padding: 12px 26px; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+  color: #3a3a3c; background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.18));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: color .2s ease, background .25s ease, box-shadow .25s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
+.mode-pill:hover { color: #111; }
+.mode-pill:active { transform: scale(0.985); }
+body.dark .mode-pill { color: #c7c7cc; background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border-color: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+body.dark .mode-pill:hover { color: #fff; }
+.mode-pill.active, body.dark .mode-pill.active { color: #0b1a2b; border-color: rgba(70, 140, 210, 0.45);
+  background: linear-gradient(180deg, #e6f5ff 0%, #c4e6fd 22%, #93cdf8 58%, #6fb8f2 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 8px 14px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(30, 100, 180, 0.22),
+    0 0 0 1px rgba(120, 185, 240, 0.35), 0 6px 18px rgba(80, 160, 235, 0.38), 0 0 26px rgba(120, 190, 250, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+.mode-pill.active::before { content: ""; position: absolute; z-index: -1; left: 7%; right: 7%; top: 3px; height: 46%; border-radius: 10px 10px 50% 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08)); pointer-events: none; }
+.mode-pill:focus-visible { outline: 2px solid rgba(60, 130, 210, 0.7); outline-offset: 2px; }
+.mode-pill .new-pill { font-size: 8.5px; padding: 3px 6px 2.5px; letter-spacing: 0.1em; }
+/* Badge no longer pushes the "10ml Travel" label off-center: it floats at the right edge of its pill. */
+.mode-pill[data-mode="travel"] .new-pill { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); margin: 0; }
+@media (max-width: 768px) { .mode-pill[data-mode="travel"] .new-pill { right: 8px; font-size: 7.5px; padding: 2.5px 5px 2px; letter-spacing: 0.08em; } }
+@media (max-width: 360px) { .mode-pill[data-mode="travel"] .new-pill { right: 5px; } }
+/* 10ml Travel NEW badge: ice-blue glossy pill matching the switcher's active blue, deep navy text. */
+.mode-pill .new-pill, body.dark .mode-pill .new-pill { color: #0b2a4a;
+  background: linear-gradient(180deg, #f2faff 0%, #d6eeff 30%, #a9d9fb 70%, #8ccbf8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(30, 100, 180, 0.25), 0 0 0 1px rgba(90, 160, 225, 0.45), 0 1px 4px rgba(60, 140, 215, 0.3);
+  animation: none; }
+/* On the active blue pill: frosted white badge with deep navy text so it stays crisp. */
+.mode-pill.active .new-pill, body.dark .mode-pill.active .new-pill { color: #0a2f57;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 249, 255, 0.94) 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(20, 80, 150, 0.28); }
+/* Option 4: orange Amazon-style NEW corner flag tucked at the top-right corner of the 10ml Travel pill. */
+.mode-switch, .mode-switch-row { overflow: visible; }
+.mode-pill[data-mode="travel"] { overflow: visible; }
+.mode-pill[data-mode="travel"] .new-pill, body.dark .mode-pill[data-mode="travel"] .new-pill,
+.mode-pill.active[data-mode="travel"] .new-pill, body.dark .mode-pill.active[data-mode="travel"] .new-pill {
+  position: absolute; top: -9px; right: -8px; z-index: 5; pointer-events: none; transform: none; margin: 0;
+  background: #ff9900; color: #111; font-size: 9px; font-weight: 800; letter-spacing: 0.08em; line-height: 1;
+  padding: 4px 7px 3.5px; border-radius: 6px 6px 6px 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); animation: none; }
+@media (max-width: 768px) { .mode-pill[data-mode="travel"] .new-pill { top: -8px; right: -6px; font-size: 8px; padding: 3.5px 6px 3px; letter-spacing: 0.08em; } }
+@media (max-width: 360px) { .mode-pill[data-mode="travel"] .new-pill { right: -4px; } }
+@media (max-width: 768px) { .mode-switch-row { padding: 0 12px 14px; } .mode-switch { width: 100%; max-width: 380px; } .mode-pill { flex: 1 1 0; min-width: 0; padding: 11px 14px; font-size: 14.5px; } }
+@media (max-width: 700px) { header { padding-bottom: 16px; } }
+
+.editorial-nav { margin-top: 0; }
+body.section-travel .ed-sold, body.section-travel .menu-sold { display: none !important; }
+
+.a2hs-btn { appearance: none; -webkit-appearance: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  color: #1c1c1e; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+.a2hs-btn svg { width: 19px; height: 19px; }
+body.dark .a2hs-btn { color: #f5f5f7; background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+@media (max-width: 768px) { .a2hs-btn { display: none !important; } }
+.menu-a2hs .menu-item-label svg { width: 18px; height: 18px; opacity: 0.7; }
+
+/* Preview v5: form controls inherit the Apple system font stack */
+button, input, select, textarea, optgroup, option { font-family: inherit; }
+
+/* ===== Preview v7: Scent Split-style utility row, Filter drawer, expandable search ===== */
+#controls.util-row { position: relative; display: flex !important; flex-wrap: nowrap; align-items: center; gap: 12px; padding: 0 40px 14px !important; min-height: 44px; }
+.util-left { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.util-center { flex: 0 0 auto; font-size: 13px; color: #6e6e73; letter-spacing: 0.01em; white-space: nowrap; }
+body.dark .util-center { color: #a1a1a6; }
+.util-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 1 1 0; min-width: 0; }
+.filter-btn { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: #1c1c1e; font: inherit; font-size: 14.5px; font-weight: 500; padding: 8px 6px 8px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.filter-btn .flt-ico { width: 18px; height: 18px; }
+.filter-btn .flt-chev { width: 13px; height: 13px; opacity: 0.55; margin-left: -2px; }
+.filter-btn:hover { color: #000; }
+body.dark .filter-btn { color: #f5f5f7; }
+body.dark .filter-btn:hover { color: #fff; }
+.filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #1c1c1e; color: #fff; font-size: 11px; font-weight: 600; line-height: 1; }
+.filter-count[hidden] { display: none; }
+body.dark .filter-count { background: #f5f5f7; color: #111; }
+.sort-text { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 8px 4px; color: #1c1c1e; font-size: 14.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+body.dark .sort-text { color: #f5f5f7; }
+.sort-text .sort-chev { width: 13px; height: 13px; opacity: 0.55; }
+.sort-text select#sort { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; background: none; box-shadow: none; border-radius: 0; }
+.util-search { position: static; display: inline-flex; align-items: center; }
+.util-search-btn { appearance: none; -webkit-appearance: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: #1c1c1e; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease; }
+.util-search-btn:hover { background: rgba(0, 0, 0, 0.05); }
+.util-search-btn svg { width: 18px; height: 18px; }
+.util-search-btn.has-query::after { content: ""; position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: #e0603f; }
+body.dark .util-search-btn { color: #f5f5f7; }
+body.dark .util-search-btn:hover { background: rgba(255, 255, 255, 0.08); }
+#controls .search-slot { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); width: 0; overflow: hidden; min-width: 0; max-width: none; flex: none; opacity: 0; pointer-events: none; transition: width .28s cubic-bezier(.22,.8,.3,1), opacity .2s ease; z-index: 5; }
+#controls.search-open .search-slot { width: min(360px, 50vw); opacity: 1; pointer-events: auto; }
+#controls .search-field { position: relative; width: 100%; }
+#controls .search-field.is-stuck { position: relative !important; top: auto !important; left: auto !important; width: 100% !important; }
+#controls #search { height: 40px; padding: 0 40px 0 38px; font-size: 15px; border-radius: 12px; }
+#controls .search-field > svg { left: 13px; width: 16px; height: 16px; }
+#controls.search-open .util-right > .sort-text, #controls.search-open .util-right > .view-toggle, #controls.search-open .util-search-btn { visibility: hidden; }
+#controls .view-toggle { margin-left: 4px; }
+@media (max-width: 768px) {
+  #controls.util-row { padding: 0 14px 12px !important; gap: 8px; }
+  .util-center { font-size: 12.5px; }
+  .filter-btn, .sort-text { font-size: 14px; }
+  #controls .view-toggle { display: none !important; }
+  #controls.search-open .search-slot { left: 14px; right: 14px; width: auto; }
+  #controls.search-open .util-center, #controls.search-open .util-left { visibility: hidden; }
+  /* Search now lives in the left group next to Filter: keep the expanded field visible while the Filter button hides. */
+  #controls.search-open .util-left .util-search, #controls.search-open .util-left .search-slot, #controls.search-open .util-left .search-slot * { visibility: visible; }
+}
+
+
+#brand-chip-row { display: none !important; }
+/* Active filter chips */
+.filter-chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: -2px auto 18px; padding: 0 16px; }
+.filter-chips[hidden] { display: none; }
+.fchip { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 6px 10px 6px 12px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; color: #1c1c1e;
+  background: rgba(250, 250, 252, 0.72); border: 1px solid rgba(0, 0, 0, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.04); }
+.fchip .fchip-x { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.07); font-size: 12px; line-height: 1; }
+body.dark .fchip { color: #f5f5f7; background: rgba(44, 44, 48, 0.55); border-color: rgba(255, 255, 255, 0.13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+body.dark .fchip .fchip-x { background: rgba(255, 255, 255, 0.12); }
+.fchip-clear { appearance: none; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: #6e6e73; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 6px; }
+body.dark .fchip-clear { color: #a1a1a6; }
+
+/* Filter drawer (left) */
+.flt-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(0, 0, 0, 0.28); opacity: 0; pointer-events: none; transition: opacity .28s ease; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.flt-backdrop.open { opacity: 1; pointer-events: auto; }
+.flt-drawer { position: fixed; top: 0; left: 0; bottom: 0; z-index: 1201; width: min(380px, 90vw); display: flex; flex-direction: column;
+  transform: translateX(-104%); transition: transform .32s cubic-bezier(.22, .8, .3, 1); visibility: hidden;
+  background: rgba(255, 255, 255, 0.86); border-right: 1px solid rgba(0, 0, 0, 0.06); box-shadow: 12px 0 40px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); color: #1c1c1e; }
+.flt-drawer.open { transform: translateX(0); visibility: visible; }
+body.dark .flt-drawer { background: rgba(28, 28, 30, 0.86); border-right-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5); }
+.flt-head { display: flex; align-items: center; justify-content: space-between; padding: calc(18px + env(safe-area-inset-top)) 22px 12px; }
+.flt-title { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.flt-close { appearance: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(255, 255, 255, 0.6); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.flt-close svg { width: 16px; height: 16px; }
+body.dark .flt-close { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
+.flt-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 22px 12px; }
+.flt-sec { border-top: 1px solid rgba(0, 0, 0, 0.08); padding: 16px 0 14px; }
+body.dark .flt-sec { border-top-color: rgba(255, 255, 255, 0.1); }
+.flt-sec-head { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; width: 100%; display: flex; align-items: center; gap: 8px; padding: 0; cursor: pointer; text-align: left; }
+.flt-sec-title { font-size: 19px; font-weight: 500; }
+.flt-sec-chev { width: 14px; height: 14px; opacity: 0.6; transition: transform .22s ease; }
+.flt-sec.collapsed .flt-sec-chev { transform: rotate(180deg); }
+.flt-sec.collapsed .flt-sec-body { display: none; }
+.flt-meta { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 10px; font-size: 14px; color: #6e6e73; }
+body.dark .flt-meta { color: #a1a1a6; }
+.flt-reset { appearance: none; border: 0; background: transparent; font: inherit; font-size: 14px; color: #6e6e73; cursor: pointer; padding: 2px 0; }
+.flt-reset:hover { color: #1c1c1e; text-decoration: underline; text-underline-offset: 3px; }
+body.dark .flt-reset { color: #a1a1a6; }
+body.dark .flt-reset:hover { color: #fff; }
+.flt-opts { display: flex; flex-direction: column; gap: 2px; }
+.flt-opt { display: flex; align-items: center; gap: 12px; padding: 7px 0; cursor: pointer; font-size: 15.5px; color: #48484a; }
+body.dark .flt-opt { color: #d1d1d6; }
+.flt-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.flt-box { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid rgba(0, 0, 0, 0.2); background: rgba(255, 255, 255, 0.7); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background-color .15s ease, border-color .15s ease; }
+.flt-box svg { width: 13px; height: 13px; color: #fff; opacity: 0; }
+.flt-opt input:checked + .flt-box { background: #1c1c1e; border-color: #1c1c1e; }
+.flt-opt input:checked + .flt-box svg { opacity: 1; }
+body.dark .flt-box { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); }
+body.dark .flt-opt input:checked + .flt-box { background: #f5f5f7; border-color: #f5f5f7; }
+body.dark .flt-opt input:checked + .flt-box svg { color: #111; }
+.flt-opt input:focus-visible + .flt-box { outline: 2px solid rgba(60, 130, 210, 0.7); outline-offset: 2px; }
+.flt-opt .flt-n { color: #8e8e93; }
+.flt-opt.zero { opacity: 0.45; }
+.flt-price-vals { display: flex; justify-content: space-between; font-size: 14px; color: #48484a; margin: 4px 0 6px; }
+body.dark .flt-price-vals { color: #d1d1d6; }
+.flt-range { position: relative; height: 28px; margin: 0 9px; }
+.flt-range-track { position: absolute; left: -9px; right: -9px; top: 13px; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.12); }
+body.dark .flt-range-track { background: rgba(255, 255, 255, 0.16); }
+.flt-range-fill { position: absolute; top: 13px; height: 3px; border-radius: 2px; background: #1c1c1e; }
+body.dark .flt-range-fill { background: #f5f5f7; }
+.flt-range input[type=range] { position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.flt-range input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; background: #1c1c1e; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
+.flt-range input[type=range]::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; background: #1c1c1e; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
+body.dark .flt-range input[type=range]::-webkit-slider-thumb { background: #f5f5f7; border-color: #1c1c1e; }
+body.dark .flt-range input[type=range]::-moz-range-thumb { background: #f5f5f7; border-color: #1c1c1e; }
+.flt-foot { display: flex; gap: 10px; padding: 12px 22px calc(52px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(0, 0, 0, 0.08); }
+body.dark .flt-foot { border-top-color: rgba(255, 255, 255, 0.1); }
+.flt-clear { appearance: none; flex: 0 0 auto; border-radius: 12px; border: 1px solid rgba(0, 0, 0, 0.14); background: transparent; color: inherit; font: inherit; font-size: 14.5px; font-weight: 500; padding: 12px 16px; cursor: pointer; }
+body.dark .flt-clear { border-color: rgba(255, 255, 255, 0.2); }
+.flt-view { appearance: none; flex: 1 1 auto; border-radius: 12px; border: 0; background: #1c1c1e; color: #fff; font: inherit; font-size: 14.5px; font-weight: 600; padding: 12px 16px; cursor: pointer; }
+body.dark .flt-view { background: #f5f5f7; color: #111; }
+
+/* Desktop: view toggle lives in the header */
+.header-actions .view-toggle { margin-left: 0; }
+@media (max-width: 768px) { .header-actions .view-toggle { display: none !important; } }
+
+/* ===== Preview v8: softened dark-mode photo stage + restrained Apple-style micro-interactions ===== */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* Dark mode: muted stone studio stage (soft radial, lighter behind the bottle) instead of the near-white #fafafa.
+   Kept light enough that dark bottles (Jimmy Choo Man Intense) and the clear-glass 10ml atomizer stay crisp;
+   a charcoal stage was tested and made the atomizer's glass disappear. Light mode unchanged. */
+body.dark .card > img,
+body.dark .duo,
+body.dark .modal-img,
+body.dark #lightbox-box { background: radial-gradient(120% 90% at 50% 40%, #cfced2 0%, #c4c3c8 58%, #b8b7bd 100%) !important; }
+body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0%, #c4c3c8 58%, #b8b7bd 100%); }
+
+/* Tabular numbers so prices and counts align */
+.price, .price .retail, .price .sale, .travel-price, .util-center, .filter-count, .flt-n, .flt-meta, .flt-view,
+.pc-meta, .pc-meta .travel-price-modal, #flt-pmin, #flt-pmax, .card .size { font-variant-numeric: tabular-nums; }
+
+/* Full Bottles / 10ml Travel switcher: the glossy active pill becomes one highlight that slides between the two */
+/* Equal-width columns so each half is exactly one button, even though "10ml Travel NEW" is wider than "Full Bottles". */
+.mode-switch { position: relative; display: inline-grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (min-width: 769px) { .mode-switch .mode-pill { min-width: 200px; } }
+.mode-switch::before, .mode-switch::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none; box-sizing: border-box;
+  top: 5px; bottom: 5px; left: 5px; width: calc((100% - 14px) / 2); border-radius: 13px;
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.mode-switch::before {
+  border: 1px solid rgba(70, 140, 210, 0.45);
+  background: linear-gradient(180deg, #e6f5ff 0%, #c4e6fd 22%, #93cdf8 58%, #6fb8f2 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 8px 14px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(30, 100, 180, 0.22),
+    0 0 0 1px rgba(120, 185, 240, 0.35), 0 6px 18px rgba(80, 160, 235, 0.38), 0 0 26px rgba(120, 190, 250, 0.35);
+}
+.mode-switch::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08)) top 3px center / calc(100% - 18px) 46% no-repeat;
+  border-radius: 12px;
+}
+.mode-switch:has(.mode-pill[data-mode="travel"].active)::before,
+.mode-switch:has(.mode-pill[data-mode="travel"].active)::after { transform: translateX(calc(100% + 4px)); }
+
+.mode-pill { z-index: 1; transition: color 200ms var(--ease-out), transform 150ms var(--ease-out); }
+.mode-pill.active, body.dark .mode-pill.active { background: transparent; border-color: transparent; box-shadow: none; }
+.mode-pill.active::before { display: none; }
+.mode-pill:active { transform: scale(0.98); }
+
+/* Product cards: subtle hover lift + border refinement, gentle bottle scale, crisp press */
+.card { transition: box-shadow 220ms var(--ease-out), border-color 220ms var(--ease-out), transform 220ms var(--ease-out); }
+.card > img, .duo .duo-bottle, .duo .duo-atom { transition: transform 220ms var(--ease-out); }
+.card:active { transform: scale(0.99); transition-duration: 120ms; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: translateY(-2px); border-color: #dcdce0; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.09), 0 2px 6px rgba(0, 0, 0, 0.04); }
+  body.dark .card:hover { border-color: #4a4a4f; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3); }
+  .card:hover > img, .card:hover .duo .duo-bottle, .card:hover .duo .duo-atom { transform: scale(1.03); }
+  .card:hover:active { transform: scale(0.99); }
+}
+
+/* Filter drawer + backdrop: glide in (220ms) and out (180ms); stays visible through the exit slide */
+.flt-backdrop { transition: opacity 180ms var(--ease-out); }
+.flt-backdrop.open { transition-duration: 220ms; }
+.flt-drawer { transition: transform 180ms var(--ease-out), visibility 0s linear 180ms; }
+.flt-drawer.open { transition: transform 220ms var(--ease-out), visibility 0s linear 0s; }
+
+/* Product detail pop-up: 220ms open, 180ms close */
+.pc { transition: opacity 180ms var(--ease-out); }
+.pc-fig { transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out); }
+.pc.is-open { transition: opacity 220ms var(--ease-out); }
+.pc.is-open .pc-fig { transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); }
+
+/* Buttons / nav / icons / toggles: smooth 150ms hover, crisp press */
+.filter-btn, .sort-text, .util-search-btn, .view-toggle button, .theme-toggle, .menu-btn, .a2hs-btn, .ed-link,
+.flt-close, .flt-view, .flt-clear, .flt-reset, .fchip, .fchip-clear, .menu-item, .menu-close, .pc-btn, .pc-nav,
+.close, .share-btn, .size-opt, .search-clear {
+  transition: transform 150ms var(--ease-out), opacity 150ms ease, color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.filter-btn:active, .sort-text:active, .util-search-btn:active, .view-toggle button:active, .theme-toggle:active, .a2hs-btn:active,
+.flt-close:active, .fchip:active, .menu-item:active, .pc-btn:active, .size-opt:active, .search-clear:active { transform: scale(0.96); }
+.ed-link:active, .menu-btn:active { transform: scale(0.97); }
+.flt-view:active, .flt-clear:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .ed-link:hover, .sort-text:hover, .filter-btn:hover { opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-switch::before, .mode-switch::after { transition: none; }
+  .card, .card > img, .duo .duo-bottle, .duo .duo-atom, .card:hover, .card:active, .card:hover > img,
+  .card:hover .duo .duo-bottle, .card:hover .duo .duo-atom { transition: none; transform: none; }
+  .flt-drawer, .flt-drawer.open, .flt-backdrop { transition: opacity 120ms ease, visibility 0s linear 120ms; }
+  .flt-drawer { transform: none; }
+  .pc, .pc-fig, .pc.is-open, .pc.is-open .pc-fig { transition: opacity 150ms ease; }
+  .pc-fig, .pc.is-open .pc-fig { transform: none; }
+  .mode-pill, .filter-btn, .sort-text, .util-search-btn, .view-toggle button, .theme-toggle, .menu-btn, .a2hs-btn, .ed-link,
+  .flt-close, .flt-view, .flt-clear, .flt-reset, .fchip, .fchip-clear, .menu-item, .menu-close, .pc-btn, .pc-nav,
+  .close, .share-btn, .size-opt, .search-clear { transition: none; }
+  .mode-pill:active, .filter-btn:active, .sort-text:active, .util-search-btn:active, .view-toggle button:active, .theme-toggle:active,
+  .a2hs-btn:active, .menu-btn:active, .ed-link:active, .flt-close:active, .fchip:active, .menu-item:active, .pc-btn:active,
+  .size-opt:active, .search-clear:active, .flt-view:active, .flt-clear:active { transform: none; }
+}
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAC0ALQDASIAAhEBAxEB/8QAHAABAAICAwEAAAAAAAAAAAAAAAYHAQUDBAgC/8QAQhAAAgEDAgMFAwgHBgcAAAAAAAECAwQFBhESITEHE0FRYSJxoRQjMkKBkcHRFVJikqKxsggWJDVTgiYnM0Ryc/D/xAAaAQEBAAMBAQAAAAAAAAAAAAAABAECAwYF/8QALxEBAAICAQIDBgQHAAAAAAAAAAECAxEhBDEFEkETIjJhcYFRkbHhFTM0QmLB0f/aAAwDAQACEQMRAD8Av8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANPqbUVppjC1sjdvdR5U6afOcvBGJnXLatZtMVr3ls7i5oWlGVa4rU6NOPWdSSil9rNGtdaXdbuv03ace+3OT2+/bYpTI3ec1dOWUy1eVKz3+apdIxXkkRTJ3dG2bpUXz95wnNO+IfbxeDxNfftz8nq62yNneS4be4p1fFOL3TXmn0f2HZPM/ZXn50dY2NvdXFZ0XJwprje0OLw26bN7bnpg6Y7zaOXy+q6f2F/LvYADomAAAAAAAAAAAAAAAAAAAAb2XoVvq7tTt8ZWeOwlL5bfT3jGUE5Lfp7KXX39Pea2tFY3Lriw3yzqkJ9fX9GwpRnWb3nNQhGPWUn4FSdps7jMZTHyrqFPGWUvn4d4m+J89+XJrZI7eL1DlMnn8KrrH3FOm68VKpXryk+Lhe74duGL38CN6pjSnjNUxi51LzvYRr7J8578uH028iLJnm06jst6WnsckW9UZ1Xq75VP5LZxVOjTXDGK+qvzINUrObbb3bMT461Ry3ju+qS2+B27HHVLmvGnCnOpUk9owhHdtmX3Zv7uo4hvuz+xrXeqrCNNNynWilt4c92z1qVj2XaAq4GH6WydLgvJx2pUX1pRfi/VlnFOKsxG3neuzVyZPd7QAA6ogAAAAAAAAAAAAAAAAA697d07Gxr3VX6FKDm157eAIjaCdpeqK1jbRw+O+cvLqSp8EespS6R923N+jS8Tu6L0TZaTx8shfuNbK1I95c3M+bh4tR8kvQjug7KepdaZDUd57dKym6Nvv0dVvecl7ui9Eiysx/k95/wCqX8jhHvbvK7Pb2UR09fv9f2Q+pk6Wd1qqKvasLW0pK5o+1wLvFy6SXPqyBRuKd1qDUlJSq2sqVRXHfxrJOdSG7i1y5c0uhPdBxU9DOU0pSUqmzkt2vaZWWGu7m57Rbq3q3FWdGMmlTlJuK5+XQgvMzHmn15dKRETqPThYunMRpDVGOtfl1ha3mT7rjq1Z0uGdTn9JyjtxeHMmWL03hcL/AJdjLa2f60Ka4vv6kM0olDtDy8FySpxSX+1Fjl3Tz5qbmOUueZrbyxPAAChOAAAAAAAAAAAAAAAAAAAQbtSzLxWlpwpy2qVXul57bbfxOJOSo9dyeoO0TD4GPOmq0HUS6cMfal/UvuOeSdVVdHWJyxae0c/kmuiMXS03oexo1pRptUu+rSk9valzbfwIf2hdoOPnjKlpjKkqtenPi4l9Hl6fnsazWOpbrVOdr4TF1+5xdk+GtUi9uOS6/YuhpMjpG0w2LlfZyrKENt6dpB7P0434t+XRHG9uPJHZfg6LzzGXLPM+iRYTW+BxumFTpPLUItPii6calPd9dmnJ7FdWuqMfa6qrX8beVKM5P56M5Sk+f6rWyI9d14XNZyp0YUqf1YRXRHVlSi3u0ieax2fT/hkRzErElrvF09U0L60+XTjJqVzOs1FyktttknyXh0Ls09rXDajSha3ChX/0Zvm/d5nkvZwlxR5NeRsLC/uKNaNxa1ZUbik+JOD232OuK3k7JOo8OrMd+XscEQ7OtW/3s04q1fZX1tLuriPm/CX2ol5ZE7jb4F6TS01t3gABlqAAAAAAAAAAAAAAAAw3st308Sk8Ndzu9Y6n1E+mOsasqb8pz3a+D+BbuduPkmBv6++zhQm179tl8SptJ2nF2ZazyG3tXPfqL9IRaRxyc2iF3SxrFe346j855Q/RFTfK41VZbxbqXtbf67X0U/8Ac9/sPntIztTKZiFDjbp01xbevRfj950tL1HTyNq9/wDspL+NGpz8nPM1W34Im3xp6bFTeXzT6cNfFGWjMQzV9OI4cFRGLSTjeQaPqp0Pi3X+Lp+/8DMIeohb3YzcStNZ31in83cWfHt4cUJbb/cy9yguymP/ADEi/Kyrf1pF+leL4XlPEY1n+0AAOqEAAAAAAAAAAAAAAABHNd1u40bfyXior+JER0nb8PYbd8uda0uaj9W0/wAiT9o0W9D5Br6vA3++jQ6Mmq/YrOC5uNncQfvSkcZ/mfZfTjpYn/L/AEpLCVu7u7B+dKrD+lnTzT3yk35pfiZsJtVMe/25L74HxlnvkG/Qmeqx99utEM+YmWzVdE8OKoz6x8eO+h/96ficdRnNj/ZqVJ+MYt/Bm0IOo52tLsh+c15xeWNlL96e5fhQ3Y5H/jy9X+njox+MS+SrF8Ly/in9TIADq+eAAAAAAAAAAAAAAAA1eo7B5TTmRsoreVWhJRX7W26+KRWXZfklV0TqLDze1W1jVqKL68MoP8UXCUPrGzu+z7XFTKWlFyxmUhUpSiuntp8Ufem90csnExZd0s+0x2w+vePrH7Kwtp8LtH5VPwaGSlxXe/oce/dy4PGlXlF/e/zPi6mpVk/QmepxTxEsINnypGJS5GqvzcOObOazfKa8+R15Pc7Nkt9/RpmUlp3ZbHYt7euMxPytdv4ol7lD9hPzmpcxW/WobL96JfBXi+F5bxKd9TYAB0QgAAAAAAAAAAAAAAABrM/irPM4a4tL63jWpOLklLwklumn4NM2Zx1ouVCpFdXFr4GJ5ZiZidw8a30tshdKnzaqPjj9vVHTdxGT8dz6yqnRzl1upRkqj9NuZiE41edSKk/Po/gSTD1WK954gVXyT+4ypcXgzlVCMvozlFeuzOanZyb/AOs/3UaLa1yT3j9P+uGNu5reL3flszMZzpqVOEdn9ab6JGwVrwx345S989v5GqyFRqLp7pR/VXIV5ljPW1K71pcPYJKE8rlHS3dONvGKb8fb6l7FE/2eqU1PK1HFpd3BbtftP8i9izH8LyXWTM5Zmfl+gADdKAAAAAAAAAAAAAAAAAACpdddilvqLI1sph7yNldVnxVaFRPu5y8WmucW/cysb3sb1jj29sZC6iukrepGe/2NpnqgGk44lTj6vJT5/V5CnonU9q9quAyMdvH5LJ/yRmlpvN8W0sPf+52k/wAj14NjnOGPxX08YyU/th5XpaPz1zFRpacvZPz+RuPxaRssf2L6rydeLrUaGNoN85V5pvb/AMY7v+R6W2BmuGsNc/jGbLGtRCN6L0bY6LwqsLSTq1ZvirV5LZ1Je7wS8ESQA6xGnyrWm07kABlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/9k=">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -490,26 +1039,8 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
 </script>
 <header>
   <h1>Fragrance Catalog</h1>
-  <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
-</header>
-<div id="controls" style="padding: 0 40px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
-  <div class="search-slot" id="search-slot">
-    <div class="search-field" id="search-field">
-      <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input type="text" id="search" placeholder="Search" style="width: 100%; border-radius: 999px; font-size: 16px; outline: none;">
-      <button type="button" id="search-clear" class="search-clear" aria-label="Clear search"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2L2.2 9.8"/></svg></button>
-    </div>
-  </div>
-  <div class="sort-tools">
-  <select id="sort">
-    <option value="default">Sort by</option>
-    <option value="price-asc">Price: Low to High</option>
-    <option value="price-desc">Price: High to Low</option>
-    <option value="alpha">A-Z</option>
-    <option value="upon-request">Special Request</option>
-  </select>
-  </div>
-  <div class="view-toggle">
+  <div class="header-actions">
+    <div class="view-toggle">
     <button id="view-1" type="button" onclick="setView(1)" title="1 column" aria-label="1 column">
       <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="1.5"/></svg>
     </button>
@@ -520,14 +1051,62 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
       <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="7" y="1.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="1.5" y="7" width="4" height="4" rx="0.6"/><rect x="7" y="7" width="4" height="4" rx="0.6"/><rect x="12.5" y="7" width="4" height="4" rx="0.6"/><rect x="1.5" y="12.5" width="4" height="4" rx="0.6"/><rect x="7" y="12.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="12.5" width="4" height="4" rx="0.6"/></svg>
     </button>
   </div>
+    <button type="button" class="a2hs-btn" id="a2hs-btn" aria-label="Add to Home Screen" title="Add to Home Screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></button>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Menu" aria-controls="menu-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
+  </div>
+</header>
+<div class="mode-switch-row">
+  <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
+    <button type="button" class="mode-pill active" data-mode="full" role="tab" aria-selected="true">Full Bottles</button>
+    <button type="button" class="mode-pill" data-mode="travel" role="tab" aria-selected="false">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
+  </div>
 </div>
-<div class="tabs">
-  <div class="tab active" data-filter="all">All</div>
-  <div class="tab" data-filter="men">Men</div>
-  <div class="tab" data-filter="women">Women</div>
-  <div class="tab" data-filter="unisex">Unisex</div>
-  <div class="tab" data-filter="sold">Sold</div>
-  <div class="tab" onclick="openAddToHome()" style="display:flex;align-items:center;justify-content:center;padding:0 16px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></div>
+<nav class="editorial-nav" aria-label="Catalog filters">
+  <div class="editorial-inner">
+    <button type="button" class="ed-link active" data-gender="all">All</button>
+    <button type="button" class="ed-link" data-gender="men">Men</button>
+    <button type="button" class="ed-link" data-gender="women">Women</button>
+    <button type="button" class="ed-link" data-gender="unisex">Unisex</button>
+    <div class="brand-menu-wrap" id="brand-menu-wrap">
+      <button type="button" class="ed-link brand-trigger" id="brand-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="brand-mega">By Brands <svg class="ed-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="brand-mega" id="brand-mega" hidden>
+        <div class="brand-mega-head">Shop by Brand</div>
+        <div class="brand-mega-cols" id="brand-mega-cols"></div>
+      </div>
+    </div>
+    <button type="button" class="ed-link ed-sold" data-section="sold">Sold</button>
+  </div>
+</nav>
+<div id="controls" class="util-row">
+  <div class="util-left">
+    <button type="button" class="filter-btn" id="filter-btn" aria-haspopup="dialog" aria-controls="flt-drawer"><svg class="flt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Filter</span><span class="filter-count" id="filter-count" hidden>0</span><svg class="flt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="util-search">
+      <button type="button" class="util-search-btn" id="util-search-btn" aria-label="Search" aria-controls="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+      <div class="search-slot" id="search-slot">
+    <div class="search-field" id="search-field">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="Search" style="width: 100%; border-radius: 999px; font-size: 16px; outline: none;">
+      <button type="button" id="search-clear" class="search-clear" aria-label="Clear search"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2L2.2 9.8"/></svg></button>
+    </div>
+  </div>
+    </div>
+  </div>
+  <div class="util-center" id="util-count" aria-live="polite"></div>
+  <div class="util-right">
+    <label class="sort-text"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
+    <option value="default">Featured</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="alpha">A-Z</option>
+    <option value="upon-request">Special Request</option>
+  </select></label>
+  </div>
+</div>
+<div class="filter-chips" id="filter-chips" hidden></div>
+<div class="brand-chip-row" id="brand-chip-row" hidden>
+  <button type="button" class="brand-chip" id="brand-chip" aria-label="Clear brand filter"><span class="brand-chip-k">Brand:</span> <span id="brand-chip-label"></span><span class="brand-chip-x" aria-hidden="true">&times;</span></button>
+  <button type="button" class="brand-chip-reset" id="brand-chip-reset">All Brands</button>
 </div>
 <div class="grid" id="grid"></div>
 
@@ -555,6 +1134,39 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
     <button onclick="closeLightbox()" style="position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:50%; background:#fff; border:1.5px solid #ccc; font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:100; color:#000;">×</button>
   </div>
 </div>
+<div class="flt-backdrop" id="flt-backdrop" aria-hidden="true"></div>
+<aside class="flt-drawer" id="flt-drawer" role="dialog" aria-modal="true" aria-labelledby="flt-title" aria-hidden="true">
+  <div class="flt-head">
+    <span class="flt-title" id="flt-title">Filter</span>
+    <button type="button" class="flt-close" id="flt-close" aria-label="Close filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="flt-body" id="flt-body"></div>
+  <div class="flt-foot">
+    <button type="button" class="flt-clear" id="flt-clear">Clear all</button>
+    <button type="button" class="flt-view" id="flt-view">View products</button>
+  </div>
+</aside>
+<div class="menu-backdrop" id="menu-backdrop" aria-hidden="true"></div>
+<aside class="menu-drawer" id="menu-drawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="menu-head">
+    <span class="menu-title">Menu</span>
+    <button type="button" class="menu-close" id="menu-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="menu-list">
+    <button type="button" class="menu-item" data-gender="all"><span class="menu-item-label">All</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item" data-gender="men"><span class="menu-item-label">Men</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item" data-gender="women"><span class="menu-item-label">Women</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item" data-gender="unisex"><span class="menu-item-label">Unisex</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item menu-brands-toggle" id="menu-brands-toggle" aria-expanded="false" aria-controls="menu-brands"><span class="menu-item-label">By Brands</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="menu-brands" id="menu-brands" hidden></div>
+    <div class="menu-sep"></div>
+    <button type="button" class="menu-item menu-sold" data-section="sold"><span class="menu-item-label">Sold</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item menu-a2hs" id="menu-a2hs"><span class="menu-item-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>Add to Home Screen</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
+  <div class="menu-foot">Message to confirm availability · Pay via Zelle or cash</div>
+</aside>
+</div>
+
 <script>
 const SITE_VERSION = "2026.12.25.1";
 try {
@@ -637,6 +1249,10 @@ try {
 let inventory = [];
 let inventoryLoaded = false;
 let currentFilter = "all";
+var fltGenders = [];      // [] = all
+var fltBrands = [];       // [] = all brands
+var fltConc = [];         // [] = all concentrations
+var fltPrice = null;      // {min, max} or null
 let siteSettings = null;
 
 // Remember the selected tab across refreshes in this browser tab (sessionStorage),
@@ -646,7 +1262,7 @@ function isKnownTab(key) {
   return !!key && !!document.querySelector('.tab[data-filter="' + key + '"]');
 }
 function saveActiveTab(key) {
-  try { sessionStorage.setItem(TAB_STORAGE_KEY, key); } catch (e) {}
+  try { sessionStorage.setItem(TAB_STORAGE_KEY, (typeof currentSection !== "undefined" && currentSection === "travel") ? "travel" : key); } catch (e) {}
 }
 function activateTab(key) {
   const target = document.querySelector('.tab[data-filter="' + key + '"]');
@@ -738,6 +1354,7 @@ function applySettings(settings) {
   if (soldTab) soldTab.style.display = safe.showSoldTab ? '' : 'none';
   if (!safe.showSoldTab && currentFilter === 'sold') {
     currentFilter = 'all';
+    if (typeof currentSection !== 'undefined') currentSection = 'full';
     document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
       tab.classList.toggle('active', tab.dataset.filter === 'all');
     });
@@ -745,6 +1362,7 @@ function applySettings(settings) {
   if (!safe.showSoldTab && typeof closeModal === 'function' && typeof modalItem !== 'undefined' && modalItem && modalItem.qty === 0) {
     closeModal();
   }
+  if (typeof syncSectionUI === 'function') syncSectionUI();
   if (inventoryLoaded) render();
 }
 
@@ -871,6 +1489,7 @@ function loadInventory() {
       }
       inventory = parseInventory(data.table);
       inventoryLoaded = true;
+      try { buildBrandMenus(); } catch (e) { console.error('Brand menu build failed:', e); }
 
       if (inventory.length === 0) {
         console.warn('Sheet loaded but no rows found');
@@ -911,6 +1530,7 @@ function loadInventory() {
 
 let initialGridTopDone = false;
 loadInventory();
+loadTravelSheet();
 loadSettings();
 
 function toggleTheme() {
@@ -966,6 +1586,7 @@ function render() {
     }
 
     grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">Not found</div>';
+    if (typeof fltAfterRender === "function") fltAfterRender();
     return;
   }
   renderedList = filtered.slice();
@@ -974,6 +1595,18 @@ function render() {
     card.className = "card";
     card._item = item;
     card.onclick = () => openModal(item);
+    if (item.travel) {
+      const fullSrcT = item.img;
+      const cardSrcT = cardImageUrl(fullSrcT);
+      const lazyT = index < 6 ? "" : ' loading="lazy" decoding="async"';
+      const fallbackT = cardSrcT === fullSrcT ? "" : ' data-full="' + escAttr(fullSrcT) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-full\')"';
+      const kind = [genderLabel(item.gender), item.concentration].filter(Boolean).join(" · ");
+      card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" src="' + escAttr(fullSrcT) + '" alt="' + escAttr(item.name) + '"' + lazyT + '></div></div>'
+        + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
+        + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
+      grid.appendChild(card);
+      return;
+    }
     const fullSrc = item.img;
     const cardSrc = cardImageUrl(fullSrc);
     const lazy = index < 6 ? "" : ' loading="lazy" decoding="async"';
@@ -990,6 +1623,7 @@ function render() {
     `;
     grid.appendChild(card);
   });
+  if (typeof fltAfterRender === "function") fltAfterRender();
 }
 
 let currentIndex = -1;
@@ -1002,12 +1636,23 @@ function getFiltered() {
   const sortBy = document.getElementById("sort")?.value || "default";
   const hideSold = siteSettings && siteSettings.showSoldTab === false;
   const filter = (hideSold && currentFilter === "sold") ? "all" : currentFilter;
+  if (currentSection === "travel") {
+    let tr = travelItems.filter(item => {
+      const matchesFilter = filter === "all" || filter === "sold" || item.gender === filter;
+      const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
+      return matchesFilter && matchesSearch && fltMatches(item);
+    });
+    if (sortBy === "price-asc") tr.sort((a, b) => a.travelPrice - b.travelPrice);
+    else if (sortBy === "price-desc") tr.sort((a, b) => b.travelPrice - a.travelPrice);
+    else if (sortBy === "alpha") tr.sort((a, b) => (a.brand + " " + a.name).localeCompare(b.brand + " " + b.name));
+    return tr;
+  }
   let result = inventory.filter(item => {
     if (hideSold && item.qty === 0) return false;
-    const matchesFilter = filter === "all" || (filter === "sold" ? item.qty === 0 : item.gender === filter);
+    const matchesFilter = filter === "sold" ? item.qty === 0 : true;
     const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
     const matchesUpon = sortBy !== "upon-request" || item.uponRequest;
-    return matchesFilter && matchesSearch && matchesUpon;
+    return matchesFilter && matchesSearch && matchesUpon && fltMatches(item);
   });
   if (sortBy === "price-asc") result.sort((a, b) => (a.sale || a.retail || 9999) - (b.sale || b.retail || 9999));
   else if (sortBy === "price-desc") result.sort((a, b) => (b.sale || b.retail || 0) - (a.sale || a.retail || 0));
@@ -1058,6 +1703,7 @@ const pcCarousel = (function () {
     c.setAttribute("aria-hidden", "true");
     const photo = el("div", "pc-photo", c);
     const img = el("img", "", photo); img.alt = ""; img.draggable = false; img.decoding = "async";
+    const atom = el("img", "pc-atom", photo); atom.alt = ""; atom.draggable = false; atom.decoding = "async"; atom.setAttribute("src", "images/atomizer-10ml.png");
     const sold = el("div", "modal-sold", photo); sold.textContent = "SOLD";
     const badge = el("span", "pc-badge", photo); badge.textContent = "Special Request";
     const info = el("div", "pc-info", c);
@@ -1065,11 +1711,117 @@ const pcCarousel = (function () {
     const name = el("div", "pc-name", info);
     const meta = el("div", "pc-meta", info);
     const notes = el("dl", "pc-notes", info);
-    const card = { el: c, img: img, sold: sold, badge: badge, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
+    const travelNote = el("div", "pc-trust"); travelNote.hidden = true;
+    travelNote.innerHTML = '<div class="pc-trust-cols">'
+      + '<div class="pc-trust-col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>'
+      + '<div><div class="pc-trust-t">100% Authentic</div><div class="pc-trust-s">Decanted from the original bottle</div></div></div>'
+      + '<div class="pc-trust-div" aria-hidden="true"></div>'
+      + '<div class="pc-trust-col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h4v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V8z"/><path d="M10.5 8V5.5h3V8"/><path d="M9.5 3.5h5"/><path d="M18 4v3M16.5 5.5h3"/><path d="M19.5 9.5v2M18.5 10.5h2"/></svg>'
+      + '<div><div class="pc-trust-t">10ml Glass Spray</div><div class="pc-trust-s">~150 sprays &middot; Freshly decanted</div></div></div>'
+      + '</div>'
+      + '<div class="pc-trust-foot">Original bottle not included. Genuine fragrance decanted into a 10ml glass atomizer.</div>';
+    info.insertBefore(travelNote, notes);
+    const card = { el: c, img: img, atom: atom, photo: photo, sizeMode: "full", sold: sold, badge: badge, travelNote: travelNote, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
     img.addEventListener("error", function () {
       if (card.item && img.getAttribute("src") !== card.item.img && img.getAttribute("src") !== cardImageUrl(card.item.img)) img.setAttribute("src", card.item.img);
     });
+    img.addEventListener("load", function () { if (card.sizeMode === "10ml") layoutAtomizer(card); });
     return card;
+  }
+
+  // Althair example: size toggle (Full Bottle / 10ml Glass Spray) inside the pop-up.
+  const ATOMIZER_RATIO = 0.65; // atomizer glass height relative to the bottle glass height
+  // Visible bottle bounds inside the Althair image (812x812, measured from its alpha channel).
+  const ALTHAIR_BOUNDS = { w: 812, h: 812, top: 26, bottom: 760, left: 203, right: 578 }; // glass body only; bottom = glass base, excluding the soft floor shadow // atomizer height relative to the full bottle's visible height
+  function bottleBounds(img) {
+    if (img._bounds) return img._bounds;
+    try {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) return null;
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const ctx = cv.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      let top = -1, bottom = -1, left = w, right = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (d[(y * w + x) * 4 + 3] > 24) {
+            if (top < 0) top = y;
+            bottom = y;
+            if (x < left) left = x;
+            if (x > right) right = x;
+          }
+        }
+      }
+      if (top < 0) return null;
+      img._bounds = { w: w, h: h, top: top, bottom: bottom + 1, left: left, right: right + 1 };
+      return img._bounds;
+    } catch (e) { return null; }
+  }
+  function layoutAtomizer(card) {
+    const photo = card.photo, img = card.img, atom = card.atom;
+    const pw = photo.clientWidth, ph = photo.clientHeight;
+    if (!pw || !ph) return;
+    const cs = getComputedStyle(img);
+    const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    const cw = img.clientWidth - pl - pr, ch = img.clientHeight - pt - pb;
+    let b = isAlthair(card.item) ? ALTHAIR_BOUNDS : bottleBounds(img);
+    let bottleH, bottleBottom, bottleLeft, unit; // Shopify image pixels can't be read cross-origin
+    if (b && cw > 0 && ch > 0) {
+      const s = Math.min(cw / b.w, ch / b.h);
+      const ox = img.offsetLeft + pl + (cw - b.w * s) / 2;
+      const oy = img.offsetTop + pt + (ch - b.h * s) / 2;
+      bottleH = (b.bottom - b.top) * s;
+      bottleBottom = oy + b.bottom * s;
+      bottleLeft = ox + b.left * s;
+      unit = bottleH;
+    } else {
+      bottleH = ph * 0.66; bottleBottom = ph * 0.86; bottleLeft = pw * 0.33; unit = bottleH;
+    }
+    const atomH = bottleH * ATOMIZER_RATIO;
+    const ratio = (atom.naturalWidth && atom.naturalHeight) ? atom.naturalWidth / atom.naturalHeight : 0.15;
+    const atomW = atomH * ratio;
+    const bottleW = b ? (b.right - b.left) * (bottleH / Math.max(1, b.bottom - b.top)) : bottleH * 0.51;
+    const gap = bottleW * 0.15; // crisp, even breathing room
+    // atomizer PNG geometry (495x2189): glass top 6, glass base 2035, glass left 72, glass right 372
+    const AW = 495, AH = 2189, A_TOP = 6, A_BASE = 2035, A_LEFT = 72, A_RIGHT = 372;
+    const atomImgH = atomH * AH / (A_BASE - A_TOP);
+    const atomImgW = atomImgH * AW / AH;
+    const atomGlassW = atomImgW * (A_RIGHT - A_LEFT) / AW;
+    const bottleRight = bottleLeft + bottleW;
+    // bottle on the LEFT, atomizer on the RIGHT; shift bottle so the pair is centered
+    const shift = pw / 2 - (bottleLeft + bottleRight + gap + atomGlassW) / 2;
+    img.style.transform = "translateX(" + shift.toFixed(1) + "px)";
+    atom.style.height = atomImgH.toFixed(1) + "px";
+    atom.style.width = atomImgW.toFixed(1) + "px";
+    // glass base of the atomizer on the same line as the glass base of the bottle
+    atom.style.top = (bottleBottom - atomImgH * A_BASE / AH).toFixed(1) + "px";
+    atom.style.left = (bottleRight + shift + gap - atomImgW * A_LEFT / AW).toFixed(1) + "px";
+  }
+  function applySizeMode(card) {
+    const item = card.item;
+    if (!item) return;
+    const ten = !!item.travel;
+    card.sizeMode = ten ? "10ml" : "full";
+    card.photo.classList.toggle("show-10ml", ten);
+    card.badge.hidden = ten || !item.uponRequest;
+    card.badge.textContent = "Special Request";
+    card.badge.classList.remove("travel-badge");
+    if (ten) {
+      const g = genderLabel(item.gender);
+      const price = item.travelPrice || ALTHAIR_10ML_PRICE;
+      card.meta.innerHTML = '<span class="pc-size">10ml</span>' + (g ? '<span class="pc-size">' + escAttr(g) + '</span>' : "") + '<span class="travel-price-modal">$' + price + '</span>';
+      card.travelNote.hidden = false;
+      layoutAtomizer(card);
+      requestAnimationFrame(function () { layoutAtomizer(card); });
+    } else {
+      card.img.style.transform = "";
+      card.meta.innerHTML = (item.size ? '<span class="pc-size">' + escAttr(item.size) + '</span>' : "") + priceHtml(item);
+      card.travelNote.hidden = true;
+    }
+    card.info._ntop = 0;
+    for (const ch of card.info.children) ch.style.transform = "";
   }
   function priceHtml(item) {
     if (item.retail) return '<span class="retail">$' + item.retail + '</span>' + (item.sale ? '<span class="sale">$' + item.sale + '</span>' : "");
@@ -1084,10 +1836,10 @@ const pcCarousel = (function () {
     card.img.setAttribute("src", cardImageUrl(item.img)); // small thumbnail while moving
     card.img.alt = item.brand + " " + fullTitle(item);
     card.sold.style.display = item.qty === 0 ? "block" : "none";
-    card.badge.hidden = !item.uponRequest;
     card.brand.textContent = item.brand;
     card.name.textContent = fullTitle(item);
-    card.meta.innerHTML = (item.size ? '<span class="pc-size">' + escAttr(item.size) + '</span>' : "") + priceHtml(item);
+    card.sizeMode = item.travel ? "10ml" : "full";
+    applySizeMode(card);
     const rows = [["Top", item.notes.top], ["Heart", item.notes.heart], ["Base", item.notes.base]].filter(function (r) { return r[1]; });
     card.notes.innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + escAttr(r[1]) + "</dd>"; }).join("");
     card.notes.hidden = rows.length === 0;
@@ -1134,6 +1886,7 @@ const pcCarousel = (function () {
   }
 
   function measure() {
+    slots.forEach(function (s) { if (s.card && s.card.sizeMode === "10ml") layoutAtomizer(s.card); });
     const first = slots[0] && slots[0].slot;
     if (!first) return;
     const card = slots.map(function (s) { return s.card; }).find(Boolean);
@@ -1401,7 +2154,7 @@ const pcCarousel = (function () {
     const from = chromeRGB || pageRGB();
     const to = opening ? PC_BACKDROP : pageRGB();
     root.classList.toggle("pc-open", opening);
-    const ms = reduced() ? 200 : 300;
+    const ms = reduced() ? 150 : (opening ? 220 : 180);
     const ease = opening ? easeOpen : easeClose;
     const t0 = performance.now();
     function step(now) {
@@ -1499,7 +2252,7 @@ const pcCarousel = (function () {
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       lb.classList.remove("is-open");
       fadePopupChrome(false);
-      closeTimer = setTimeout(finish, reduced() ? 220 : 340);
+      closeTimer = setTimeout(finish, reduced() ? 170 : 210);
     }); });
   }
   function closeNow() {
@@ -1798,6 +2551,377 @@ function applyView() {
 }
 applyView();
 window.addEventListener("resize", applyView);
+
+// ===== Preview: sections (Full Bottles / 10ml Travel / Sold), menu, How to Order =====
+let currentSection = "full"; // "full" | "travel" | "sold"
+let brandFilter = ""; // "" = All Brands
+let travelItems = [];
+
+// Popular niche & designer picks for the 10ml preview (matched against the live catalog).
+const TRAVEL_PICKS = [
+  ["creed", "aventus"], ["dior", "sauvage"], ["amouage", "guidance"], ["byredo", "rose of no man"],
+  ["chanel", "allure homme sport"], ["amouage", "reflection man"], ["maison francis kurkdjian", "gentle fluidity gold"],
+  ["creed", "eladaria"], ["maison francis kurkdjian", "à la rose"], ["amouage", "love delight"],
+  ["dior", "homme intense"], ["yves saint laurent", "libre"], ["creed", "queen of silk"], ["creed", "viking"],
+  ["amouage", "purpose"], ["maison francis kurkdjian", "724"], ["gucci", "1921"], ["creed", "original santal"],
+  ["cartier", "oud & pink"], ["yves saint laurent", "y"], ["tom ford", ""], ["chanel", ""],
+  ["byredo", ""], ["amouage", ""], ["maison francis kurkdjian", ""], ["creed", ""]
+];
+function travelEligible(item) {
+  return item.qty > 0 && !item.uponRequest && !/^\s*10\s*ml\s*$/i.test(item.size || "");
+}
+function travelPriceFor(item) {
+  const base = item.sale || item.retail || 0;
+  let p = Math.round((base * 0.135) / 5) * 5;
+  if (p < 15) p = 15;
+  return p;
+}
+const ALTHAIR_10ML_PRICE = 35;
+function isAlthair(item) {
+  if (!item) return false;
+  const norm = function (s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); };
+  return norm(item.brand) === "parfums de marly" && norm(item.name) === "althair";
+}
+function buildTravelItems() {
+  // 10ml Travel items now come from the public Catalog sheet's "10ml Travel" tab (see loadTravelSheet).
+}
+
+// Live 10ml Travel items from the public Catalog sheet, tab "10ml Travel".
+// Public columns: Brand, Name, Gender, Concentration, Size, 10ml Price, Retail Reference,
+// Top Notes, Heart Notes, Base Notes, Image URL, Photo, Sold, Hidden, Special Request.
+// If that tab does not exist yet, Google returns the first tab (Inventory) instead, so the
+// "10ml Price" header is required before any row is treated as a 10ml item.
+function parseTravelTable(table) {
+  const cols = (table && table.cols) || [];
+  const labels = cols.map(function (c) { return c && c.label != null ? String(c.label).trim().toLowerCase() : ""; });
+  if (labels.indexOf("10ml price") < 0) return [];
+  const col = function (names) {
+    for (let n = 0; n < names.length; n++) {
+      const i = labels.indexOf(names[n]);
+      if (i >= 0) return i;
+    }
+    return -1;
+  };
+  const idx = {
+    brand: col(["brand"]), name: col(["name"]), gender: col(["gender"]), concentration: col(["concentration"]),
+    size: col(["size"]), price: col(["10ml price"]), retail: col(["retail reference", "retail"]),
+    top: col(["top notes", "top"]), heart: col(["heart notes", "heart"]), base: col(["base notes", "base"]),
+    img: col(["image url"]), sold: col(["sold"]), hidden: col(["hidden"]), upon: col(["special request", "upon request"])
+  };
+  const cleanPrice = function (p) { return parseFloat(String(p || "").replace(/[$,]/g, "")) || 0; };
+  return ((table && table.rows) || []).map(function (row) {
+    const c = (row && row.c) || [];
+    const get = function (i) { return (i >= 0 && c[i] && c[i].v != null) ? String(c[i].v).trim() : ""; };
+    if (get(idx.hidden).toLowerCase() === "yes") return null;
+    const soldVal = get(idx.sold).toLowerCase();
+    const price = cleanPrice(get(idx.price));
+    const brand = get(idx.brand), name = get(idx.name), img = get(idx.img);
+    if (!brand || !name || !price || !img) return null;
+    return {
+      brand: brand,
+      name: name,
+      gender: get(idx.gender).toLowerCase(),
+      concentration: get(idx.concentration),
+      size: get(idx.size) || "10ml",
+      retail: cleanPrice(get(idx.retail)),
+      sale: price,
+      qty: (soldVal === "yes" || soldVal === "sold") ? 0 : 1,
+      uponRequest: get(idx.upon).toLowerCase() === "yes",
+      notes: { top: get(idx.top), heart: get(idx.heart), base: get(idx.base) },
+      img: img,
+      travel: true,
+      travelPrice: price,
+      bottleSize: ""
+    };
+  }).filter(function (item) { return item && item.qty > 0; }).reverse();
+}
+
+let travelLoaded = false;
+function loadTravelSheet() {
+  loadSheetJsonp("10ml Travel", "handleCatalogTravel", function (table) {
+    try { travelItems = parseTravelTable(table); } catch (e) { travelItems = []; }
+    travelLoaded = true;
+    if (inventoryLoaded) render();
+  }, function () {
+    travelItems = [];
+    travelLoaded = true;
+    if (inventoryLoaded) render();
+  });
+}
+
+function genderLabel(g) {
+  g = String(g || "");
+  return g ? g.charAt(0).toUpperCase() + g.slice(1) : "";
+}
+
+function syncSectionUI() {
+  document.body.classList.toggle("section-travel", currentSection === "travel");
+  document.body.classList.toggle("section-sold", currentSection === "sold");
+  document.body.classList.toggle("section-full", currentSection === "full");
+  const mode = currentSection === "travel" ? "travel" : "full";
+  document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const genderActive = currentSection !== "sold" && fltGenders.length <= 1;
+  document.querySelectorAll(".ed-link[data-gender]").forEach(function (b) {
+    b.classList.toggle("active", genderActive && b.dataset.gender === currentFilter);
+  });
+  document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.section === currentSection);
+  });
+  const brandTrig = document.getElementById("brand-trigger");
+  if (brandTrig) brandTrig.classList.toggle("active", currentSection !== "sold" && !!brandFilter);
+  document.querySelectorAll(".menu-brands-toggle").forEach(function (b) {
+    b.classList.toggle("active", currentSection !== "sold" && !!brandFilter);
+  });
+  document.querySelectorAll("[data-brand]").forEach(function (b) {
+    b.classList.toggle("active", currentSection !== "sold" && (b.dataset.brand || "") === brandFilter);
+  });
+  const chipRow = document.getElementById("brand-chip-row");
+  if (chipRow) {
+    const show = currentSection !== "sold" && !!brandFilter;
+    chipRow.hidden = !show;
+    const lab = document.getElementById("brand-chip-label");
+    if (lab) lab.textContent = brandFilter;
+  }
+  document.querySelectorAll(".menu-item[data-gender]").forEach(function (b) {
+    b.classList.toggle("active", genderActive && b.dataset.gender === currentFilter);
+  });
+  document.querySelectorAll(".menu-item[data-section]").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.section === currentSection);
+  });
+  const hideSoldNav = !!(siteSettings && siteSettings.showSoldTab === false);
+  document.querySelectorAll('[data-section="sold"]').forEach(function (b) {
+    if (b.classList.contains("tab")) return;
+    b.style.display = hideSoldNav ? "none" : "";
+  });
+  if (typeof buildBrandMenus === "function" && window.__brandMenuMode !== mode + (inventoryLoaded ? "1" : "0")) {
+    window.__brandMenuMode = mode + (inventoryLoaded ? "1" : "0");
+    buildBrandMenus();
+  }
+}
+
+function setSection(section, opts) {
+  opts = opts || {};
+  if (typeof fltGenders !== "undefined" && !opts.keepFilters) { fltGenders = []; fltBrands = []; fltConc = []; fltPrice = null; }
+  if (!opts.keepBrand) brandFilter = "";
+  if (section === "sold" && siteSettings && siteSettings.showSoldTab === false) section = "full";
+  currentSection = section;
+  if (section === "sold") {
+    currentFilter = "sold";
+  } else if (currentFilter === "sold" || !opts.keepFilter) {
+    currentFilter = "all";
+  }
+  document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
+    tab.classList.toggle("active", tab.dataset.filter === currentFilter);
+  });
+  saveActiveTab(section === "travel" ? "travel" : currentFilter);
+  syncSectionUI();
+  render();
+  if (opts.scrollTop !== false && !document.body.classList.contains("modal-open")) window.scrollTo(0, 0);
+}
+
+// Restore: "travel" reopens the 10ml section; "sold" reopens Sold.
+(function restoreSection() {
+  let saved = "";
+  try { saved = sessionStorage.getItem(TAB_STORAGE_KEY) || ""; } catch (e) {}
+  try { if (new URLSearchParams(window.location.search).get("item")) return; } catch (e) {}
+  if (saved === "travel") { currentSection = "travel"; currentFilter = "all"; }
+  else if (saved === "sold") { currentSection = "sold"; }
+  else if (saved === "men" || saved === "women" || saved === "unisex") { currentFilter = saved; fltGenders = [saved]; }
+  syncSectionUI();
+})();
+
+// Gender tabs: on Sold, picking a gender goes back to Full Bottles.
+document.querySelectorAll(".tab[data-filter]").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    if (currentSection === "sold" && tab.dataset.filter !== "sold") {
+      currentSection = "full";
+      currentFilter = tab.dataset.filter;
+      saveActiveTab(currentFilter);
+      syncSectionUI();
+      render();
+    }
+  });
+});
+
+document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
+  b.addEventListener("click", function () { setSection(b.dataset.section); });
+});
+
+// ===== Preview v3: By Brands (desktop mega-dropdown + mobile drawer accordion) =====
+function catalogBrands() {
+  const seen = {};
+  const out = [];
+  const source = currentSection === "travel" ? travelItems : inventory;
+  source.forEach(function (it) {
+    const b = String(it.brand || "").trim();
+    if (!b) return;
+    const k = b.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = true;
+    out.push(b);
+  });
+  out.sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: "base" }); });
+  return out;
+}
+function buildBrandMenus() {
+  const brands = catalogBrands();
+  const cols = document.getElementById("brand-mega-cols");
+  if (cols) {
+    cols.innerHTML = "";
+    const all = document.createElement("button");
+    all.type = "button"; all.className = "brand-opt all"; all.dataset.brand = ""; all.textContent = "All Brands";
+    cols.appendChild(all);
+    brands.forEach(function (b) {
+      const o = document.createElement("button");
+      o.type = "button"; o.className = "brand-opt"; o.dataset.brand = b; o.textContent = b;
+      cols.appendChild(o);
+    });
+  }
+  const mb = document.getElementById("menu-brands");
+  if (mb) {
+    mb.innerHTML = "";
+    const all = document.createElement("button");
+    all.type = "button"; all.className = "menu-brand all"; all.dataset.brand = ""; all.textContent = "All Brands";
+    mb.appendChild(all);
+    brands.forEach(function (b) {
+      const o = document.createElement("button");
+      o.type = "button"; o.className = "menu-brand"; o.dataset.brand = b; o.textContent = b;
+      mb.appendChild(o);
+    });
+  }
+}
+function selectBrand(brand) {
+  fltBrands = brand ? [brand] : [];
+  brandFilter = brand || "";
+  if (currentSection !== "travel") currentSection = "full";
+  currentFilter = "all";
+  document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
+    tab.classList.toggle("active", tab.dataset.filter === "all");
+  });
+  saveActiveTab("all");
+  syncSectionUI();
+  render();
+  if (!document.body.classList.contains("modal-open")) window.scrollTo(0, 0);
+}
+let brandMegaTimer = null;
+function openBrandMega() {
+  const wrap = document.getElementById("brand-menu-wrap");
+  const mega = document.getElementById("brand-mega");
+  const trig = document.getElementById("brand-trigger");
+  if (!wrap || !mega) return;
+  clearTimeout(brandMegaTimer);
+  if (mega.hidden) { mega.hidden = false; void mega.offsetWidth; }
+  wrap.classList.add("open");
+  if (trig) trig.setAttribute("aria-expanded", "true");
+}
+function closeBrandMega() {
+  const wrap = document.getElementById("brand-menu-wrap");
+  const mega = document.getElementById("brand-mega");
+  const trig = document.getElementById("brand-trigger");
+  if (!wrap || !mega) return;
+  clearTimeout(brandMegaTimer);
+  wrap.classList.remove("open");
+  if (trig) trig.setAttribute("aria-expanded", "false");
+  setTimeout(function () { if (!wrap.classList.contains("open")) mega.hidden = true; }, 200);
+}
+(function () {
+  const wrap = document.getElementById("brand-menu-wrap");
+  const trig = document.getElementById("brand-trigger");
+  const mega = document.getElementById("brand-mega");
+  if (!wrap || !trig || !mega) return;
+  const hoverable = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  wrap.addEventListener("mouseenter", function () { if (hoverable) openBrandMega(); });
+  wrap.addEventListener("mouseleave", function () {
+    if (!hoverable) return;
+    clearTimeout(brandMegaTimer);
+    brandMegaTimer = setTimeout(closeBrandMega, 160);
+  });
+  trig.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (wrap.classList.contains("open") && !(hoverable && trig._hoverOpened)) closeBrandMega();
+    else openBrandMega();
+  });
+  mega.addEventListener("click", function (e) {
+    const b = e.target.closest("[data-brand]");
+    if (!b) return;
+    closeBrandMega();
+    selectBrand(b.dataset.brand);
+  });
+  document.addEventListener("click", function (e) {
+    if (!wrap.contains(e.target)) closeBrandMega();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && wrap.classList.contains("open")) { closeBrandMega(); trig.focus({ preventScroll: true }); }
+  });
+  // brand chip reset
+  ["brand-chip", "brand-chip-reset"].forEach(function (id) {
+    const elx = document.getElementById(id);
+    if (elx) elx.addEventListener("click", function () { selectBrand(""); });
+  });
+  // mobile drawer accordion
+  const tog = document.getElementById("menu-brands-toggle");
+  const list = document.getElementById("menu-brands");
+  if (tog && list) {
+    tog.addEventListener("click", function () {
+      const open = list.hidden;
+      list.hidden = !open;
+      tog.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    list.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-brand]");
+      if (!b) return;
+      if (window.closeMenuDrawer) window.closeMenuDrawer(false);
+      selectBrand(b.dataset.brand);
+    });
+  }
+})();
+
+// Menu drawer
+(function () {
+  const btn = document.getElementById("menu-btn");
+  const drawer = document.getElementById("menu-drawer");
+  const backdrop = document.getElementById("menu-backdrop");
+  const closeBtn = document.getElementById("menu-close");
+  if (!btn || !drawer || !backdrop) return;
+  let lastFocus = null;
+  function openMenu() {
+    lastFocus = document.activeElement;
+    backdrop.classList.add("open");
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+    btn.setAttribute("aria-expanded", "true");
+    document.body.classList.add("menu-open");
+    syncSectionUI();
+    setTimeout(function () { (drawer.querySelector(".menu-item") || closeBtn).focus({ preventScroll: true }); }, 60);
+  }
+  function closeMenu(refocus) {
+    if (!drawer.classList.contains("open")) return;
+    backdrop.classList.remove("open");
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+    btn.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("menu-open");
+    if (refocus !== false) btn.focus({ preventScroll: true });
+  }
+  window.closeMenuDrawer = closeMenu;
+  btn.addEventListener("click", function () { drawer.classList.contains("open") ? closeMenu() : openMenu(); });
+  closeBtn.addEventListener("click", function () { closeMenu(); });
+  backdrop.addEventListener("click", function () { closeMenu(); });
+  drawer.querySelectorAll(".menu-item[data-section]").forEach(function (item) {
+    item.addEventListener("click", function () {
+      closeMenu(false);
+      setSection(item.dataset.section);
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && drawer.classList.contains("open")) { e.preventDefault(); closeMenu(); }
+  });
+})();
+
 document.querySelectorAll(".tab").forEach(tab => {
   if (tab.onclick && tab.onclick.toString().includes("openAddToHome")) return;
   tab.onclick = () => {
@@ -1809,6 +2933,341 @@ document.querySelectorAll(".tab").forEach(tab => {
   };
 });
 
+
+// ===== Preview v5: mode switcher + dynamic gender/brand nav =====
+(function () {
+  const modeOf = function () { return currentSection === "travel" ? "travel" : "full"; };
+  function setGender(g) {
+    if (currentSection === "sold") currentSection = "full";
+    fltGenders = (g === "men" || g === "women" || g === "unisex") ? [g] : [];
+    currentFilter = g;
+    saveActiveTab(currentSection === "travel" ? "travel" : currentFilter);
+    syncSectionUI();
+    render();
+    if (!document.body.classList.contains("modal-open")) window.scrollTo(0, 0);
+  }
+  window.setGenderFilter = setGender;
+  document.querySelectorAll("[data-gender]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.closest("#menu-drawer") && window.closeMenuDrawer) window.closeMenuDrawer(false);
+      setGender(b.dataset.gender);
+    });
+  });
+  document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (modeOf() === b.dataset.mode && currentSection !== "sold") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      setSection(b.dataset.mode);
+    });
+  });
+  const a2 = document.getElementById("a2hs-btn");
+  if (a2) a2.addEventListener("click", function () { openAddToHome(); });
+  const ma = document.getElementById("menu-a2hs");
+  if (ma) ma.addEventListener("click", function () { if (window.closeMenuDrawer) window.closeMenuDrawer(false); openAddToHome(); });
+})();
+
+
+// ===== Preview v7: utility row, Filter drawer, expandable search =====
+
+function fltModeKey() { return currentSection === "travel" ? "travel" : (currentSection === "sold" ? "sold" : "full"); }
+function fltPriceOf(item) {
+  if (item.travel) return item.travelPrice || 0;
+  return item.sale || item.retail || 0;
+}
+function fltNormConc(c) {
+  c = String(c || "").trim().replace(/\s+/g, " ");
+  if (!c) return "";
+  return c.toLowerCase().replace(/\b\w/g, function (ch) { return ch.toUpperCase(); }).replace(/\bDe\b/g, "de");
+}
+function fltBaseItems() {
+  const hideSold = siteSettings && siteSettings.showSoldTab === false;
+  if (currentSection === "travel") return travelItems.slice();
+  return inventory.filter(function (it) {
+    if (hideSold && it.qty === 0) return false;
+    if (currentSection === "sold") return it.qty === 0;
+    return true;
+  });
+}
+function fltPriceBounds() {
+  const ps = fltBaseItems().map(fltPriceOf).filter(function (p) { return p > 0; });
+  if (!ps.length) return { lo: 0, hi: 0 };
+  return { lo: Math.floor(Math.min.apply(null, ps)), hi: Math.ceil(Math.max.apply(null, ps)) };
+}
+function fltPriceActive() {
+  if (!fltPrice) return false;
+  const b = fltPriceBounds();
+  return fltPrice.min > b.lo || fltPrice.max < b.hi;
+}
+function fltMatches(item, skip) {
+  if (skip !== "gender" && fltGenders.length && fltGenders.indexOf(String(item.gender || "").toLowerCase()) === -1) return false;
+  if (skip !== "brand" && fltBrands.length && !fltBrands.some(function (b) { return b.toLowerCase() === String(item.brand || "").trim().toLowerCase(); })) return false;
+  if (skip !== "conc" && fltConc.length && fltConc.indexOf(fltNormConc(item.concentration)) === -1) return false;
+  if (skip !== "price" && fltPriceActive()) {
+    const p = fltPriceOf(item);
+    if (p < fltPrice.min || p > fltPrice.max) return false;
+  }
+  return true;
+}
+function fltActiveCount() {
+  return fltBrands.length + fltConc.length + (fltPriceActive() ? 1 : 0);
+}
+function fltMoney(n) { return "$" + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0); }
+function fltEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+function fltSyncNav() {
+  // Keep nav gender links + By Brands in sync with drawer selections.
+  if (fltGenders.length === 1) currentFilter = currentSection === "sold" ? "sold" : fltGenders[0];
+  else if (currentSection !== "sold") currentFilter = "all";
+  brandFilter = fltBrands.length === 1 ? fltBrands[0] : "";
+}
+
+function fltApply(opts) {
+  fltSyncNav();
+  syncSectionUI();
+  render();
+}
+
+function fltClearAll() {
+  fltBrands = []; fltConc = []; fltPrice = null;
+  fltApply();
+}
+
+function fltCheckbox(kind, value, label, count, checked) {
+  return '<label class="flt-opt' + (count === 0 && !checked ? " zero" : "") + '"><input type="checkbox" data-kind="' + kind + '" value="' + fltEsc(value) + '"' + (checked ? " checked" : "") + '>'
+    + '<span class="flt-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+    + '<span>' + fltEsc(label) + ' <span class="flt-n">(' + count + ')</span></span></label>';
+}
+function fltSectionHead(key, title) {
+  return '<button type="button" class="flt-sec-head" data-toggle="' + key + '" aria-expanded="true"><span class="flt-sec-title">' + title + '</span>'
+    + '<svg class="flt-sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>';
+}
+
+function fltRenderDrawer() {
+  const body = document.getElementById("flt-body");
+  if (!body) return;
+  const collapsed = {};
+  body.querySelectorAll(".flt-sec").forEach(function (s) { collapsed[s.dataset.sec] = s.classList.contains("collapsed"); });
+  const base = fltBaseItems();
+  const countWhere = function (skip, pred) { return base.filter(function (it) { return fltMatches(it, skip) && pred(it); }).length; };
+
+  // Price
+  const b = fltPriceBounds();
+  const pmin = fltPrice ? fltPrice.min : b.lo, pmax = fltPrice ? fltPrice.max : b.hi;
+  const span = Math.max(1, b.hi - b.lo);
+  const lp = ((pmin - b.lo) / span) * 100, rp = ((pmax - b.lo) / span) * 100;
+  const p = '<section class="flt-sec' + (collapsed.price ? " collapsed" : "") + '" data-sec="price">' + fltSectionHead("price", "Price")
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>The highest price is ' + fltMoney(b.hi) + '</span><button type="button" class="flt-reset" data-reset="price">Reset</button></div>'
+    + '<div class="flt-price-vals"><span id="flt-pmin">' + fltMoney(pmin) + '</span><span id="flt-pmax">' + fltMoney(pmax) + '</span></div>'
+    + '<div class="flt-range"><div class="flt-range-track"></div><div class="flt-range-fill" id="flt-fill" style="left:calc(' + lp + '% - 9px + ' + (lp / 100 * 18) + 'px);right:calc(' + (100 - rp) + '% - 9px + ' + ((100 - rp) / 100 * 18) + 'px)"></div>'
+    + '<input type="range" id="flt-rmin" min="' + b.lo + '" max="' + b.hi + '" step="1" value="' + pmin + '" aria-label="Minimum price">'
+    + '<input type="range" id="flt-rmax" min="' + b.lo + '" max="' + b.hi + '" step="1" value="' + pmax + '" aria-label="Maximum price"></div>'
+    + '</div></section>';
+
+  // Concentration
+  const concs = {};
+  base.forEach(function (it) { const c = fltNormConc(it.concentration); if (c) concs[c] = true; });
+  const concList = Object.keys(concs).sort(function (a, c) { return a.localeCompare(c); });
+  let c = '<section class="flt-sec' + (collapsed.conc ? " collapsed" : "") + '" data-sec="conc">' + fltSectionHead("conc", "Concentration")
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>' + fltConc.length + ' selected</span><button type="button" class="flt-reset" data-reset="conc">Reset</button></div><div class="flt-opts">';
+  concList.forEach(function (name) {
+    c += fltCheckbox("conc", name, name, countWhere("conc", function (it) { return fltNormConc(it.concentration) === name; }), fltConc.indexOf(name) !== -1);
+  });
+  if (!concList.length) c += '<div class="flt-meta">No concentrations listed</div>';
+  c += '</div></div></section>';
+
+  // Brand
+  const brands = {};
+  base.forEach(function (it) { const n = String(it.brand || "").trim(); if (n) brands[n] = true; });
+  const brandList = Object.keys(brands).sort(function (a, d) { return a.localeCompare(d, undefined, { sensitivity: "base" }); });
+  let br = '<section class="flt-sec' + (collapsed.brand ? " collapsed" : "") + '" data-sec="brand">' + fltSectionHead("brand", "Brand")
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>' + fltBrands.length + ' selected</span><button type="button" class="flt-reset" data-reset="brand">Reset</button></div><div class="flt-opts">';
+  brandList.forEach(function (name) {
+    const checked = fltBrands.some(function (x) { return x.toLowerCase() === name.toLowerCase(); });
+    br += fltCheckbox("brand", name, name, countWhere("brand", function (it) { return String(it.brand || "").trim() === name; }), checked);
+  });
+  br += '</div></div></section>';
+
+  body.innerHTML = p + c + br;
+  fltUpdateViewBtn();
+}
+
+function fltUpdateViewBtn() {
+  const btn = document.getElementById("flt-view");
+  if (!btn) return;
+  const n = getFiltered().length;
+  btn.textContent = "View " + n + " product" + (n === 1 ? "" : "s");
+}
+
+function fltRenderChips() {
+  const row = document.getElementById("filter-chips");
+  if (!row) return;
+  const chips = [];
+  if (fltPriceActive()) chips.push({ kind: "price", value: "", label: fltMoney(fltPrice.min) + " – " + fltMoney(fltPrice.max) });
+  fltConc.forEach(function (c) { chips.push({ kind: "conc", value: c, label: c }); });
+  fltBrands.forEach(function (bname) { chips.push({ kind: "brand", value: bname, label: bname }); });
+  if (!chips.length) { row.hidden = true; row.innerHTML = ""; return; }
+  row.hidden = false;
+  row.innerHTML = chips.map(function (c) {
+    return '<button type="button" class="fchip" data-kind="' + c.kind + '" data-value="' + fltEsc(c.value) + '" aria-label="Remove filter ' + fltEsc(c.label) + '">' + fltEsc(c.label) + '<span class="fchip-x" aria-hidden="true">&times;</span></button>';
+  }).join("") + '<button type="button" class="fchip-clear" id="fchip-clear">Clear all</button>';
+}
+
+function fltUpdateUtil() {
+  const n = renderedList.length;
+  const cnt = document.getElementById("util-count");
+  if (cnt) cnt.textContent = inventoryLoaded ? (n + " product" + (n === 1 ? "" : "s")) : "";
+  const badge = document.getElementById("filter-count");
+  const k = fltActiveCount();
+  if (badge) { badge.hidden = k === 0; badge.textContent = String(k); }
+  const sel = document.getElementById("sort");
+  const lab = document.getElementById("sort-label");
+  if (sel && lab) lab.textContent = sel.value === "default" ? "Featured" : sel.options[sel.selectedIndex].textContent.replace(/^Price: /, "Price ");
+  const sb = document.getElementById("util-search-btn");
+  const inp = document.getElementById("search");
+  if (sb && inp) sb.classList.toggle("has-query", inp.value.trim().length > 0);
+  fltRenderChips();
+  if (document.getElementById("flt-drawer") && document.getElementById("flt-drawer").classList.contains("open")) fltUpdateViewBtn();
+}
+
+function fltAfterRender() {
+  fltUpdateUtil();
+}
+
+// Drawer open/close
+function openFilterDrawer() {
+  const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
+  if (!d) return;
+  fltRenderDrawer();
+  bd.classList.add("open");
+  d.classList.add("open");
+  d.setAttribute("aria-hidden", "false");
+  document.body.classList.add("menu-open");
+  setTimeout(function () { document.getElementById("flt-close").focus({ preventScroll: true }); }, 60);
+}
+function closeFilterDrawer() {
+  const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
+  if (!d || !d.classList.contains("open")) return;
+  bd.classList.remove("open");
+  d.classList.remove("open");
+  d.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("menu-open");
+}
+
+// Search expand/collapse
+function openUtilSearch() {
+  const c = document.getElementById("controls");
+  c.classList.add("search-open");
+  const inp = document.getElementById("search");
+  setTimeout(function () { inp.focus({ preventScroll: true }); }, 80);
+}
+function closeUtilSearch(clear) {
+  const c = document.getElementById("controls");
+  const inp = document.getElementById("search");
+  if (clear && inp.value) { inp.value = ""; syncSearchClear(); render(); }
+  c.classList.remove("search-open");
+}
+
+(function () {
+  const fb = document.getElementById("filter-btn");
+  if (fb) fb.addEventListener("click", openFilterDrawer);
+  const fc = document.getElementById("flt-close");
+  if (fc) fc.addEventListener("click", closeFilterDrawer);
+  const bd = document.getElementById("flt-backdrop");
+  if (bd) bd.addEventListener("click", closeFilterDrawer);
+  const fv = document.getElementById("flt-view");
+  if (fv) fv.addEventListener("click", closeFilterDrawer);
+  const fcl = document.getElementById("flt-clear");
+  if (fcl) fcl.addEventListener("click", function () { fltClearAll(); fltRenderDrawer(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    const d = document.getElementById("flt-drawer");
+    if (d && d.classList.contains("open")) { e.preventDefault(); closeFilterDrawer(); return; }
+    const c = document.getElementById("controls");
+    if (c && c.classList.contains("search-open")) { closeUtilSearch(false); }
+  });
+  const body = document.getElementById("flt-body");
+  if (body) {
+    body.addEventListener("click", function (e) {
+      const t = e.target.closest("[data-toggle]");
+      if (t) {
+        const sec = t.closest(".flt-sec");
+        const col = sec.classList.toggle("collapsed");
+        t.setAttribute("aria-expanded", col ? "false" : "true");
+        return;
+      }
+      const r = e.target.closest("[data-reset]");
+      if (r) {
+        const k = r.dataset.reset;
+        if (k === "brand") fltBrands = [];
+        if (k === "conc") fltConc = [];
+        if (k === "price") fltPrice = null;
+        fltApply();
+        fltRenderDrawer();
+      }
+    });
+    body.addEventListener("change", function (e) {
+      const inp = e.target;
+      if (!inp.matches || !inp.matches('input[type="checkbox"][data-kind]')) return;
+      const kind = inp.dataset.kind, v = inp.value;
+      const list = kind === "brand" ? fltBrands : fltConc;
+      const i = list.findIndex(function (x) { return x.toLowerCase() === v.toLowerCase(); });
+      if (inp.checked && i === -1) list.push(v);
+      if (!inp.checked && i !== -1) list.splice(i, 1);
+      fltApply();
+      fltRenderDrawer();
+    });
+    body.addEventListener("input", function (e) {
+      const inp = e.target;
+      if (inp.id !== "flt-rmin" && inp.id !== "flt-rmax") return;
+      const b = fltPriceBounds();
+      let mn = Number(document.getElementById("flt-rmin").value), mx = Number(document.getElementById("flt-rmax").value);
+      if (inp.id === "flt-rmin" && mn > mx) { mn = mx; document.getElementById("flt-rmin").value = mn; }
+      if (inp.id === "flt-rmax" && mx < mn) { mx = mn; document.getElementById("flt-rmax").value = mx; }
+      fltPrice = (mn <= b.lo && mx >= b.hi) ? null : { min: mn, max: mx };
+      document.getElementById("flt-pmin").textContent = fltMoney(mn);
+      document.getElementById("flt-pmax").textContent = fltMoney(mx);
+      const span = Math.max(1, b.hi - b.lo);
+      const lp = ((mn - b.lo) / span) * 100, rp = ((mx - b.lo) / span) * 100;
+      const fill = document.getElementById("flt-fill");
+      fill.style.left = "calc(" + lp + "% - 9px + " + (lp / 100 * 18) + "px)";
+      fill.style.right = "calc(" + (100 - rp) + "% - 9px + " + ((100 - rp) / 100 * 18) + "px)";
+      fltApply();
+    });
+  }
+  const chips = document.getElementById("filter-chips");
+  if (chips) chips.addEventListener("click", function (e) {
+    if (e.target.closest("#fchip-clear")) { fltClearAll(); return; }
+    const c = e.target.closest(".fchip");
+    if (!c) return;
+    const kind = c.dataset.kind, v = c.dataset.value;
+    if (kind === "price") fltPrice = null;
+    const list = kind === "brand" ? fltBrands : kind === "conc" ? fltConc : null;
+    if (list) { const i = list.findIndex(function (x) { return x.toLowerCase() === v.toLowerCase(); }); if (i !== -1) list.splice(i, 1); }
+    fltApply();
+  });
+  const sb = document.getElementById("util-search-btn");
+  if (sb) sb.addEventListener("click", openUtilSearch);
+  const sc = document.getElementById("search-clear");
+  if (sc) sc.addEventListener("click", function () {
+    // existing handler clears text; if already empty, close the search
+    const inp = document.getElementById("search");
+    if (!inp.value) closeUtilSearch(false);
+  }, true);
+  const inp = document.getElementById("search");
+  if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeUtilSearch(false); } });
+  document.addEventListener("click", function (e) {
+    const c = document.getElementById("controls");
+    if (!c || !c.classList.contains("search-open")) return;
+    if (c.contains(e.target)) return;
+    const i = document.getElementById("search");
+    if (!i.value.trim()) closeUtilSearch(false);
+  });
+  const sel = document.getElementById("sort");
+  if (sel) {
+    const d = sel.querySelector('option[value="default"]');
+    if (d) d.textContent = "Featured";
+    sel.addEventListener("change", function () { setTimeout(fltUpdateUtil, 0); });
+  }
+})();
 
 render();
 
@@ -1923,7 +3382,7 @@ document.getElementById("lightbox").addEventListener("click", function(e) {
 </div>
 <script>
 function openAddToHome() {
-  document.querySelector(".tabs").style.display = "none";
+  document.querySelectorAll(".mode-switch-row, .editorial-nav").forEach(function (el) { el.dataset.prevDisplay = el.style.display; el.style.display = "none"; });
   document.getElementById("grid").style.display = "none";
   document.querySelector("header").style.display = "none";
   document.getElementById("controls").style.display = "none";
@@ -1931,12 +3390,13 @@ function openAddToHome() {
 }
 function closeAddToHome() {
   document.getElementById("addtohome-page").style.display = "none";
-  document.querySelector(".tabs").style.display = "flex";
+  document.querySelectorAll(".mode-switch-row, .editorial-nav").forEach(function (el) { el.style.display = el.dataset.prevDisplay || ""; });
   document.getElementById("grid").style.display = "grid";
   document.querySelector("header").style.display = "flex";
   document.getElementById("controls").style.display = "flex";
 }
 </script>
+
 <button type="button" class="to-top" id="to-top" aria-label="Back to top" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
 <script>
 // Back to top: shows once the page is scrolled past half of its scrollable height.

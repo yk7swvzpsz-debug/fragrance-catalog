@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
-<title>Back Office · 10ml Requests</title>
+<title>Back Office · Orders</title>
 <script>
 (function () {
   var dark = false;
@@ -71,6 +71,62 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
 .actions { display: flex; gap: 8px; margin-top: 12px; }
 .empty { text-align: center; color: var(--muted); padding: 48px 16px; border: 1px dashed var(--line); border-radius: 16px; font-size: 14px; }
 .note { text-align: center; color: var(--danger); font-size: 13px; margin: 8px 0; }
+
+/* back office tabs: Paid Orders | 10ml Requests (matte black active pill) */
+.bo-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(17,17,17,0.06); border: 1px solid rgba(0,0,0,0.06); margin-bottom: 16px; }
+html.dark .bo-tabs { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.10); }
+.bo-tab { appearance: none; border: 0; background: transparent; color: #3a3a3c; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 8px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; }
+html.dark .bo-tab { color: #c7c7cc; }
+.bo-tab.on { background: linear-gradient(180deg, #1c1c1e 0%, #111111 55%, #0d0d0d 100%); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.18), 0 4px 12px rgba(0,0,0,0.14); }
+html.dark .bo-tab.on { background: #f5f5f7; color: #111; box-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+.bo-tab .n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; background: rgba(0,0,0,0.08); color: inherit; font-variant-numeric: tabular-nums; }
+.bo-tab.on .n { background: rgba(255,255,255,0.18); }
+html.dark .bo-tab .n { background: rgba(255,255,255,0.12); }
+html.dark .bo-tab.on .n { background: rgba(0,0,0,0.08); }
+.pills { flex-wrap: wrap; }
+.pill { padding: 6px 11px; }
+#pane-orders .bar { flex-wrap: wrap; }
+#pane-orders .pills { flex-wrap: nowrap; max-width: 100%; }
+#pane-orders .bar > .btn { margin-left: auto; }
+#pane-orders .pill { padding: 6px 9px; white-space: nowrap; }
+@media (max-width: 380px) { #pane-orders .pill { padding: 6px 7px; font-size: 12.5px; } }
+
+/* paid orders */
+.order { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.oid { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.odate { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.fstat { flex: none; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+.fstat.new { background: #111; color: #fff; }
+html.dark .fstat.new { background: #f5f5f7; color: #111; }
+.fstat.shipped, .fstat.packed { background: rgba(0,0,0,0.08); color: var(--text); }
+html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255,0.12); }
+.fstat.refunded { color: var(--danger); }
+.test-tag { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cust { margin-top: 10px; display: grid; gap: 6px; }
+.cust-line { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; }
+.cust-line .lbl { flex: none; width: 58px; font-size: 12px; color: var(--muted); padding-top: 2px; }
+.cust-line .val { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.cust-line a { color: inherit; text-decoration: none; }
+.oitems { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.oitem { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.oitem .q { color: var(--muted); margin-right: 4px; }
+.osums { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 3px; }
+.osum { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.osum.total { color: var(--text); font-weight: 700; font-size: 15px; }
+.fulfil { margin-top: 12px; display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 8px; align-items: end; }
+.fulfil label { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin: 0 0 4px 2px; }
+.fulfil select, .fulfil input { width: 100%; font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); color: var(--text); outline: none; }
+.fulfil .btn { padding: 9px 14px; }
+.saved { font-size: 12.5px; color: var(--muted); margin-top: 6px; min-height: 16px; }
+.saved.err { color: var(--danger); }
+@media (max-width: 420px) { .fulfil { grid-template-columns: 1fr 1fr; } .fulfil .save-wrap { grid-column: 1 / -1; } .fulfil .save-wrap .btn { width: 100%; justify-content: center; } }
+/* Mobile: center the status filter pills on their own row, with Refresh centered beneath, on both tabs. */
+@media (max-width: 768px) {
+  .bar, #pane-orders .bar { flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .bar .pills, #pane-orders .bar .pills { margin: 0 auto; }
+  .bar > .btn, #pane-orders .bar > .btn { margin-left: 0; }
+}
 </style>
 </head>
 <body>
@@ -78,7 +134,7 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
 <main class="wrap gate" id="gate">
   <form class="gate-card" id="gate-form">
     <div class="eyebrow">Back Office</div>
-    <h1>10ml Requests</h1>
+    <h1>Orders</h1>
     <label for="pw">Password</label>
     <input type="password" id="pw" autocomplete="current-password" required>
     <button type="submit" class="btn primary" id="signin">Sign in</button>
@@ -91,10 +147,29 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
   <div class="top">
     <div>
       <div class="eyebrow">Back Office</div>
-      <h1>10ml Requests</h1>
+      <h1>Orders</h1>
     </div>
     <button type="button" class="btn" id="signout">Sign out</button>
   </div>
+  <div class="bo-tabs" role="tablist" aria-label="Back office sections">
+    <button type="button" class="bo-tab on" id="tab-orders" role="tab" aria-selected="true" aria-controls="pane-orders">Paid Orders <span class="n" id="n-orders">0</span></button>
+    <button type="button" class="bo-tab" id="tab-requests" role="tab" aria-selected="false" aria-controls="pane-requests">10ml Requests <span class="n" id="n-requests">0</span></button>
+  </div>
+  <section id="pane-orders" role="tabpanel">
+    <div class="bar">
+      <div class="pills" role="tablist" aria-label="Order status">
+        <button type="button" class="pill on" data-ofilter="all">All</button>
+        <button type="button" class="pill" data-ofilter="new">New</button>
+        <button type="button" class="pill" data-ofilter="packed">Packed</button>
+        <button type="button" class="pill" data-ofilter="shipped">Shipped</button>
+        <button type="button" class="pill" data-ofilter="delivered">Delivered</button>
+      </div>
+      <button type="button" class="btn" id="o-refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
+    </div>
+    <p class="note" id="o-note" hidden></p>
+    <div class="list" id="o-list"></div>
+  </section>
+  <section id="pane-requests" role="tabpanel" hidden>
   <div class="counts">
     <div class="count"><div class="k">Open</div><div class="v" id="c-open">0</div></div>
     <div class="count"><div class="k">Done</div><div class="v" id="c-done">0</div></div>
@@ -109,6 +184,7 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
   </div>
   <p class="note" id="note" hidden></p>
   <div class="list" id="list"></div>
+  </section>
 </main>
 
 <script>
@@ -137,6 +213,7 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
       items = Array.isArray(d.requests) ? d.requests : [];
       note.hidden = true;
       showApp(); render();
+      loadOrders(true);
       return true;
     }).catch(function () {
       if (!silent) { note.textContent = "Couldn't load requests. Tap Refresh to try again."; note.hidden = false; }
@@ -153,7 +230,7 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
     token = v;
     load(true).then(function (ok) { signin.disabled = false; if (ok) { ss(false, v); pw.value = ""; } });
   });
-  document.getElementById("signout").addEventListener("click", function () { ss(false, null); token = null; items = []; showGate(false); });
+  document.getElementById("signout").addEventListener("click", function () { ss(false, null); token = null; items = []; orders = []; showGate(false); });
   refreshBtn.addEventListener("click", function () { load(false); });
   document.querySelectorAll(".pill").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -179,6 +256,7 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
   function render() {
     var open = items.filter(function (r) { return r.status !== "done"; }).length;
     document.getElementById("c-open").textContent = open;
+    document.getElementById("n-requests").textContent = open;
     document.getElementById("c-done").textContent = items.length - open;
     var shown = items.filter(function (r) { return filter === "all" || (filter === "done" ? r.status === "done" : r.status !== "done"); });
     listEl.innerHTML = "";
@@ -228,6 +306,185 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
   }
   function fallbackCopy(text) { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); }
 
+
+  // ===== Paid Orders (ambrette-checkout) =====
+  var OAPI = "https://ambrette-checkout.5csw8mhymb.workers.dev";
+  var orders = [], ofilter = "all";
+  var oList = document.getElementById("o-list"), oNote = document.getElementById("o-note"), oRefresh = document.getElementById("o-refresh");
+  var STATUSES = ["new", "packed", "shipped", "delivered", "refunded"];
+  function money(c) { var n = Number(c); return isFinite(n) ? "$" + (n / 100).toFixed(2) : ""; }
+  function setTab(which) {
+    var o = which !== "requests";
+    document.getElementById("pane-orders").hidden = !o;
+    document.getElementById("pane-requests").hidden = o;
+    var t1 = document.getElementById("tab-orders"), t2 = document.getElementById("tab-requests");
+    t1.classList.toggle("on", o); t2.classList.toggle("on", !o);
+    t1.setAttribute("aria-selected", o ? "true" : "false"); t2.setAttribute("aria-selected", !o ? "true" : "false");
+    try { sessionStorage.setItem("bo-tab", o ? "orders" : "requests"); } catch (e) {}
+  }
+  document.getElementById("tab-orders").addEventListener("click", function () { setTab("orders"); });
+  document.getElementById("tab-requests").addEventListener("click", function () { setTab("requests"); });
+  try { if (sessionStorage.getItem("bo-tab") === "requests") setTab("requests"); } catch (e) {}
+
+  function loadOrders(silent) {
+    if (!token) return Promise.resolve(false);
+    oRefresh.classList.add("busy");
+    return fetch(OAPI + "/orders", { headers: authHeaders(), cache: "no-store" }).then(function (r) {
+      if (r.status === 401) { ss(false, null); token = null; showGate("Session expired. Please sign in again."); return null; }
+      if (!r.ok) throw new Error("bad");
+      return r.json();
+    }).then(function (d) {
+      if (!d) return false;
+      orders = Array.isArray(d.orders) ? d.orders : [];
+      oNote.hidden = true;
+      renderOrders();
+      return true;
+    }).catch(function () {
+      if (!silent || !orders.length) { oNote.textContent = "Couldn't load orders. Tap Refresh to try again."; oNote.hidden = false; }
+      return false;
+    }).then(function (v) { oRefresh.classList.remove("busy"); return v; });
+  }
+  oRefresh.addEventListener("click", function () { loadOrders(false); });
+  document.querySelectorAll(".pill[data-ofilter]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      ofilter = b.dataset.ofilter;
+      document.querySelectorAll(".pill[data-ofilter]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      renderOrders();
+    });
+  });
+
+  function fstatus(o) { var f = String(o.fulfillment_status || "new").toLowerCase(); return STATUSES.indexOf(f) >= 0 ? f : "new"; }
+  function oid(o) { return o.order_id || o.id || ""; }
+  function shortId(o) { var id = String(oid(o)); return id.length > 18 ? id.slice(0, 10) + "\u2026" + id.slice(-6) : id; }
+  function fmtAddr(o) {
+    var a = o.shipping_address;
+    if (!a) return "";
+    if (typeof a === "string") return a;
+    var addr = a.address && typeof a.address === "object" ? a.address : a;
+    var lines = [];
+    if (a.name && a.address) lines.push(a.name);
+    [addr.line1, addr.line2].forEach(function (l) { if (l) lines.push(l); });
+    var city = [addr.city, [addr.state, addr.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    if (city) lines.push(city);
+    if (addr.country && addr.country !== "US") lines.push(addr.country);
+    return lines.join("\n");
+  }
+  function copyBtn(text) {
+    var c = el("button", "copy", "Copy"); c.type = "button";
+    c.addEventListener("click", function () {
+      var ok = function () { c.textContent = "Copied"; setTimeout(function () { c.textContent = "Copy"; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { fallbackCopy(text); ok(); });
+      else { fallbackCopy(text); ok(); }
+    });
+    return c;
+  }
+  function custLine(label, value, copyText, link) {
+    var line = el("div", "cust-line");
+    line.appendChild(el("span", "lbl", label));
+    var v = el("span", "val");
+    if (link) { var a = el("a", "", value); a.href = link; v.appendChild(a); } else v.textContent = value;
+    line.appendChild(v);
+    if (copyText) line.appendChild(copyBtn(copyText));
+    return line;
+  }
+  function renderOrders() {
+    var fresh = orders.filter(function (o) { return fstatus(o) === "new"; }).length;
+    document.getElementById("n-orders").textContent = fresh;
+    var shown = orders.filter(function (o) { return ofilter === "all" || fstatus(o) === ofilter; });
+    oList.innerHTML = "";
+    if (!shown.length) {
+      oList.appendChild(el("div", "empty", orders.length ? "No orders in this view." : "No paid orders yet."));
+      return;
+    }
+    shown.forEach(function (o) {
+      var st = fstatus(o);
+      var card = el("article", "order");
+      var head = el("div", "order-head");
+      var hl = el("div");
+      var idl = el("div", "oid", "Order " + shortId(o)); idl.title = String(oid(o));
+      if (o.livemode === false) idl.appendChild(el("span", "test-tag", "Test"));
+      hl.appendChild(idl);
+      hl.appendChild(el("div", "odate", fmtTime(o.paid_at || o.created)));
+      head.appendChild(hl);
+      var pill = el("span", "fstat " + st, st.charAt(0).toUpperCase() + st.slice(1));
+      head.appendChild(pill);
+      card.appendChild(head);
+
+      var cust = el("div", "cust");
+      if (o.customer_name) cust.appendChild(custLine("Name", o.customer_name, o.customer_name));
+      if (o.customer_email) cust.appendChild(custLine("Email", o.customer_email, o.customer_email, "mailto:" + o.customer_email));
+      var addr = fmtAddr(o);
+      if (addr) {
+        var full = (o.customer_name && addr.indexOf(o.customer_name) !== 0 ? o.customer_name + "\n" : "") + addr;
+        cust.appendChild(custLine("Ship to", full, full));
+      }
+      card.appendChild(cust);
+
+      var items = el("div", "oitems");
+      var arr = Array.isArray(o.items) ? o.items : [];
+      if (arr.length) arr.forEach(function (it) {
+        var r = el("div", "oitem");
+        var l = el("span");
+        l.appendChild(el("span", "q", (it.qty || 1) + " \u00d7"));
+        l.appendChild(document.createTextNode((it.name || "") + " 10ml"));
+        r.appendChild(l);
+        var unit = it.unit_amount_cents != null ? it.unit_amount_cents : it.amount_cents;
+        r.appendChild(el("span", "", unit != null ? money(Number(unit) * (Number(it.qty) || 1)) : ""));
+        items.appendChild(r);
+      });
+      else if (o.items_summary) items.appendChild(el("div", "oitem", o.items_summary));
+      card.appendChild(items);
+
+      var sums = el("div", "osums");
+      var s1 = el("div", "osum"); s1.appendChild(el("span", "", "Subtotal")); s1.appendChild(el("span", "", money(o.subtotal_cents))); sums.appendChild(s1);
+      var s2 = el("div", "osum"); s2.appendChild(el("span", "", "Shipping")); s2.appendChild(el("span", "", money(o.shipping_cents))); sums.appendChild(s2);
+      var s3 = el("div", "osum total"); s3.appendChild(el("span", "", "Total paid")); s3.appendChild(el("span", "", money(o.total_cents))); sums.appendChild(s3);
+      card.appendChild(sums);
+
+      var f = el("div", "fulfil");
+      var safe = String(oid(o)).replace(/[^a-zA-Z0-9_-]/g, "");
+      var w1 = el("div"); var id1 = "fs-" + safe;
+      var lb1 = el("label", "", "Status"); lb1.htmlFor = id1; w1.appendChild(lb1);
+      var sel = el("select"); sel.id = id1;
+      STATUSES.forEach(function (x) { var op = el("option", "", x.charAt(0).toUpperCase() + x.slice(1)); op.value = x; if (x === st) op.selected = true; sel.appendChild(op); });
+      w1.appendChild(sel);
+      var w2 = el("div"); var id2 = "tr-" + safe;
+      var lb2 = el("label", "", "Tracking number"); lb2.htmlFor = id2; w2.appendChild(lb2);
+      var inp = el("input"); inp.id = id2; inp.type = "text"; inp.placeholder = "USPS tracking"; inp.autocomplete = "off"; inp.value = o.tracking_number || "";
+      w2.appendChild(inp);
+      var w3 = el("div", "save-wrap");
+      var save = el("button", "btn primary", "Save"); save.type = "button";
+      w3.appendChild(save);
+      f.appendChild(w1); f.appendChild(w2); f.appendChild(w3);
+      card.appendChild(f);
+      var savedMsg = el("div", "saved");
+      card.appendChild(savedMsg);
+      save.addEventListener("click", function () {
+        save.disabled = true; savedMsg.textContent = ""; savedMsg.classList.remove("err");
+        fetch(OAPI + "/orders/update", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()), body: JSON.stringify({ order_id: oid(o), fulfillment_status: sel.value, tracking_number: inp.value.trim() }) })
+          .then(function (res) {
+            if (res.status === 401) { ss(false, null); token = null; showGate("Session expired. Please sign in again."); return null; }
+            return res.json().then(function (d) { return { ok: res.ok && d && d.ok, d: d }; });
+          })
+          .then(function (r) {
+            if (!r) return;
+            if (!r.ok) throw new Error("bad");
+            var upd = r.d.order || {};
+            o.fulfillment_status = upd.fulfillment_status || sel.value;
+            o.tracking_number = upd.tracking_number != null ? upd.tracking_number : inp.value.trim();
+            savedMsg.textContent = "Saved \u2713";
+            var ns = fstatus(o);
+            pill.className = "fstat " + ns; pill.textContent = ns.charAt(0).toUpperCase() + ns.slice(1);
+            document.getElementById("n-orders").textContent = orders.filter(function (x) { return fstatus(x) === "new"; }).length;
+            setTimeout(function () { if (savedMsg.textContent === "Saved \u2713") savedMsg.textContent = ""; }, 2000);
+            if (ofilter !== "all" && ns !== ofilter) renderOrders();
+          })
+          .catch(function () { savedMsg.textContent = "Couldn't save. Please try again."; savedMsg.classList.add("err"); })
+          .then(function () { save.disabled = false; });
+      });
+      oList.appendChild(card);
+    });
+  }
   var saved = ss(true);
   if (saved) { token = saved; load(true); } else { showGate(false); }
 })();

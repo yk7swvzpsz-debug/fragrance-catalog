@@ -1062,6 +1062,8 @@ body.dark .req10-field span { color: #d1d1d6; }
   border: 1px solid rgba(0, 0, 0, 0.14); background: #fafafa; color: #111; outline: none; }
 .req10-field input:focus { border-color: #111; background: #fff; }
 body.dark .req10-field input { background: #2c2c2e; border-color: rgba(255, 255, 255, 0.14); color: #f5f5f7; }
+/* Keep the Fragrance placeholder fully visible on phones. */
+@media (max-width: 430px) { #req10-fragrance { padding-left: 9px; padding-right: 9px; } }
 body.dark .req10-field input:focus { border-color: #f5f5f7; }
 .req10-hp { position: absolute !important; left: -10000px !important; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .req10-send { width: 100%; margin-top: 6px; appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600;
@@ -1086,11 +1088,192 @@ body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px
   body.dark .site-footer { color: #8e8e93; }
   @media (hover: hover) and (pointer: fine) { .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; } }
   @media (max-width: 700px) { .site-footer { padding: 0 20px 60px; } }
+
+/* ===== Preview: 10ml Travel bag + Stripe checkout cart ===== */
+.bag-btn { position: relative; appearance: none; -webkit-appearance: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #1c1c1e; padding: 0;
+  background: rgba(250, 250, 252, 0.72); border: 1px solid rgba(0, 0, 0, 0.075);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); transition: transform .15s ease; -webkit-tap-highlight-color: transparent; }
+.bag-btn[hidden] { display: none !important; }
+.bag-btn svg { width: 20px; height: 20px; }
+.bag-btn:active { transform: scale(0.95); }
+.bag-btn:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.4); outline-offset: 2px; }
+body.dark .bag-btn { color: #f5f5f7; background: rgba(44, 44, 48, 0.55); border-color: rgba(255, 255, 255, 0.13); }
+.bag-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #111; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px #fff; }
+.bag-badge[hidden] { display: none !important; }
+body.dark .bag-badge { background: #f5f5f7; color: #111; box-shadow: 0 0 0 2px #111; }
+@media (max-width: 700px) { .bag-btn { width: 36px; height: 36px; } .bag-btn svg { width: 19px; height: 19px; } }
+@media (max-width: 380px) { .bag-btn { width: 32px; height: 32px; } .bag-btn svg { width: 17px; height: 17px; } header:has(.bag-btn:not([hidden])) { padding-left: 12px; padding-right: 12px; } .header-actions:has(.bag-btn:not([hidden])) { gap: 6px; } }
+@media (max-width: 700px) { .header-actions:has(.bag-btn:not([hidden])) { gap: 8px; } }
+
+.bag-add { appearance: none; -webkit-appearance: none; display: block; width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 999px; cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em;
+  background: transparent; color: #111; border: 1px solid rgba(0, 0, 0, 0.22); transition: background-color .15s ease, color .15s ease, transform .12s ease; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+.bag-add:active { transform: scale(0.97); }
+.bag-add.added { background: #111; color: #fff; border-color: #111; }
+body.dark .bag-add { color: #f5f5f7; border-color: rgba(255, 255, 255, 0.28); }
+body.dark .bag-add.added { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
+.grid.view-3 .bag-add { font-size: 11px; padding: 7px 6px; }
+@media (max-width: 700px) { .bag-add { font-size: 12px; padding: 7px 6px; margin-top: 8px; } }
+.bag-add-popup { margin: 12px 0 0; padding: 11px 16px; font-size: 14.5px; background: #111; color: #fff; border-color: #111; }
+.bag-add-popup.added { background: #2c2c2e; }
+body.dark .bag-add-popup { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
+body.dark .bag-add-popup.added { background: #d1d1d6; }
+.bag-add-popup[hidden] { display: none !important; }
+@media (max-width: 700px) { .bag-add-popup { margin-top: 9px; padding: 10px 14px; font-size: 14px; } }
+
+.bag-backdrop { position: fixed; inset: 0; z-index: 3200; background: rgba(0, 0, 0, 0.28); opacity: 0; pointer-events: none; transition: opacity .28s ease; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.bag-backdrop.open { opacity: 1; pointer-events: auto; }
+.bag-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 3201; width: min(400px, 92vw); display: flex; flex-direction: column;
+  transform: translateX(104%); transition: transform .32s cubic-bezier(.22, .8, .3, 1), visibility 0s linear .32s; visibility: hidden;
+  background: rgba(255, 255, 255, 0.9); border-left: 1px solid rgba(0, 0, 0, 0.06); box-shadow: -12px 0 40px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); color: #1c1c1e;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
+.bag-drawer.open { transform: translateX(0); visibility: visible; transition: transform .32s cubic-bezier(.22, .8, .3, 1), visibility 0s linear 0s; }
+body.dark .bag-drawer { background: rgba(28, 28, 30, 0.9); border-left-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5); }
+.bag-head { display: flex; align-items: center; justify-content: space-between; padding: calc(18px + env(safe-area-inset-top)) 22px 12px; }
+.bag-title { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 8px; }
+.bag-title .bag-n { font-size: 14px; font-weight: 500; color: #6e6e73; font-variant-numeric: tabular-nums; }
+body.dark .bag-title .bag-n { color: #a1a1a6; }
+.bag-close { appearance: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(255, 255, 255, 0.6); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; font-size: 20px; line-height: 1; }
+body.dark .bag-close { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
+.bag-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 22px 12px; }
+.bag-empty { text-align: center; color: #6e6e73; padding: 56px 10px; font-size: 14.5px; }
+body.dark .bag-empty { color: #a1a1a6; }
+.bag-item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+.bag-item:first-child { border-top: 0; }
+body.dark .bag-item { border-top-color: rgba(255, 255, 255, 0.1); }
+.bag-thumb { width: 64px; height: 76px; border-radius: 12px; background: #f5f5f7; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+body.dark .bag-thumb { background: #2c2c2e; }
+.bag-thumb img { max-width: 86%; max-height: 90%; object-fit: contain; }
+.bag-brand { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #6e6e73; }
+body.dark .bag-brand { color: #a1a1a6; }
+.bag-name { font-size: 15px; font-weight: 600; line-height: 1.25; margin-top: 2px; overflow-wrap: anywhere; }
+.bag-sub { font-size: 12.5px; color: #6e6e73; margin-top: 3px; font-variant-numeric: tabular-nums; }
+body.dark .bag-sub { color: #a1a1a6; }
+.bag-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.bag-step { display: inline-flex; align-items: center; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 999px; overflow: hidden; }
+body.dark .bag-step { border-color: rgba(255, 255, 255, 0.18); }
+.bag-step button { appearance: none; border: 0; background: transparent; color: inherit; width: 32px; height: 30px; font-size: 17px; cursor: pointer; line-height: 1; }
+.bag-step button[disabled] { opacity: 0.3; cursor: default; }
+.bag-step .bag-q { min-width: 22px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bag-remove { appearance: none; border: 0; background: transparent; color: #6e6e73; font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+body.dark .bag-remove { color: #a1a1a6; }
+.bag-foot { flex: none; padding: 14px 22px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(0, 0, 0, 0.08); }
+body.dark .bag-foot { border-top-color: rgba(255, 255, 255, 0.1); }
+.bag-line { display: flex; justify-content: space-between; font-size: 14.5px; padding: 3px 0; color: #3a3a3c; font-variant-numeric: tabular-nums; }
+body.dark .bag-line { color: #d1d1d6; }
+.bag-line.total { font-size: 17px; font-weight: 700; color: #111; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+body.dark .bag-line.total { color: #f5f5f7; border-top-color: rgba(255, 255, 255, 0.1); }
+.bag-disclaimer { margin: 12px 0 10px; font-size: 11.5px; line-height: 1.45; color: #86868b; text-align: center; }
+body.dark .bag-disclaimer { color: #8e8e93; }
+.bag-checkout { width: 100%; appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 16px; font-weight: 600; padding: 14px 16px; border-radius: 999px; background: #111; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.bag-checkout[disabled] { opacity: 0.45; cursor: default; }
+body.dark .bag-checkout { background: #f5f5f7; color: #111; }
+.bag-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: bagspin .7s linear infinite; display: inline-block; }
+@keyframes bagspin { to { transform: rotate(360deg); } }
+.bag-err { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: #c00; text-align: center; }
+.bag-err[hidden] { display: none; }
+.bag-foot[hidden] { display: none; }
+
+.order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
+.order-modal[hidden] { display: none; }
+.order-dialog { position: relative; width: 100%; max-width: 380px; box-sizing: border-box; border-radius: 20px; padding: 26px 22px 20px; background: #fff; color: #111; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); text-align: center; max-height: 88vh; overflow-y: auto; }
+body.dark .order-dialog { background: #1c1c1e; color: #f5f5f7; border: 1px solid rgba(255, 255, 255, 0.08); }
+.order-check { width: 56px; height: 56px; margin: 2px auto 14px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(17, 17, 17, 0.06); }
+body.dark .order-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08); }
+.order-dialog h3 { margin: 0 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.order-dialog .order-lead { margin: 0 0 14px; font-size: 14.5px; line-height: 1.45; color: #6e6e73; }
+body.dark .order-dialog .order-lead { color: #a1a1a6; }
+.order-items { text-align: left; border-top: 1px solid rgba(0, 0, 0, 0.08); padding-top: 8px; margin-bottom: 6px; }
+body.dark .order-items { border-top-color: rgba(255, 255, 255, 0.1); }
+.order-item { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.order-sums { text-align: left; border-top: 1px solid rgba(0, 0, 0, 0.08); padding-top: 6px; }
+body.dark .order-sums { border-top-color: rgba(255, 255, 255, 0.1); }
+.order-sums .bag-line.total { font-size: 16px; }
+.order-ship { margin: 12px 0 16px; font-size: 12.5px; line-height: 1.45; color: #86868b; }
+.order-done { width: 100%; appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600; padding: 12px 16px; border-radius: 999px; background: #111; color: #fff; }
+body.dark .order-done { background: #f5f5f7; color: #111; }
+.checkout-toast { position: fixed; left: 50%; bottom: calc(52px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3300; display: flex; align-items: center; gap: 10px;
+  background: rgba(17, 17, 17, 0.9); color: #fff; font: 500 13.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; padding: 10px 12px 10px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: calc(100vw - 32px); }
+.checkout-toast[hidden] { display: none; }
+body.dark .checkout-toast { background: rgba(245, 245, 247, 0.94); color: #111; }
+.checkout-toast button { appearance: none; border: 0; background: transparent; color: inherit; font-size: 17px; line-height: 1; cursor: pointer; padding: 0 4px; opacity: .8; }
+
+/* ===== Preview: restaurant-style bottom bag pill (matte black / crisp white) ===== */
+.cartbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: #fff; border-top: 1px solid rgba(0, 0, 0, 0.08);
+  transform: translateY(110%); visibility: hidden; transition: transform .28s ease, visibility 0s linear .28s; }
+.cartbar.show { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .cartbar, .cartbar.show { transition: none; } }
+.cartbar button { appearance: none; -webkit-appearance: none; width: 100%; max-width: 680px; margin: 0 auto; min-height: 52px; padding: 0 20px; border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; color: #fff;
+  background: linear-gradient(180deg, #1c1c1e 0%, #111111 55%, #0d0d0d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.18), 0 6px 18px rgba(0, 0, 0, 0.16);
+  -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+.cartbar button:active { transform: scale(0.985); }
+.cartbar button:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.45); outline-offset: 2px; }
+.cartbar .cb-left { display: inline-flex; align-items: center; gap: 10px; }
+.cartbar .cb-count { display: inline-flex; min-width: 26px; height: 26px; padding: 0 8px; box-sizing: border-box; align-items: center; justify-content: center; border-radius: 999px; background: rgba(255, 255, 255, 0.2); font-size: 14px; }
+body.dark .cartbar { background: #111; border-top-color: rgba(255, 255, 255, 0.10); }
+body.dark .cartbar button { background: #f5f5f7; color: #111; border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.3); }
+body.dark .cartbar button:focus-visible { outline-color: rgba(255, 255, 255, 0.6); }
+body.dark .cartbar .cb-count { background: rgba(17, 17, 17, 0.12); }
+body.has-cart { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 760px) { body.has-cart .to-top { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } }
+/* Mobile only: desktop (> 768px) keeps just the header bag button, with no bottom bar, padding, or back-to-top offset. */
+@media (min-width: 769px) {
+  .cartbar, .cartbar.show { display: none !important; }
+  body.has-cart { padding-bottom: 0; }
+  body.has-cart .to-top { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+}
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fragrance Catalog</title>
+
+<div class="bag-backdrop" id="bag-backdrop"></div>
+<aside class="bag-drawer" id="bag-drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title" aria-hidden="true">
+  <div class="bag-head">
+    <div class="bag-title" id="bag-title">Your Bag <span class="bag-n" id="bag-n"></span></div>
+    <button type="button" class="bag-close" id="bag-close" aria-label="Close bag">&times;</button>
+  </div>
+  <div class="bag-body" id="bag-body"></div>
+  <div class="bag-foot" id="bag-foot">
+    <div class="bag-line"><span>Subtotal</span><span id="bag-subtotal">$0.00</span></div>
+    <div class="bag-line"><span>Shipping (US Ground)</span><span id="bag-shipping">$5.00</span></div>
+    <div class="bag-line total"><span>Total</span><span id="bag-total">$0.00</span></div>
+    <p class="bag-disclaimer">Independent hand-decanted fragrance samples from authentic retail bottles. Not affiliated with or endorsed by any brand.</p>
+    <p class="bag-err" id="bag-err" role="alert" hidden></p>
+    <button type="button" class="bag-checkout" id="bag-checkout">Checkout</button>
+  </div>
+</aside>
+<div class="order-modal" id="order-modal" hidden>
+  <div class="order-dialog" role="dialog" aria-modal="true" aria-labelledby="order-title">
+    <div class="order-check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="order-title">Order Confirmed</h3>
+    <p class="order-lead">Thank you for your order! A receipt is on its way to your email.</p>
+    <div class="order-items" id="order-items"></div>
+    <div class="order-sums">
+      <div class="bag-line"><span>Subtotal</span><span id="order-subtotal"></span></div>
+      <div class="bag-line"><span>Shipping (US Ground)</span><span id="order-shipping"></span></div>
+      <div class="bag-line total"><span>Total paid</span><span id="order-total"></span></div>
+    </div>
+    <p class="order-ship">Orders ship via USPS Ground Advantage within 1&ndash;3 business days.</p>
+    <button type="button" class="order-done" id="order-done">Done</button>
+  </div>
+</div>
+<div class="checkout-toast" id="checkout-toast" role="status" hidden><span id="checkout-toast-text">Checkout canceled — your bag is still saved.</span><button type="button" id="checkout-toast-x" aria-label="Dismiss">&times;</button></div>
+<div class="cartbar" id="cartbar" aria-live="polite">
+  <button type="button" id="cbView" aria-haspopup="dialog" aria-controls="bag-drawer">
+    <span class="cb-left"><span class="cb-count" id="cbCnt">0</span><span>View bag</span></span>
+    <span id="cbTot">$0.00</span>
+  </button>
+</div>
 </head>
 <body>
 <script>
@@ -1154,6 +1337,7 @@ body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px
     </button>
   </div>
     <button type="button" class="a2hs-btn" id="a2hs-btn" aria-label="Add to Home Screen" title="Add to Home Screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></button>
+    <button type="button" class="bag-btn" id="bag-btn" aria-label="Bag" aria-haspopup="dialog" aria-controls="bag-drawer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="bag-badge" id="bag-badge" hidden>0</span></button>
     <button type="button" class="menu-btn" id="menu-btn" aria-label="Menu" aria-controls="menu-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
   </div>
@@ -1715,6 +1899,7 @@ function render() {
       grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">Not found</div>';
     }
     if (typeof fltAfterRender === "function") fltAfterRender();
+  if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
   layoutDuoCards();
     return;
   }
@@ -1753,6 +1938,7 @@ function render() {
     grid.appendChild(card);
   });
   if (typeof fltAfterRender === "function") fltAfterRender();
+  if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
   layoutDuoCards();
 }
 
@@ -1765,22 +1951,72 @@ const DUO_WIDE_GRID_GAP = 0.095;  // grid cards only, wide-bodied bottles       
 const DUO_MAX_PAIR = 0.92;        // the visible pair never takes more than this share of the stage width
 const DUO_ALPHA_MIN = 64;         // alpha above this counts as visible glass (ignores soft floor shadows, like the PDM reference)
 const duoBoundsCache = {};
+const DUO_SCAN_MAX = 150;          // coarse pass on a small copy (~100x fewer pixels), then exact edge refinement at full resolution
 function duoAlphaBounds(img) {
   if (!img || !img.naturalWidth || !img.naturalHeight) return null;
   const key = img.currentSrc || img.src;
   if (duoBoundsCache[key]) return duoBoundsCache[key];
+  // The Segbeauty atomizer never changes: use its known geometry instead of scanning pixels.
+  if (/atomizer-10ml\.png(?:[?#]|$)/i.test(key) || /atomizer-10ml\.png(?:[?#]|$)/i.test(img.getAttribute("src") || "")) {
+    duoBoundsCache[key] = DUO_ATOM_FALLBACK;
+    return DUO_ATOM_FALLBACK;
+  }
   try {
     const w = img.naturalWidth, h = img.naturalHeight;
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
     const ctx = cv.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(img, 0, 0);
-    const d = ctx.getImageData(0, 0, w, h).data;
-    let top = -1, bottom = -1, left = w, right = -1;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (d[(y * w + x) * 4 + 3] > DUO_ALPHA_MIN) { if (top < 0) top = y; bottom = y; if (x < left) left = x; if (x > right) right = x; }
+    const scanRegion = function (x0, y0, x1, y1) {
+      // exact visible bounds inside [x0,x1) x [y0,y1), in full-image pixels
+      x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+      x1 = Math.min(w, Math.ceil(x1)); y1 = Math.min(h, Math.ceil(y1));
+      if (x1 <= x0 || y1 <= y0) return null;
+      const rw = x1 - x0, rh = y1 - y0;
+      const d = ctx.getImageData(x0, y0, rw, rh).data;
+      let top = -1, bottom = -1, left = rw, right = -1;
+      for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+        if (d[(y * rw + x) * 4 + 3] > DUO_ALPHA_MIN) { if (top < 0) top = y; bottom = y; if (x < left) left = x; if (x > right) right = x; }
+      }
+      if (top < 0) return null;
+      return { top: top + y0, bottom: bottom + 1 + y0, left: left + x0, right: right + 1 + x0 };
+    };
+    let b = null;
+    const k = Math.min(1, DUO_SCAN_MAX / Math.max(w, h));
+    if (k < 1) {
+      const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      const sc = document.createElement("canvas"); sc.width = cw; sc.height = ch;
+      const sctx = sc.getContext("2d", { willReadFrequently: true });
+      sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
+      sctx.drawImage(img, 0, 0, cw, ch);
+      const d = sctx.getImageData(0, 0, cw, ch).data;
+      let top = -1, bottom = -1, left = cw, right = -1;
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+        if (d[(y * cw + x) * 4 + 3] > DUO_ALPHA_MIN) { if (top < 0) top = y; bottom = y; if (x < left) left = x; if (x > right) right = x; }
+      }
+      if (top < 0) return null;
+      const sx = w / cw, sy = h / ch;
+      // Downsampling can only blur edges outward/inward by a couple of small pixels; refine each edge band exactly.
+      const mx = sx * 3 + 2, my = sy * 3 + 2;
+      const cTop = top * sy, cBottom = (bottom + 1) * sy, cLeft = left * sx, cRight = (right + 1) * sx;
+      const rTop = scanRegion(0, cTop - my, w, cTop + my);
+      const rBottom = scanRegion(0, cBottom - my, w, cBottom + my);
+      const rLeft = scanRegion(cLeft - mx, 0, cLeft + mx, h);
+      const rRight = scanRegion(cRight - mx, 0, cRight + mx, h);
+      if (rTop && rBottom && rLeft && rRight) {
+        b = { w: w, h: h, top: rTop.top, bottom: rBottom.bottom, left: rLeft.left, right: rRight.right };
+        // If a refined edge sits on the outer border of its band, the coarse estimate was off: fall back to the full scan.
+        const edgeHit = (rTop.top <= Math.max(0, Math.floor(cTop - my)) && cTop - my > 0)
+          || (rBottom.bottom >= Math.min(h, Math.ceil(cBottom + my)) && cBottom + my < h)
+          || (rLeft.left <= Math.max(0, Math.floor(cLeft - mx)) && cLeft - mx > 0)
+          || (rRight.right >= Math.min(w, Math.ceil(cRight + mx)) && cRight + mx < w);
+        if (edgeHit) b = null;
+      }
     }
-    if (top < 0) return null;
-    const b = { w: w, h: h, top: top, bottom: bottom + 1, left: left, right: right + 1 };
+    if (!b) {
+      b = scanRegion(0, 0, w, h);
+      if (!b) return null;
+      b = { w: w, h: h, top: b.top, bottom: b.bottom, left: b.left, right: b.right };
+    }
     duoBoundsCache[key] = b;
     return b;
   } catch (e) { return null; } // tainted canvas (no CORS): fall back below
@@ -2079,6 +2315,7 @@ const pcCarousel = (function () {
     const rows = [["Top", item.notes.top], ["Heart", item.notes.heart], ["Base", item.notes.base]].filter(function (r) { return r[1]; });
     card.notes.innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + escAttr(r[1]) + "</dd>"; }).join("");
     card.notes.hidden = rows.length === 0;
+    if (typeof window.fcBagSyncPopup === "function") window.fcBagSyncPopup(card.el, item);
     card.info._ntop = 0;
     for (const ch of card.info.children) ch.style.transform = "";
   }
@@ -2873,13 +3110,50 @@ function parseTravelTable(table) {
 }
 
 let travelLoaded = false;
+const TRAVEL_CACHE_KEY = "fc-travel-cache-v1";
+let travelPreloaded = false;
+// Quietly warm the browser cache with the atomizer + every 10ml bottle photo so tapping 10ml Travel is instant.
+function preloadTravelImages() {
+  if (travelPreloaded || !travelItems.length) return;
+  travelPreloaded = true;
+  const run = function () {
+    const urls = ["images/atomizer-10ml.png"];
+    travelItems.forEach(function (it) { if (it && it.img) urls.push(corsImageUrl(it.img)); });
+    urls.forEach(function (u) {
+      try { const im = new Image(); im.decoding = "async"; im.crossOrigin = "anonymous"; im.src = u; } catch (e) {}
+    });
+  };
+  if (window.requestIdleCallback) requestIdleCallback(function () { setTimeout(run, 300); }, { timeout: 1500 });
+  else setTimeout(run, 300);
+}
+// Show the last known 10ml Travel list immediately on startup; the fresh sheet fetch below still re-renders if anything changed.
+(function hydrateTravelCache() {
+  try {
+    const raw = localStorage.getItem(TRAVEL_CACHE_KEY);
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr) && arr.length && arr.every(function (it) { return it && it.travel && it.brand && it.name && it.img; })) {
+      travelItems = arr;
+      travelLoaded = true;
+      preloadTravelImages();
+    }
+  } catch (e) {}
+})();
 function loadTravelSheet() {
   loadSheetJsonp("10ml Travel", "handleCatalogTravel", function (table) {
-    try { travelItems = parseTravelTable(table); } catch (e) { travelItems = []; }
+    let next = [];
+    try { next = parseTravelTable(table); } catch (e) { next = []; }
+    const before = JSON.stringify(travelItems);
+    const after = JSON.stringify(next);
+    travelItems = next;
     travelLoaded = true;
-    if (inventoryLoaded) render();
+    try { localStorage.setItem(TRAVEL_CACHE_KEY, after); } catch (e) {}
+    preloadTravelImages();
+    if (inventoryLoaded && (before !== after || currentSection === "travel")) render();
+    else if (inventoryLoaded) render();
   }, function () {
-    travelItems = [];
+    // Keep showing the cached list if the fresh fetch fails.
+    if (!travelItems.length) travelItems = [];
     travelLoaded = true;
     if (inventoryLoaded) render();
   });
@@ -2891,6 +3165,7 @@ function genderLabel(g) {
 }
 
 function syncSectionUI() {
+  if (typeof window.fcBagSync === "function") setTimeout(window.fcBagSync, 0);
   document.body.classList.toggle("section-travel", currentSection === "travel");
   document.body.classList.toggle("section-sold", currentSection === "sold");
   document.body.classList.toggle("section-full", currentSection === "full");
@@ -3712,7 +3987,7 @@ function closeAddToHome() {
       <h2 id="req10-title">Request a 10ml</h2>
       <p class="req10-sub">Looking for a scent not listed yet? Drop it below.</p>
       <form id="req10-form" novalidate>
-        <label class="req10-field"><span>Fragrance</span><input type="text" id="req10-fragrance" name="fragrance" maxlength="140" placeholder="e.g. Creed Aventus, YSL Tuxedo" required autocomplete="off"></label>
+        <label class="req10-field"><span>Fragrance</span><input type="text" id="req10-fragrance" name="fragrance" maxlength="140" placeholder="Brand + scent (e.g. Creed Aventus)" required autocomplete="off"></label>
         <label class="req10-field"><span>How to reach you</span><input type="text" id="req10-contact" name="contact" maxlength="140" placeholder="Phone number or Instagram @" required autocomplete="off"></label>
         <div class="req10-hp" aria-hidden="true"><label>Website<input type="text" id="req10-website" name="website" tabindex="-1" autocomplete="off"></label></div>
         <button type="submit" class="req10-send" id="req10-send">Send Request</button>
@@ -3781,6 +4056,294 @@ function closeAddToHome() {
       .catch(function () { msg.textContent = "Something went wrong. Please try again."; })
       .then(function () { sendBtn.disabled = false; sendBtn.textContent = "Send Request"; });
   });
+})();
+</script>
+
+<script>
+(function () {
+  var CHECKOUT_API = "https://ambrette-checkout.5csw8mhymb.workers.dev";
+  var BAG_KEY = "fc-bag-10ml", MAX_PER = 10, MAX_TOTAL = 20, SHIP_CENTS = 500;
+  var bag = [];
+  function keyOf(brand, name) { return (String(brand || "") + "||" + String(name || "")).toLowerCase(); }
+  function loadBag() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
+      if (!Array.isArray(arr)) return [];
+      var out = [], total = 0;
+      arr.forEach(function (x) {
+        if (!x || !x.brand || !x.name) return;
+        var q = Math.max(1, Math.min(MAX_PER, parseInt(x.qty, 10) || 1));
+        if (total + q > MAX_TOTAL) q = MAX_TOTAL - total;
+        if (q <= 0) return;
+        total += q;
+        out.push({ brand: String(x.brand), name: String(x.name), price: Number(x.price) || 0, img: String(x.img || ""), qty: q });
+      });
+      return out;
+    } catch (e) { return []; }
+  }
+  function saveBag() { try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch (e) {} }
+  bag = loadBag();
+  function count() { return bag.reduce(function (n, x) { return n + x.qty; }, 0); }
+  function money(cents) { return "$" + (Math.round(cents) / 100).toFixed(2); }
+  function subtotalCents() { return bag.reduce(function (n, x) { return n + Math.round(x.price * 100) * x.qty; }, 0); }
+
+  var btn = document.getElementById("bag-btn"), badge = document.getElementById("bag-badge");
+  var drawer = document.getElementById("bag-drawer"), backdrop = document.getElementById("bag-backdrop");
+  var body = document.getElementById("bag-body"), foot = document.getElementById("bag-foot"), errEl = document.getElementById("bag-err");
+  var checkoutBtn = document.getElementById("bag-checkout");
+
+  function syncBtn() {
+    var n = count();
+    var travel = document.body.classList.contains("section-travel");
+    btn.hidden = !(travel || n > 0);
+    badge.hidden = n === 0;
+    badge.textContent = n > 99 ? "99+" : String(n);
+    btn.setAttribute("aria-label", n ? "Bag, " + n + (n === 1 ? " item" : " items") : "Bag");
+    var bar = document.getElementById("cartbar");
+    if (bar) {
+      bar.classList.toggle("show", n > 0);
+      bar.setAttribute("aria-hidden", n > 0 ? "false" : "true");
+      document.body.classList.toggle("has-cart", n > 0);
+      document.getElementById("cbCnt").textContent = String(n);
+      document.getElementById("cbTot").textContent = money(subtotalCents());
+      var cb = document.getElementById("cbView");
+      cb.setAttribute("aria-label", "View bag, " + n + (n === 1 ? " item" : " items") + ", " + money(subtotalCents()));
+      if (n === 0) cb.setAttribute("tabindex", "-1"); else cb.removeAttribute("tabindex");
+    }
+  }
+  window.fcBagSync = syncBtn;
+
+  function thumbSrc(img) {
+    try { return typeof cardImageUrl === "function" ? cardImageUrl(img) : img; } catch (e) { return img; }
+  }
+  function renderDrawer() {
+    var n = count();
+    document.getElementById("bag-n").textContent = n ? "(" + n + ")" : "";
+    body.innerHTML = "";
+    if (!bag.length) {
+      var e = document.createElement("div"); e.className = "bag-empty"; e.textContent = "Your bag is empty.";
+      body.appendChild(e);
+      foot.hidden = true;
+      return;
+    }
+    foot.hidden = false;
+    bag.forEach(function (x, i) {
+      var row = document.createElement("div"); row.className = "bag-item";
+      var th = document.createElement("div"); th.className = "bag-thumb";
+      if (x.img) { var im = document.createElement("img"); im.src = thumbSrc(x.img); im.alt = ""; im.decoding = "async"; th.appendChild(im); }
+      var info = document.createElement("div");
+      var b = document.createElement("div"); b.className = "bag-brand"; b.textContent = x.brand;
+      var nm = document.createElement("div"); nm.className = "bag-name"; nm.textContent = x.name;
+      var sb = document.createElement("div"); sb.className = "bag-sub"; sb.textContent = "10ml · " + money(x.price * 100) + (x.qty > 1 ? " · " + money(x.price * 100 * x.qty) : "");
+      var r = document.createElement("div"); r.className = "bag-row";
+      var st = document.createElement("div"); st.className = "bag-step";
+      var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "\u2212"; minus.setAttribute("aria-label", "Decrease quantity"); minus.disabled = x.qty <= 1;
+      var q = document.createElement("span"); q.className = "bag-q"; q.textContent = String(x.qty);
+      var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", "Increase quantity"); plus.disabled = x.qty >= MAX_PER || n >= MAX_TOTAL;
+      var rm = document.createElement("button"); rm.type = "button"; rm.className = "bag-remove"; rm.textContent = "Remove";
+      minus.addEventListener("click", function () { if (x.qty > 1) { x.qty--; changed(); } });
+      plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL) { x.qty++; changed(); } });
+      rm.addEventListener("click", function () { bag.splice(i, 1); changed(); });
+      st.appendChild(minus); st.appendChild(q); st.appendChild(plus);
+      r.appendChild(st); r.appendChild(rm);
+      info.appendChild(b); info.appendChild(nm); info.appendChild(sb); info.appendChild(r);
+      row.appendChild(th); row.appendChild(info);
+      body.appendChild(row);
+    });
+    var sub = subtotalCents();
+    document.getElementById("bag-subtotal").textContent = money(sub);
+    document.getElementById("bag-shipping").textContent = money(SHIP_CENTS);
+    document.getElementById("bag-total").textContent = money(sub + SHIP_CENTS);
+  }
+  function changed() { saveBag(); syncBtn(); renderDrawer(); refreshPopupButtons(); }
+
+  function showErr(t) { errEl.textContent = t || ""; errEl.hidden = !t; }
+  var lastFocus = null;
+  function openBag() {
+    lastFocus = document.activeElement;
+    renderDrawer(); showErr("");
+    drawer.classList.add("open"); backdrop.classList.add("open"); drawer.setAttribute("aria-hidden", "false");
+    document.getElementById("bag-close").focus({ preventScroll: true });
+  }
+  function closeBag() {
+    drawer.classList.remove("open"); backdrop.classList.remove("open"); drawer.setAttribute("aria-hidden", "true");
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  btn.addEventListener("click", openBag);
+  document.getElementById("cbView").addEventListener("click", openBag);
+  document.getElementById("bag-close").addEventListener("click", closeBag);
+  backdrop.addEventListener("click", closeBag);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) closeBag(); });
+
+  function canBuy(item) { return !!(item && item.travel && item.qty > 0 && !item.uponRequest); }
+  function addItem(item) {
+    if (!canBuy(item)) return false;
+    var k = keyOf(item.brand, item.name);
+    var ex = null;
+    bag.forEach(function (x) { if (keyOf(x.brand, x.name) === k) ex = x; });
+    if (count() >= MAX_TOTAL) return false;
+    if (ex) { if (ex.qty >= MAX_PER) return false; ex.qty++; ex.price = Number(item.travelPrice) || ex.price; if (item.img) ex.img = item.img; }
+    else bag.push({ brand: item.brand, name: item.name, price: Number(item.travelPrice) || 0, img: item.img || "", qty: 1 });
+    changed();
+    return true;
+  }
+  function flash(b, label, restore) {
+    b.textContent = label; b.classList.add("added");
+    clearTimeout(b._bagT);
+    b._bagT = setTimeout(function () { b.classList.remove("added"); restore(b); }, 1000);
+  }
+  function stop(e) { e.preventDefault(); e.stopPropagation(); }
+
+  // Card buttons (10ml Travel cards only)
+  window.fcBagDecorateCards = function () {
+    document.querySelectorAll("#grid .card").forEach(function (card) {
+      var item = card._item;
+      if (!canBuy(item) || card.querySelector(".bag-add")) return;
+      var info = card.querySelector(".card-info");
+      if (!info) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "bag-add"; b.textContent = "Add to Bag";
+      b.setAttribute("aria-label", "Add " + item.brand + " " + item.name + " 10ml to bag");
+      ["pointerdown", "mousedown", "touchstart"].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+      b.addEventListener("click", function (e) {
+        stop(e);
+        if (addItem(item)) flash(b, "Added \u2713", function (x) { x.textContent = "Add to Bag"; });
+        else flash(b, "Bag limit reached", function (x) { x.textContent = "Add to Bag"; });
+      });
+      info.appendChild(b);
+    });
+  };
+
+  // Popup button (10ml Travel product popup only)
+  function refreshPopupButtons() {
+    document.querySelectorAll(".pc-card .bag-add-popup").forEach(function (b) {
+      var item = b._item;
+      var ok = canBuy(item);
+      b.hidden = !ok;
+      if (ok && !b.classList.contains("added")) b.textContent = "Add to Bag \u2014 $" + (item.travelPrice || item.sale || "");
+    });
+  }
+  window.fcBagSyncPopup = function (cardEl, item) {
+    if (!cardEl) return;
+    var b = cardEl.querySelector(".bag-add-popup");
+    if (!item || !item.travel) { if (b) { b.hidden = true; b._item = null; } return; }
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button"; b.className = "bag-add bag-add-popup";
+      ["pointerdown", "mousedown", "touchstart"].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+      b.addEventListener("click", function (e) {
+        stop(e);
+        var it = b._item;
+        if (addItem(it)) flash(b, "Added \u2713", function (x) { var i2 = x._item; x.textContent = "Add to Bag \u2014 $" + ((i2 && (i2.travelPrice || i2.sale)) || ""); });
+        else flash(b, "Bag limit reached", function (x) { var i2 = x._item; x.textContent = "Add to Bag \u2014 $" + ((i2 && (i2.travelPrice || i2.sale)) || ""); });
+      });
+      var info = cardEl.querySelector(".pc-info");
+      var note = cardEl.querySelector(".pc-trust");
+      if (note && note.parentNode === info) info.insertBefore(b, note); else info.appendChild(b);
+    }
+    b._item = item;
+    b.classList.remove("added");
+    b.hidden = !canBuy(item);
+    b.textContent = "Add to Bag \u2014 $" + (item.travelPrice || item.sale || "");
+  };
+
+  // Checkout
+  var checkingOut = false;
+  checkoutBtn.addEventListener("click", function () {
+    if (checkingOut || !bag.length) return;
+    checkingOut = true;
+    showErr("");
+    checkoutBtn.disabled = true;
+    checkoutBtn.innerHTML = '<span class="bag-spin" aria-hidden="true"></span><span>Redirecting to checkout\u2026</span>';
+    var baseUrl = window.location.origin + window.location.pathname;
+    fetch(CHECKOUT_API + "/create-checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: bag.map(function (x) { return { name: x.brand + " " + x.name, qty: x.qty }; }),
+        success_url: baseUrl + "?checkout=success&session_id={CHECKOUT_SESSION_ID}",
+        cancel_url: baseUrl + "?checkout=canceled"
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; });
+    }).then(function (res) {
+      if (res.status === 200 && res.d.ok && res.d.url) { window.location.href = res.d.url; return; }
+      var msg;
+      if (res.status === 409) msg = "One of the items in your bag just sold out or is no longer available. Please remove it and try again.";
+      else if (res.status === 400) msg = "We couldn't start checkout for this bag. Please review your items and try again.";
+      else msg = "Checkout is temporarily unavailable. Please try again in a moment.";
+      showErr(msg);
+      resetCheckout();
+    }).catch(function () {
+      showErr("Couldn't connect to checkout. Please check your connection and try again.");
+      resetCheckout();
+    });
+  });
+  function resetCheckout() { checkingOut = false; checkoutBtn.disabled = false; checkoutBtn.textContent = "Checkout"; }
+  window.addEventListener("pageshow", function (e) { if (e.persisted) resetCheckout(); });
+
+  // Return from Stripe
+  function cleanParams(keys) {
+    try {
+      var u = new URL(window.location.href);
+      keys.forEach(function (k) { u.searchParams.delete(k); });
+      history.replaceState(history.state, "", u.pathname + (u.search || "") + (u.hash || ""));
+    } catch (e) {}
+  }
+  var orderModal = document.getElementById("order-modal");
+  function closeOrder() { orderModal.hidden = true; }
+  document.getElementById("order-done").addEventListener("click", closeOrder);
+  orderModal.addEventListener("click", function (e) { if (e.target === orderModal) closeOrder(); });
+  function showOrder(d) {
+    var itemsEl = document.getElementById("order-items");
+    itemsEl.innerHTML = "";
+    var items = Array.isArray(d.items) ? d.items : [];
+    items.forEach(function (it) {
+      var r = document.createElement("div"); r.className = "order-item";
+      var a = document.createElement("span"); a.textContent = (it.qty > 1 ? it.qty + " \u00d7 " : "") + (it.name || "");
+      var c = document.createElement("span"); c.textContent = money((Number(it.unit_amount_cents) || 0) * (Number(it.qty) || 1));
+      r.appendChild(a); r.appendChild(c); itemsEl.appendChild(r);
+    });
+    itemsEl.hidden = !items.length;
+    var ship = d.amount_shipping != null ? Number(d.amount_shipping) : SHIP_CENTS;
+    var total = d.amount_total != null ? Number(d.amount_total) : null;
+    var sub = d.amount_subtotal != null ? Number(d.amount_subtotal) : (total != null ? total - ship : null);
+    document.getElementById("order-subtotal").textContent = sub != null ? money(sub) : "";
+    document.getElementById("order-shipping").textContent = money(ship);
+    document.getElementById("order-total").textContent = total != null ? money(total) : "";
+    orderModal.hidden = false;
+  }
+  var toast = document.getElementById("checkout-toast"), toastTimer = null;
+  function hideToast() { toast.hidden = true; clearTimeout(toastTimer); }
+  document.getElementById("checkout-toast-x").addEventListener("click", hideToast);
+  (function handleReturn() {
+    var ps;
+    try { ps = new URLSearchParams(window.location.search); } catch (e) { return; }
+    var state = ps.get("checkout");
+    if (state === "success" && ps.get("session_id")) {
+      var sid = ps.get("session_id");
+      fetch(CHECKOUT_API + "/order-status?session_id=" + encodeURIComponent(sid), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.ok !== false && (d.paid === true || d.payment_status === "paid" || d.status === "complete")) {
+            bag = []; saveBag(); syncBtn(); renderDrawer();
+            showOrder(d);
+          } else {
+            document.getElementById("checkout-toast-text").textContent = "We couldn't confirm this payment yet. If you were charged, you'll still receive a receipt by email.";
+            toast.hidden = false;
+          }
+          cleanParams(["checkout", "session_id"]);
+        })
+        .catch(function () { cleanParams(["checkout", "session_id"]); });
+    } else if (state === "canceled") {
+      toast.hidden = false;
+      toastTimer = setTimeout(hideToast, 7000);
+      cleanParams(["checkout", "session_id"]);
+    }
+  })();
+
+  syncBtn();
+  if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
 })();
 </script>
 </body>

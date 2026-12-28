@@ -4913,6 +4913,7 @@ function closeAddToHome() {
         <input type="hidden" id="req10-size" name="size" value="10ml">
         <label class="req10-field" id="req10-name-wrap"><span>Name (optional)</span><input type="text" id="req10-name" name="name" maxlength="80" placeholder="Your name" autocomplete="name"></label>
         <label class="req10-field" id="req10-email-wrap"><span>Email</span><input type="email" id="req10-email" name="email" maxlength="160" placeholder="you@example.com" required autocomplete="email"></label>
+        <label class="req10-field" id="req10-phone-wrap"><span>Phone (optional)</span><input type="tel" id="req10-phone" name="phone" maxlength="30" placeholder="(555) 123-4567" autocomplete="tel"></label>
         <label class="req10-field"><span>Notes (optional)</span><textarea id="req10-notes" name="notes" maxlength="500" rows="2"></textarea></label>
         <label class="req10-check-row">
           <input type="checkbox" id="req10-drop-alerts" name="drop_alerts">
@@ -4980,6 +4981,7 @@ function closeAddToHome() {
   var sizeIn = document.getElementById("req10-size");
   var nameWrap = document.getElementById("req10-name-wrap");
   var nameIn = document.getElementById("req10-name");
+  var phoneIn = document.getElementById("req10-phone");
   var emailWrap = document.getElementById("req10-email-wrap");
   var emailIn = document.getElementById("req10-email");
   var notesIn = document.getElementById("req10-notes");
@@ -5073,6 +5075,7 @@ function closeAddToHome() {
     emailWrap.hidden = true;
     nameWrap.hidden = true;
     emailIn.required = false;
+    if (phoneIn) phoneIn.value = profile.phone || "";
     dropAlertsIn.checked = !!profile.drop_alerts;
     alertsStatus.textContent = "";
     sendBtn.textContent = "Submit Request";
@@ -5159,6 +5162,7 @@ function closeAddToHome() {
       brand: brandIn.value.trim(),
       fragrance: fragIn.value.trim(),
       size: sizeIn.value.trim(),
+      phone: phoneIn ? phoneIn.value.trim() : "",
       notes: notesIn.value.trim(),
       drop_alerts: !!dropAlertsIn.checked
     };
@@ -5369,6 +5373,8 @@ function closeAddToHome() {
     };
     var nm = nameIn.value.trim();
     if (nm) verifyPayload.name = nm;
+    var ph = phoneIn ? phoneIn.value.trim() : "";
+    if (ph) verifyPayload.phone = ph;
 
     fetch(PROFILES_API + "/auth/verify-code", {
       method: "POST",

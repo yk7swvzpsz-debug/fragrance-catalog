@@ -645,6 +645,10 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
         var contact = el("div", "contact");
         contact.appendChild(el("span", "", r.email || ""));
         if (r.email) contact.appendChild(copyBtn(r.email));
+        if (r.phone) {
+          contact.appendChild(el("span", "", "· " + r.phone));
+          contact.appendChild(copyBtn(r.phone));
+        }
         card.appendChild(contact);
         if (r.notes) card.appendChild(el("div", "p-notes", r.notes));
 
@@ -747,6 +751,7 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
         left.appendChild(el("div", "prof-email", p.email || ""));
         var subParts = [];
         if (p.name) subParts.push(p.name);
+        if (p.phone) subParts.push(p.phone);
         if (p.created_at) subParts.push("Joined " + fmtTime(p.created_at));
         left.appendChild(el("div", "prof-sub", subParts.join(" · ") || "Customer"));
         row.appendChild(left);

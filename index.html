@@ -2,6 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+(function () {
+  var tab = "full";
+  try {
+    var q = (new URLSearchParams(location.search).get("tab") || "").toLowerCase();
+    if (q === "10ml" || q === "travel" || q === "decants") tab = "travel";
+    else if (q === "full" || q === "bottles") tab = "full";
+    else if ((sessionStorage.getItem("fc-tab") || "") === "travel") tab = "travel";
+  } catch (e) {}
+  document.documentElement.dataset.tab = tab;
+  document.documentElement.classList.add("tab-boot");
+})();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://ambrette-checkout.5csw8mhymb.workers.dev" crossorigin>
@@ -1348,6 +1362,59 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 .card img.travel-composite { padding: 8px; object-fit: contain; }
 .pc-photo.composite-10ml .pc-atom { display: none !important; }
 .rail-thumb .rail-composite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+/* Paint the saved Full Bottles / 10ml Travel pill before body scripts run. */
+html[data-tab="travel"] .mode-switch::before,
+html[data-tab="travel"] .mode-switch::after { transform: translateX(calc(100% + 4px)); }
+html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #3a3a3c !important; }
+html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #fff !important; }
+html[data-tab="travel"] body.dark .mode-pill[data-mode="full"],
+body.dark html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #c7c7cc !important; }
+html[data-tab="travel"] body.dark .mode-pill[data-mode="travel"],
+body.dark html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #111 !important; }
+html.tab-boot .mode-switch::before,
+html.tab-boot .mode-switch::after,
+html.tab-boot .mode-pill { transition: none !important; }
+
+/* Popup Share/Close sit inside the top-right of the centered card. */
+.pc-stage { position: relative; }
+.pc-top { top: 20px; right: calc(50% - var(--cw) / 2 + 12px); gap: 8px; }
+.pc-btn { width: 36px; height: 36px; background: rgba(255,255,255,0.85); color: #1c1c1e; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.08); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+.pc-btn svg { width: 18px; height: 18px; }
+body.dark .pc-btn { background: rgba(28,28,30,0.78); color: #f5f5f7; border-color: rgba(255,255,255,0.14); box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+@media (hover:hover) and (pointer:fine){ .pc-btn:hover{ background: rgba(255,255,255,0.96); } body.dark .pc-btn:hover { background: rgba(44,44,48,0.92); } }
+@media (min-width: 760px) { .pc-top { top: 20px; right: calc(50% - var(--cw) / 2 + 12px); } }
+@media (max-width: 768px) {
+  .pc {
+    --cw: min(93.5vw, calc(100vw - 26px));
+    --ch: min(calc(var(--ph) + 300px), calc(100dvh - 64px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  }
+  .pc-top { top: 20px; right: calc(50% - var(--cw) / 2 + 12px); }
+}
+.pc-trust-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: #2b2416; line-height: 1.3; text-align: center; }
+.pc-trust-line span { white-space: nowrap; }
+.pc-trust-line i { font-style: normal; opacity: 0.55; padding: 0 6px; }
+body.dark .pc-trust-line { color: #f1e6cc; }
+.pc-trust .pc-trust-foot { margin-top: 6px; padding-top: 6px; }
+
+/* Popup cards hug their content instead of a fixed tall height. */
+.pc-stage { height: auto; overflow: visible; }
+.pc-scroll { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 100%; }
+.pc-track { height: auto; align-items: center; padding-top: 8px; padding-bottom: 8px; }
+.pc-slot { height: auto; display: flex; align-items: center; justify-content: center; }
+.pc-card, .pc-slot > .pc-card {
+  position: relative; top: auto; left: auto; margin-left: 0;
+  flex: 0 0 var(--cw); width: var(--cw); max-width: var(--cw);
+  height: auto;
+  max-height: min(90dvh, calc(100dvh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+}
+.pc-info { flex: 0 1 auto; padding-bottom: 20px; }
+.pc-info:has(.size-toggle:not([hidden])),
+.pc-info:has(.pc-trust:not([hidden])) { padding-bottom: 20px; }
+.pc-nav { top: 50%; }
+@media (max-width: 768px) {
+  .pc-card, .pc-slot > .pc-card { max-height: min(90dvh, calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+}
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAC0ALQDASIAAhEBAxEB/8QAHAABAAICAwEAAAAAAAAAAAAAAAYHAQUDBAgC/8QAQhAAAgEDAgMFAwgHBgcAAAAAAAECAwQFBhESITEHE0FRYSJxoRQjMkKBkcHRFVJikqKxsggWJDVTgiYnM0Ryc/D/xAAaAQEBAAMBAQAAAAAAAAAAAAAABAECAwYF/8QALxEBAAICAQIDBgQHAAAAAAAAAAECAxEhBDEFEkETIjJhcYFRkbHhFTM0QmLB0f/aAAwDAQACEQMRAD8Av8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANPqbUVppjC1sjdvdR5U6afOcvBGJnXLatZtMVr3ls7i5oWlGVa4rU6NOPWdSSil9rNGtdaXdbuv03ace+3OT2+/bYpTI3ec1dOWUy1eVKz3+apdIxXkkRTJ3dG2bpUXz95wnNO+IfbxeDxNfftz8nq62yNneS4be4p1fFOL3TXmn0f2HZPM/ZXn50dY2NvdXFZ0XJwprje0OLw26bN7bnpg6Y7zaOXy+q6f2F/LvYADomAAAAAAAAAAAAAAAAAAAAb2XoVvq7tTt8ZWeOwlL5bfT3jGUE5Lfp7KXX39Pea2tFY3Lriw3yzqkJ9fX9GwpRnWb3nNQhGPWUn4FSdps7jMZTHyrqFPGWUvn4d4m+J89+XJrZI7eL1DlMnn8KrrH3FOm68VKpXryk+Lhe74duGL38CN6pjSnjNUxi51LzvYRr7J8578uH028iLJnm06jst6WnsckW9UZ1Xq75VP5LZxVOjTXDGK+qvzINUrObbb3bMT461Ry3ju+qS2+B27HHVLmvGnCnOpUk9owhHdtmX3Zv7uo4hvuz+xrXeqrCNNNynWilt4c92z1qVj2XaAq4GH6WydLgvJx2pUX1pRfi/VlnFOKsxG3neuzVyZPd7QAA6ogAAAAAAAAAAAAAAAAA697d07Gxr3VX6FKDm157eAIjaCdpeqK1jbRw+O+cvLqSp8EespS6R923N+jS8Tu6L0TZaTx8shfuNbK1I95c3M+bh4tR8kvQjug7KepdaZDUd57dKym6Nvv0dVvecl7ui9Eiysx/k95/wCqX8jhHvbvK7Pb2UR09fv9f2Q+pk6Wd1qqKvasLW0pK5o+1wLvFy6SXPqyBRuKd1qDUlJSq2sqVRXHfxrJOdSG7i1y5c0uhPdBxU9DOU0pSUqmzkt2vaZWWGu7m57Rbq3q3FWdGMmlTlJuK5+XQgvMzHmn15dKRETqPThYunMRpDVGOtfl1ha3mT7rjq1Z0uGdTn9JyjtxeHMmWL03hcL/AJdjLa2f60Ka4vv6kM0olDtDy8FySpxSX+1Fjl3Tz5qbmOUueZrbyxPAAChOAAAAAAAAAAAAAAAAAAAQbtSzLxWlpwpy2qVXul57bbfxOJOSo9dyeoO0TD4GPOmq0HUS6cMfal/UvuOeSdVVdHWJyxae0c/kmuiMXS03oexo1pRptUu+rSk9valzbfwIf2hdoOPnjKlpjKkqtenPi4l9Hl6fnsazWOpbrVOdr4TF1+5xdk+GtUi9uOS6/YuhpMjpG0w2LlfZyrKENt6dpB7P0434t+XRHG9uPJHZfg6LzzGXLPM+iRYTW+BxumFTpPLUItPii6calPd9dmnJ7FdWuqMfa6qrX8beVKM5P56M5Sk+f6rWyI9d14XNZyp0YUqf1YRXRHVlSi3u0ieax2fT/hkRzErElrvF09U0L60+XTjJqVzOs1FyktttknyXh0Ls09rXDajSha3ChX/0Zvm/d5nkvZwlxR5NeRsLC/uKNaNxa1ZUbik+JOD232OuK3k7JOo8OrMd+XscEQ7OtW/3s04q1fZX1tLuriPm/CX2ol5ZE7jb4F6TS01t3gABlqAAAAAAAAAAAAAAAAw3st308Sk8Ndzu9Y6n1E+mOsasqb8pz3a+D+BbuduPkmBv6++zhQm179tl8SptJ2nF2ZazyG3tXPfqL9IRaRxyc2iF3SxrFe346j855Q/RFTfK41VZbxbqXtbf67X0U/8Ac9/sPntIztTKZiFDjbp01xbevRfj950tL1HTyNq9/wDspL+NGpz8nPM1W34Im3xp6bFTeXzT6cNfFGWjMQzV9OI4cFRGLSTjeQaPqp0Pi3X+Lp+/8DMIeohb3YzcStNZ31in83cWfHt4cUJbb/cy9yguymP/ADEi/Kyrf1pF+leL4XlPEY1n+0AAOqEAAAAAAAAAAAAAAABHNd1u40bfyXior+JER0nb8PYbd8uda0uaj9W0/wAiT9o0W9D5Br6vA3++jQ6Mmq/YrOC5uNncQfvSkcZ/mfZfTjpYn/L/AEpLCVu7u7B+dKrD+lnTzT3yk35pfiZsJtVMe/25L74HxlnvkG/Qmeqx99utEM+YmWzVdE8OKoz6x8eO+h/96ficdRnNj/ZqVJ+MYt/Bm0IOo52tLsh+c15xeWNlL96e5fhQ3Y5H/jy9X+njox+MS+SrF8Ly/in9TIADq+eAAAAAAAAAAAAAAAA1eo7B5TTmRsoreVWhJRX7W26+KRWXZfklV0TqLDze1W1jVqKL68MoP8UXCUPrGzu+z7XFTKWlFyxmUhUpSiuntp8Ufem90csnExZd0s+0x2w+vePrH7Kwtp8LtH5VPwaGSlxXe/oce/dy4PGlXlF/e/zPi6mpVk/QmepxTxEsINnypGJS5GqvzcOObOazfKa8+R15Pc7Nkt9/RpmUlp3ZbHYt7euMxPytdv4ol7lD9hPzmpcxW/WobL96JfBXi+F5bxKd9TYAB0QgAAAAAAAAAAAAAAABrM/irPM4a4tL63jWpOLklLwklumn4NM2Zx1ouVCpFdXFr4GJ5ZiZidw8a30tshdKnzaqPjj9vVHTdxGT8dz6yqnRzl1upRkqj9NuZiE41edSKk/Po/gSTD1WK954gVXyT+4ypcXgzlVCMvozlFeuzOanZyb/AOs/3UaLa1yT3j9P+uGNu5reL3flszMZzpqVOEdn9ab6JGwVrwx345S989v5GqyFRqLp7pR/VXIV5ljPW1K71pcPYJKE8rlHS3dONvGKb8fb6l7FE/2eqU1PK1HFpd3BbtftP8i9izH8LyXWTM5Zmfl+gADdKAAAAAAAAAAAAAAAAAACpdddilvqLI1sph7yNldVnxVaFRPu5y8WmucW/cysb3sb1jj29sZC6iukrepGe/2NpnqgGk44lTj6vJT5/V5CnonU9q9quAyMdvH5LJ/yRmlpvN8W0sPf+52k/wAj14NjnOGPxX08YyU/th5XpaPz1zFRpacvZPz+RuPxaRssf2L6rydeLrUaGNoN85V5pvb/AMY7v+R6W2BmuGsNc/jGbLGtRCN6L0bY6LwqsLSTq1ZvirV5LZ1Je7wS8ESQA6xGnyrWm07kABlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/9k=">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1551,12 +1618,12 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 
 
 <div class="pc" id="modal" role="dialog" aria-modal="true" aria-roledescription="carousel" aria-labelledby="pc-live-name" hidden>
+  <div class="pc-fig">
+    <div class="pc-stage" id="pc-stage">
   <div class="pc-top">
     <button type="button" class="pc-btn pc-share" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button>
     <button type="button" class="pc-btn pc-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div class="pc-fig">
-    <div class="pc-stage" id="pc-stage">
       <button type="button" class="pc-nav pc-prev" aria-label="Previous fragrance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button type="button" class="pc-nav pc-next" aria-label="Next fragrance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
@@ -2465,14 +2532,7 @@ const pcCarousel = (function () {
     const meta = el("div", "pc-meta", info);
     const notes = el("dl", "pc-notes", info);
     const travelNote = el("div", "pc-trust"); travelNote.hidden = true;
-    travelNote.innerHTML = '<div class="pc-trust-cols">'
-      + '<div class="pc-trust-col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>'
-      + '<div><div class="pc-trust-t">100% Authentic</div><div class="pc-trust-s">Decanted from the original bottle</div></div></div>'
-      + '<div class="pc-trust-div" aria-hidden="true"></div>'
-      + '<div class="pc-trust-col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h4v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V8z"/><path d="M10.5 8V5.5h3V8"/><path d="M9.5 3.5h5"/><path d="M18 4v3M16.5 5.5h3"/><path d="M19.5 9.5v2M18.5 10.5h2"/></svg>'
-      + '<div><div class="pc-trust-t">10ml Glass Spray</div><div class="pc-trust-s">~150 sprays &middot; Freshly decanted</div></div></div>'
-      + '</div>'
-      + '<div class="pc-trust-foot">Original bottle not included. Genuine fragrance decanted into a 10ml glass atomizer.</div>';
+    travelNote.innerHTML = '<div class="pc-trust-line"><span>100% Authentic</span><i aria-hidden="true">·</i><span>10ml Glass Spray</span><i aria-hidden="true">·</i><span>~150 sprays</span></div>' + '<div class="pc-trust-foot">Original bottle not included — freshly decanted from the retail bottle.</div>';
     info.insertBefore(travelNote, notes);
     const card = { el: c, img: img, atom: atom, photo: photo, sizeMode: "full", sold: sold, badge: badge, travelNote: travelNote, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
     img.addEventListener("error", function () {
@@ -2685,6 +2745,15 @@ const pcCarousel = (function () {
     }
     const near = Math.abs(p - index) < 0.02;
     slots.forEach(function (s) { if (s.card) s.card.el.classList.toggle("is-center", s.i === index && near); });
+    (function () {
+      var topBar = lb.querySelector(".pc-top");
+      var centerCard = slots[index] && slots[index].card && slots[index].card.el;
+      if (!topBar || !centerCard) return;
+      var sr = stage.getBoundingClientRect();
+      var cr = centerCard.getBoundingClientRect();
+      var y = Math.round(cr.top - sr.top + 12);
+      if (topBar._y !== y) { topBar.style.top = y + "px"; topBar._y = y; }
+    })();
   }
   function schedulePaint() { if (!frame) frame = requestAnimationFrame(function () { paint(false); }); }
 
@@ -3464,6 +3533,7 @@ function genderLabel(g) {
 function syncSectionUI() {
   if (typeof window.fcBagSync === "function") setTimeout(window.fcBagSync, 0);
   document.body.classList.toggle("section-travel", currentSection === "travel");
+  document.documentElement.dataset.tab = currentSection === "travel" ? "travel" : "full";
   document.body.classList.toggle("section-sold", currentSection === "sold");
   document.body.classList.toggle("section-full", currentSection === "full");
   const mode = currentSection === "travel" ? "travel" : "full";
@@ -3536,6 +3606,11 @@ function setSection(section, opts) {
   let saved = "";
   try { saved = sessionStorage.getItem(TAB_STORAGE_KEY) || ""; } catch (e) {}
   try { if (new URLSearchParams(window.location.search).get("item")) return; } catch (e) {}
+  try {
+    var qtab = (new URLSearchParams(window.location.search).get("tab") || "").toLowerCase();
+    if (qtab === "10ml" || qtab === "travel" || qtab === "decants") saved = "travel";
+    else if (qtab === "full" || qtab === "bottles") saved = "full";
+  } catch (e) {}
   if (saved === "travel") { currentSection = "travel"; currentFilter = "all"; }
   else if (saved === "sold") { currentSection = "sold"; }
   else if (saved === "men" || saved === "women" || saved === "unisex") { currentFilter = saved; fltGenders = [saved]; }
@@ -4775,6 +4850,13 @@ function closeAddToHome() {
   renderRail();
   if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
 })();
+</script>
+<script>
+requestAnimationFrame(function () {
+  requestAnimationFrame(function () {
+    document.documentElement.classList.remove("tab-boot");
+  });
+});
 </script>
 </body>
 </html>

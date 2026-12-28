@@ -4910,10 +4910,8 @@ function closeAddToHome() {
       <form id="req10-form" novalidate>
         <label class="req10-field"><span>Brand</span><input type="text" id="req10-brand" name="brand" maxlength="80" placeholder="e.g. Creed" required autocomplete="off"></label>
         <label class="req10-field"><span>Fragrance</span><input type="text" id="req10-fragrance" name="fragrance" maxlength="120" placeholder="e.g. Aventus" required autocomplete="off"></label>
-        <div class="req10-grid-2">
-          <label class="req10-field"><span>Size (optional)</span><input type="text" id="req10-size" name="size" maxlength="40" placeholder="e.g. 10ml" autocomplete="off"></label>
-          <label class="req10-field" id="req10-name-wrap"><span>Name (optional)</span><input type="text" id="req10-name" name="name" maxlength="80" placeholder="Your name" autocomplete="name"></label>
-        </div>
+        <input type="hidden" id="req10-size" name="size" value="10ml">
+        <label class="req10-field" id="req10-name-wrap"><span>Name (optional)</span><input type="text" id="req10-name" name="name" maxlength="80" placeholder="Your name" autocomplete="name"></label>
         <label class="req10-field" id="req10-email-wrap"><span>Email</span><input type="email" id="req10-email" name="email" maxlength="160" placeholder="you@example.com" required autocomplete="email"></label>
         <label class="req10-field"><span>Notes (optional)</span><textarea id="req10-notes" name="notes" maxlength="500" rows="2"></textarea></label>
         <label class="req10-check-row">

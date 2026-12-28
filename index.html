@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://ambrette-checkout.5csw8mhymb.workers.dev" crossorigin>
+<link rel="preconnect" href="https://checkout.stripe.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Fragrance Catalog</title>
@@ -1214,7 +1216,7 @@ body.dark .bag-line { color: #d1d1d6; }
 body.dark .bag-line.total { color: #f5f5f7; border-top-color: rgba(255, 255, 255, 0.1); }
 .bag-disclaimer { margin: 12px 0 10px; font-size: 11.5px; line-height: 1.45; color: #86868b; text-align: center; }
 body.dark .bag-disclaimer { color: #8e8e93; }
-.bag-checkout { width: 100%; appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 16px; font-weight: 600; padding: 14px 16px; border-radius: 999px; background: #111; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.bag-checkout { min-height: 48px; width: 100%; appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 16px; font-weight: 600; padding: 14px 16px; border-radius: 999px; background: #111; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .bag-checkout[disabled] { opacity: 0.45; cursor: default; }
 body.dark .bag-checkout { background: #f5f5f7; color: #111; }
 .bag-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: bagspin .7s linear infinite; display: inline-block; }
@@ -2037,7 +2039,9 @@ const TRAVEL_COMPOSITES = {
   "valentino-uomo-born-in-roma-green-stravaganza.png": "valentino-uomo-born-in-roma-green-stravaganza",
   "bvlgari-le-gemme-empyr.png": "bvlgari-le-gemme-empyr",
   "percival-perfume-125-pack1-1x1_centered_1.png": "percival",
-  "althair-perfume-125-pack1-1x1_centered_1_04b177cf-0bde-4900-8332-7f56ec21ad6f.png": "althair"
+  "althair-perfume-125-pack1-1x1_centered_1_04b177cf-0bde-4900-8332-7f56ec21ad6f.png": "althair",
+  "percival.png": "percival",
+  "althair.png": "althair"
 };
 function travelCompositeSlug(img) {
   const file = decodeURIComponent(String(img || "").split("?")[0].split("/").pop() || "").toLowerCase();
@@ -4539,10 +4543,19 @@ function closeAddToHome() {
 
   function showErr(t) { errEl.textContent = t || ""; errEl.hidden = !t; }
   var lastFocus = null;
+  var checkoutWarmAt = 0;
+  function warmCheckout() {
+    if (!bag.length) return;
+    var now = Date.now();
+    if (now - checkoutWarmAt < 45000) return;
+    checkoutWarmAt = now;
+    fetch("https://ambrette-checkout.5csw8mhymb.workers.dev/catalog", { mode: "cors" }).catch(function () {});
+  }
   function openBag() {
     lastFocus = document.activeElement;
     renderDrawer(); showErr("");
     drawer.classList.add("open"); backdrop.classList.add("open"); drawer.setAttribute("aria-hidden", "false");
+    warmCheckout();
     document.getElementById("bag-close").focus({ preventScroll: true });
   }
   function closeBag() {
@@ -4641,7 +4654,7 @@ function closeAddToHome() {
     checkingOut = true;
     showErr("");
     checkoutBtn.disabled = true;
-    checkoutBtn.innerHTML = '<span class="bag-spin" aria-hidden="true"></span><span>Redirecting to checkout\u2026</span>';
+    checkoutBtn.innerHTML = '<span class="bag-spin" aria-hidden="true"></span><span>Opening Stripe Checkout\u2026</span>';
     var baseUrl = window.location.origin + window.location.pathname;
     fetch(CHECKOUT_API + "/create-checkout", {
       method: "POST",

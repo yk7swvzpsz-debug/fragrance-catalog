@@ -4696,8 +4696,9 @@ function closeUtilSearch(clear) {
       if (!inp.matches || !inp.matches('input[type="checkbox"][data-kind]')) return;
       const kind = inp.dataset.kind, v = inp.value;
       if (kind === "sold") {
+        __fltScrollY = 0;
+        closeFilterDrawer();
         setSection(inp.checked ? "sold" : "full", { keepFilters: false, scrollTop: true });
-        fltRenderDrawer();
         return;
       }
       const list = kind === "brand" ? fltBrands : fltConc;

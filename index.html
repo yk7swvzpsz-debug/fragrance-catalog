@@ -2879,7 +2879,7 @@ function getFiltered() {
     if (hideSold && item.qty === 0) return false;
     const matchesFilter = filter === "sold" ? item.qty === 0 : true;
     const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
-    const matchesUpon = (currentSection === "special") ? (!!item.uponRequest && item.qty > 0) : (sortBy !== "upon-request" || item.uponRequest);
+    const matchesUpon = (currentSection === "special") ? (!!item.uponRequest && item.qty > 0) : (currentSection === "full" ? !item.uponRequest : (sortBy !== "upon-request" || item.uponRequest));
     return matchesFilter && matchesSearch && matchesUpon && fltMatches(item);
   });
   if (sortBy === "price-asc") result.sort((a, b) => (a.sale || a.retail || 9999) - (b.sale || b.retail || 9999));
@@ -4320,7 +4320,7 @@ function fltBaseItems() {
     if (hideSold && it.qty === 0) return false;
     if (currentSection === "sold") return it.qty === 0;
     if (currentSection === "special") return !!it.uponRequest && it.qty > 0;
-    return true;
+    return true && !it.uponRequest;
   });
 }
 function fltPriceBounds() {

@@ -1192,6 +1192,11 @@ body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px
 }
 
 
+@media (max-width: 768px) {
+  /* Keep every mobile sort label clear of the centered grid-view pill. */
+  #controls .sort-text { padding-left: 0; padding-right: 0; gap: 2px; letter-spacing: -0.15px; }
+  #controls .mob-view-toggle button { padding-left: 4px; padding-right: 4px; }
+}
 .bag-btn svg { width: 20px; height: 20px; }
 .bag-btn:active { transform: scale(0.95); }
 .bag-btn:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.4); outline-offset: 2px; }
@@ -1705,8 +1710,6 @@ body.dark .menu-switch { background: #34c759; }
     <button type="button" class="pc-btn pc-share" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button>
     <button type="button" class="pc-btn pc-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-      <button type="button" class="pc-nav pc-prev" aria-label="Previous fragrance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <button type="button" class="pc-nav pc-next" aria-label="Next fragrance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <p class="pc-sr" aria-live="polite" aria-atomic="true"><span id="pc-live-name"></span> <span id="pc-live-pos"></span></p>
     <div class="pc-dots" aria-hidden="true"><div class="pc-dots-track" id="pc-dots-track"></div></div>
@@ -2592,8 +2595,6 @@ const pcCarousel = (function () {
   const livePos = document.getElementById("pc-live-pos");
   const closeBtn = lb.querySelector(".pc-close");
   const shareBtn = lb.querySelector(".pc-share");
-  const prevBtn = lb.querySelector(".pc-prev");
-  const nextBtn = lb.querySelector(".pc-next");
   lb.tabIndex = -1;
   let list = [], N = 0, index = 0, openIndex = 0, opener = null, scrollY = 0;
   let closing = false, closeTimer = null;
@@ -2873,8 +2874,6 @@ const pcCarousel = (function () {
     currentIndex = index;
     liveName.textContent = item.brand + " " + fullTitle(item) + ",";
     livePos.textContent = (index + 1) + " of " + N;
-    prevBtn.hidden = index === 0;
-    nextBtn.hidden = index === N - 1;
   }
   function preloadAround() {
     [0, 1, -1, 2].forEach(function (d) { const it = list[index + d]; if (it) preloadImage(it.img); });
@@ -2969,24 +2968,15 @@ const pcCarousel = (function () {
   function scrollToIndex(to, smooth) {
     to = Math.max(0, Math.min(N - 1, to));
     if (anim) { cancelAnimationFrame(anim); anim = null; }
+    if (scroller.classList.contains("is-drag")) scroller.classList.remove("is-drag");
     const target = to * stepW;
     if (!smooth || reduced()) { jumpTo(to); schedulePaint(); syncNearest(); queueSettled(0); return; }
-    // scroll-snap fights per-frame scrollLeft writes, so switch it off for the animation
-    const from = scroller.scrollLeft, dist = target - from;
-    if (Math.abs(dist) < 1) { queueSettled(0); return; }
-    scroller.classList.add("is-drag");
-    const dur = 320, t0 = performance.now();
-    const ease = function (t) { return 1 - Math.pow(1 - t, 3); };
-    (function step(now) {
-      const t = Math.min(1, (now - t0) / dur);
-      scroller.scrollLeft = from + dist * ease(t);
-      if (t < 1) { anim = requestAnimationFrame(step); return; }
-      anim = null;
-      scroller.scrollLeft = target;
-      scroller.classList.remove("is-drag");
-      syncNearest();
-      queueSettled(0);
-    })(t0);
+    if (Math.abs(target - scroller.scrollLeft) < 1) { queueSettled(0); return; }
+    // Native smooth scrolling glides like a finger swipe and keeps snap behavior.
+    scroller.scrollTo({ left: target, behavior: "smooth" });
+    schedulePaint();
+    syncNearest();
+    queueSettled();
   }
   function go(to) { scrollToIndex(to, true); }
   function settle() { /* native scroll needs no manual settling */ }
@@ -3264,8 +3254,6 @@ const pcCarousel = (function () {
     if (max <= 1 || (e.deltaY < 0 && atTop) || (e.deltaY > 0 && atBottom)) e.preventDefault();
   }, { passive: false });
 
-  prevBtn.addEventListener("click", function () { go(index - 1); });
-  nextBtn.addEventListener("click", function () { go(index + 1); });
   closeBtn.addEventListener("click", close);
   shareBtn.addEventListener("click", function () { shareItem(); });
   document.addEventListener("keydown", function (e) {
@@ -3276,7 +3264,7 @@ const pcCarousel = (function () {
     else if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
     else if (e.key === "Tab") {
-      const f = [shareBtn, closeBtn, prevBtn, nextBtn].filter(function (b) { return !b.hidden; });
+      const f = [shareBtn, closeBtn].filter(function (b) { return b && !b.hidden; });
       let i = f.indexOf(document.activeElement);
       i = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 || i < 0 ? 0 : i + 1);
       e.preventDefault();
@@ -4129,7 +4117,12 @@ function fltUpdateUtil() {
   if (badge) { badge.hidden = k === 0; badge.textContent = String(k); }
   const sel = document.getElementById("sort");
   const lab = document.getElementById("sort-label");
-  if (sel && lab) lab.textContent = sel.value === "default" ? "Featured" : sel.options[sel.selectedIndex].textContent.replace(/^Price: /, "Price ");
+  if (sel && lab) {
+    const mobileSort = window.matchMedia("(max-width: 768px)").matches;
+    if (mobileSort && sel.value === "price-asc") lab.textContent = "Low to High";
+    else if (mobileSort && sel.value === "price-desc") lab.textContent = "High to Low";
+    else lab.textContent = sel.value === "default" ? "Featured" : sel.options[sel.selectedIndex].textContent.replace(/^Price: /, "Price ");
+  }
   const sb = document.getElementById("util-search-btn");
   const inp = document.getElementById("search");
   if (sb && inp) sb.classList.toggle("has-query", inp.value.trim().length > 0);
@@ -4142,9 +4135,15 @@ function fltAfterRender() {
 }
 
 // Drawer open/close
+function fltClearSwipeStyles() {
+  const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
+  if (d) { d.style.transform = ""; d.style.transition = ""; }
+  if (bd) { bd.style.opacity = ""; bd.style.transition = ""; }
+}
 function openFilterDrawer() {
   const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
   if (!d) return;
+  fltClearSwipeStyles();
   fltRenderDrawer();
   bd.classList.add("open");
   d.classList.add("open");
@@ -4155,11 +4154,96 @@ function openFilterDrawer() {
 function closeFilterDrawer() {
   const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
   if (!d || !d.classList.contains("open")) return;
+  fltClearSwipeStyles();
   bd.classList.remove("open");
   d.classList.remove("open");
   d.setAttribute("aria-hidden", "true");
   document.body.classList.remove("menu-open");
 }
+
+// Mobile filter drawer is a left drawer: swipe left to dismiss.
+(function () {
+  const d = document.getElementById("flt-drawer");
+  const bd = document.getElementById("flt-backdrop");
+  if (!d || !bd) return;
+  let tracking = false, dragging = false, ignore = false;
+  let startX = 0, startY = 0, lastX = 0, lastT = 0, prevX = 0, prevT = 0, dx = 0, width = 1;
+
+  function isRangeTarget(t) {
+    if (!t || !t.closest) return false;
+    return !!(t.closest('input[type="range"]') || t.closest(".flt-range"));
+  }
+  function springBack() {
+    d.style.transition = "transform 220ms var(--ease-out, ease)";
+    bd.style.transition = "opacity 220ms var(--ease-out, ease)";
+    d.style.transform = "translate3d(0,0,0)";
+    bd.style.opacity = "1";
+    const clear = function () {
+      d.removeEventListener("transitionend", clear);
+      if (dragging) return;
+      if (d.classList.contains("open")) fltClearSwipeStyles();
+    };
+    d.addEventListener("transitionend", clear);
+    setTimeout(clear, 280);
+  }
+  d.addEventListener("touchstart", function (e) {
+    if (!d.classList.contains("open") || e.touches.length !== 1) { tracking = false; dragging = false; return; }
+    if (isRangeTarget(e.target)) { ignore = true; tracking = false; dragging = false; return; }
+    ignore = false;
+    tracking = true;
+    dragging = false;
+    const p = e.touches[0];
+    startX = lastX = prevX = p.clientX;
+    startY = p.clientY;
+    lastT = prevT = e.timeStamp;
+    dx = 0;
+    width = d.getBoundingClientRect().width || 1;
+  }, { passive: true });
+  d.addEventListener("touchmove", function (e) {
+    if (!tracking || ignore || e.touches.length !== 1 || !d.classList.contains("open")) return;
+    const p = e.touches[0];
+    const mx = p.clientX - startX;
+    const my = p.clientY - startY;
+    if (!dragging) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (mx < -10 && Math.abs(mx) > Math.abs(my) * 1.2) {
+        dragging = true;
+        d.style.transition = "none";
+        bd.style.transition = "none";
+      } else {
+        tracking = false;
+        return;
+      }
+    }
+    if (e.cancelable) e.preventDefault();
+    dx = Math.min(0, mx);
+    d.style.transform = "translate3d(" + dx + "px,0,0)";
+    const progress = Math.min(1, Math.abs(dx) / width);
+    bd.style.opacity = String(Math.max(0, 1 - progress));
+    prevX = lastX; prevT = lastT;
+    lastX = p.clientX; lastT = e.timeStamp;
+  }, { passive: false });
+  function endDrag(e, cancelled) {
+    if (!dragging) { tracking = false; return; }
+    tracking = false;
+    dragging = false;
+    if (cancelled) { springBack(); return; }
+    const dist = Math.abs(dx);
+    const dt = Math.max(1, lastT - prevT);
+    const vx = (prevX - lastX) / dt; // positive when moving left
+    if (dist > width * 0.28 || vx > 0.45) {
+      d.style.transition = "";
+      bd.style.transition = "";
+      d.style.transform = "";
+      bd.style.opacity = "";
+      closeFilterDrawer();
+    } else {
+      springBack();
+    }
+  }
+  d.addEventListener("touchend", function (e) { endDrag(e, false); }, { passive: true });
+  d.addEventListener("touchcancel", function (e) { endDrag(e, true); }, { passive: true });
+})();
 
 // Search expand/collapse
 function openUtilSearch() {
@@ -4283,6 +4367,7 @@ function closeUtilSearch(clear) {
     const d = sel.querySelector('option[value="default"]');
     if (d) d.textContent = "Featured";
     sel.addEventListener("change", function () { setTimeout(fltUpdateUtil, 0); });
+    window.addEventListener("resize", function () { fltUpdateUtil(); });
   }
 })();
 

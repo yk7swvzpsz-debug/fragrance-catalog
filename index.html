@@ -3052,6 +3052,7 @@ const pcCarousel = (function () {
     card.i = i;
     card.item = item;
     card.full = false;
+    card.photo.querySelectorAll("img.pc-hi").forEach(function (n) { n.remove(); });
     const compositeThumb = item.travel ? travelCompositeSrc(item.img, true) : "";
     card.img.setAttribute("src", compositeThumb || corsImageUrl(cardImageUrl(item.img))); // small thumbnail while moving
     card.photo.classList.toggle("composite-10ml", !!compositeThumb);
@@ -3091,32 +3092,48 @@ const pcCarousel = (function () {
       }
     }
   }
-  // centered card (and its immediate neighbors once settled): swap the thumbnail for the full photo, decoded off the main thread
+  // centered card (and its immediate neighbors once settled): layer the decoded full photo over the thumbnail before removing the thumbnail so iOS Safari never flashes white
+  function swapImageSeamless(card, item, targetUrl) {
+    const hi = document.createElement("img");
+    hi.className = "pc-hi";
+    hi.alt = card.img.alt;
+    hi.decoding = "async";
+    hi.style.position = "absolute";
+    hi.style.inset = "0";
+    if (card.img.style.transform) hi.style.transform = card.img.style.transform;
+    hi.src = targetUrl;
+    const commit = function () {
+      if (card.item !== item || !hi.naturalWidth) return;
+      const oldImg = card.img;
+      card.photo.insertBefore(hi, oldImg.nextSibling);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (card.item !== item || !hi.parentNode) { if (hi.parentNode) hi.remove(); return; }
+          hi.classList.remove("pc-hi");
+          hi.style.position = "";
+          hi.style.inset = "";
+          if (oldImg.style.transform) hi.style.transform = oldImg.style.transform;
+          card.img = hi;
+          if (oldImg.parentNode) oldImg.remove();
+        });
+      });
+    };
+    const ready = function () { if (hi.decode) hi.decode().then(commit, commit); else commit(); };
+    if (hi.complete && hi.naturalWidth) ready(); else hi.addEventListener("load", ready, { once: true });
+  }
   function upgrade(card) {
     if (!card || !card.item || card.full) return;
     const item = card.item;
     const compositeFull = item.travel ? travelCompositeSrc(item.img, false) : "";
     if (compositeFull) {
       card.full = true;
-      const loader = preloadImage(compositeFull);
-      const done = function () {
-        if (card.item !== item || !loader.naturalWidth) return;
-        card.img.setAttribute("src", compositeFull);
-      };
-      const ready = function () { if (loader.decode) loader.decode().then(done, done); else done(); };
-      if (loader.complete && loader.naturalWidth) ready(); else loader.addEventListener("load", ready, { once: true });
+      swapImageSeamless(card, item, compositeFull);
       return;
     }
     const thumb = cardImageUrl(item.img);
     if (thumb === item.img) { card.full = true; return; }
     card.full = true;
-    const loader = preloadImage(item.img);
-    const done = function () {
-      if (card.item !== item || !loader.naturalWidth) return;
-      card.img.setAttribute("src", corsImageUrl(item.img));
-    };
-    const ready = function () { if (loader.decode) loader.decode().then(done, done); else done(); };
-    if (loader.complete && loader.naturalWidth) ready(); else loader.addEventListener("load", ready, { once: true });
+    swapImageSeamless(card, item, corsImageUrl(item.img));
   }
 
   function measure() {

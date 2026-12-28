@@ -1146,7 +1146,7 @@ body.dark .req10-link { color: #f5f5f7; }
   background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .18s ease; }
 .req10-modal[hidden] { display: none; }
 .req10-modal.open { opacity: 1; }
-.req10-dialog { position: relative; width: 100%; max-width: 380px; box-sizing: border-box; border-radius: 20px; padding: 24px 22px 20px;
+.req10-dialog { position: relative; width: 100%; max-width: 380px; max-height: calc(100dvh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; box-sizing: border-box; border-radius: 20px; padding: 24px 22px 20px;
   background: #fff; color: #111; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); transform: translateY(8px) scale(0.98); transition: transform .2s ease;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
 .req10-modal.open .req10-dialog { transform: none; }
@@ -3673,7 +3673,7 @@ function closeModal() {
   pcCarousel.closeNow();
 }
 document.addEventListener("touchmove", function(e) {
-  if (document.body.classList.contains("modal-open") && !e.target.closest(".modal-content, .pc-info, .pc-scroll, .pc")) {
+  if (document.body.classList.contains("modal-open") && !e.target.closest(".modal-content, .pc-info, .pc-scroll, .pc, .req10-dialog")) {
     e.preventDefault();
   }
 }, { passive: false });

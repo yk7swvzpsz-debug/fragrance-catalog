@@ -304,14 +304,14 @@ html.pc-open .pc::after { top: 100%; bottom: auto; }
 .pc:focus{outline:none}
 .pc.is-open{opacity:1;transition:opacity .3s cubic-bezier(.22,.61,.36,1)}
 .pc-fig{margin:0;width:100%;transform:scale(.96);transition:transform .3s ease-out}
-.pc.is-open .pc-fig{transform:none;transition:transform .3s cubic-bezier(.22,.61,.36,1)}
+.pc.is-open .pc-fig{transform:translate3d(0,0,0);transition:transform .3s cubic-bezier(.22,.61,.36,1)}
 .pc-stage{position:relative;width:100%;height:calc(var(--ch) + 16px);overflow:hidden;perspective:1400px}
 .pc-card{position:absolute;top:8px;left:50%;width:var(--cw);height:var(--ch);margin-left:calc(var(--cw) / -2);display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:#fff;color:#111;box-shadow:0 24px 60px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.22);will-change:transform,opacity;transform-style:preserve-3d;cursor:pointer}
 .pc-card.is-center{cursor:default}
 .pc-card::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--dim,0);pointer-events:none;border-radius:inherit}
 .pc-card.is-empty{visibility:hidden}
 .pc-photo{position:relative;flex:0 0 var(--ph);height:var(--ph);background:radial-gradient(120% 90% at 50% 38%,#ffffff 0%,#f6f5f2 58%,#ecebe7 100%);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.pc-photo img{display:block;width:100%;height:100%;object-fit:contain;padding:22px 22px 14px;-webkit-user-drag:none;pointer-events:none}
+.pc-photo img{display:block;width:100%;height:100%;object-fit:contain;padding:22px 22px 14px;-webkit-user-drag:none;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .pc-card.is-center .pc-photo{cursor:zoom-in}
 .pc-photo .modal-sold{font-size:22px;padding:10px 26px}
 .pc-badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.06);color:#222;font-size:11px;font-weight:500;line-height:1.2;padding:4px 8px;border-radius:2px;white-space:nowrap}
@@ -3100,25 +3100,24 @@ const pcCarousel = (function () {
     hi.decoding = "async";
     hi.style.position = "absolute";
     hi.style.inset = "0";
+    hi.style.opacity = "0";
+    hi.style.transition = "opacity 140ms ease";
     if (card.img.style.transform) hi.style.transform = card.img.style.transform;
     hi.src = targetUrl;
     const commit = function () {
       if (card.item !== item || !hi.naturalWidth) return;
-      const oldImg = card.img;
-      card.photo.insertBefore(hi, oldImg.nextSibling);
+      card.photo.insertBefore(hi, card.img.nextSibling);
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          if (card.item !== item || !hi.parentNode) { if (hi.parentNode) hi.remove(); return; }
-          hi.classList.remove("pc-hi");
-          hi.style.position = "";
-          hi.style.inset = "";
-          if (oldImg.style.transform) hi.style.transform = oldImg.style.transform;
-          card.img = hi;
-          if (oldImg.parentNode) oldImg.remove();
+          if (card.item !== item || !hi.parentNode) return;
+          hi.style.opacity = "1";
         });
       });
     };
-    const ready = function () { if (hi.decode) hi.decode().then(commit, commit); else commit(); };
+    const ready = function () {
+      const run = function () { if (hi.decode) hi.decode().then(commit, commit); else commit(); };
+      setTimeout(run, 260);
+    };
     if (hi.complete && hi.naturalWidth) ready(); else hi.addEventListener("load", ready, { once: true });
   }
   function upgrade(card) {

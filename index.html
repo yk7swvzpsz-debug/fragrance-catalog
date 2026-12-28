@@ -16,14 +16,14 @@
   .spin { display: inline-block; animation: spin 1.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: #fff; transition: background-color 0.3s ease-out; }
+  html { background: #fff; transition: background-color 0.3s ease-out; scrollbar-gutter: stable; overflow-y: scroll; }
   html:has(body.dark) { background: #111; }
   body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; background: #fff; color: #111; transition: background 0.3s ease-out, color 0.3s; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .search-field.is-stuck { top: calc(8px + env(safe-area-inset-top)) !important; }
   body.dark { background: #111; color: #eee; }
   header { padding: 24px 40px; display: flex; justify-content: space-between; align-items: center; }
   body.dark header { }
-  /* Title in the [removed] wordmark font (Pirata One) */
+  /* Title wordmark font (Pirata One) */
   header h1 { font-family: "Pirata One", serif; font-size: 34px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1; }
   @media (max-width: 700px) { header h1 { font-size: 32px; } }
   @media (max-width: 360px) { header h1 { font-size: 28px; } }
@@ -1109,7 +1109,9 @@ body.dark .bag-badge { background: #f5f5f7; color: #111; box-shadow: 0 0 0 2px #
 .bag-add { appearance: none; -webkit-appearance: none; display: block; width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 999px; cursor: pointer;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em;
   background: transparent; color: #111; border: 1px solid rgba(0, 0, 0, 0.22); transition: background-color .15s ease, color .15s ease, transform .12s ease; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
-.bag-add:active { transform: scale(0.97); }
+.bag-add:hover, .bag-add:active, .bag-add-popup:hover, .bag-add-popup:active { transform: none; }
+.bag-add-popup:hover, .bag-add-popup:active { padding: 11px 16px; border-width: 1px; font-size: 14.5px; line-height: normal; }
+@media (max-width: 700px) { .bag-add-popup:hover, .bag-add-popup:active { padding: 10px 14px; font-size: 14px; } }
 .bag-add.added { background: #111; color: #fff; border-color: #111; }
 body.dark .bag-add { color: #f5f5f7; border-color: rgba(255, 255, 255, 0.28); }
 body.dark .bag-add.added { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
@@ -1175,6 +1177,7 @@ body.dark .bag-checkout { background: #f5f5f7; color: #111; }
 .bag-err { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: #c00; text-align: center; }
 .bag-err[hidden] { display: none; }
 .bag-foot[hidden] { display: none; }
+.bag-drawer .bag-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
@@ -1230,6 +1233,54 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
   body.has-cart { padding-bottom: 0; }
   body.has-cart .to-top { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ===== Preview: desktop mini-cart side rail (Amazon-style, matte-black palette) ===== */
+.cart-rail { display: none; }
+@media (min-width: 1024px) {
+  .cart-rail { position: fixed; top: 0; right: 0; bottom: 0; z-index: 45; width: 176px; box-sizing: border-box; display: flex; flex-direction: column;
+    background: rgba(255, 255, 255, 0.92); border-left: 1px solid rgba(0, 0, 0, 0.08); box-shadow: -8px 0 28px rgba(0, 0, 0, 0.06);
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); color: #1c1c1e;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    transform: translateX(104%); visibility: hidden; transition: transform .3s cubic-bezier(.22, .8, .3, 1), visibility 0s linear .3s; }
+  .cart-rail.show { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.22, .8, .3, 1), visibility 0s; }
+  body.dark .cart-rail { background: rgba(28, 28, 30, 0.92); border-left-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; box-shadow: -8px 0 28px rgba(0, 0, 0, 0.4); }
+  body.has-cart { padding-right: 176px; transition: padding-right .3s cubic-bezier(.22, .8, .3, 1); }
+  /* Keep 4 columns beside the rail, but give the cards a little more width via tighter outer padding and gaps. */
+  body.has-cart .grid { padding-left: 16px; padding-right: 16px; column-gap: 12px; }
+  body.has-cart .grid.view-2, body.has-cart .grid.view-3 { column-gap: 12px; }
+  body.has-cart .to-top { right: calc(176px + 28px + env(safe-area-inset-right, 0px)); }
+  .rail-head { flex: none; padding: 22px 14px 14px; text-align: center; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+  body.dark .rail-head { border-bottom-color: rgba(255, 255, 255, 0.1); }
+  .rail-sub-k { font-size: 12px; font-weight: 500; color: #6e6e73; letter-spacing: 0.02em; }
+  body.dark .rail-sub-k { color: #a1a1a6; }
+  .rail-sub-v { margin-top: 2px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .rail-view { width: 100%; margin-top: 12px; appearance: none; border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 999px; padding: 9px 12px; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 600; color: #fff; background: linear-gradient(180deg, #1c1c1e 0%, #111111 55%, #0d0d0d 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.18); -webkit-tap-highlight-color: transparent; }
+  body.dark .rail-view { background: #f5f5f7; color: #111; border-color: rgba(255, 255, 255, 0.6); }
+  .rail-list { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 12px 18px; scrollbar-width: thin; }
+  .rail-item { padding: 14px 0 12px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); text-align: center; }
+  .rail-item:last-child { border-bottom: 0; }
+  body.dark .rail-item { border-bottom-color: rgba(255, 255, 255, 0.08); }
+  .rail-thumb { position: relative; width: 118px; height: 104px; margin: 0 auto 8px; overflow: hidden; }
+  .rail-thumb img { position: absolute; object-fit: contain; }
+  .rail-thumb .rail-bottle { left: 0; top: 0; width: 100%; height: 100%; }
+  .rail-thumb .rail-atom { left: 0; top: 0; width: auto; height: auto; }
+  .rail-name { font-size: 12.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .rail-price { margin-top: 2px; font-size: 12.5px; color: #3a3a3c; font-variant-numeric: tabular-nums; }
+  body.dark .rail-price { color: #d1d1d6; }
+  .rail-step { display: inline-flex; align-items: center; margin-top: 8px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.6); }
+  body.dark .rail-step { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); }
+  .rail-step button { appearance: none; border: 0; background: transparent; color: inherit; width: 34px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; }
+  .rail-step button[disabled] { opacity: 0.3; cursor: default; }
+  .rail-step button svg { width: 15px; height: 15px; }
+  .rail-step .rail-q { min-width: 24px; text-align: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .cart-rail, .cart-rail.show, body.has-cart { transition: none; } }
+}
+
+.card img.travel-composite { padding: 8px; object-fit: contain; }
+.pc-photo.composite-10ml .pc-atom { display: none !important; }
+.rail-thumb .rail-composite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1274,6 +1325,14 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
     <span id="cbTot">$0.00</span>
   </button>
 </div>
+<aside class="cart-rail" id="cart-rail" aria-label="Bag summary" aria-hidden="true">
+  <div class="rail-head">
+    <div class="rail-sub-k">Subtotal</div>
+    <div class="rail-sub-v" id="rail-subtotal">$0.00</div>
+    <button type="button" class="rail-view" id="rail-view" aria-haspopup="dialog" aria-controls="bag-drawer">View Bag</button>
+  </div>
+  <div class="rail-list" id="rail-list"></div>
+</aside>
 </head>
 <body>
 <script>
@@ -1879,9 +1938,78 @@ function cardImageUrl(url) {
   return raw;
 }
 
+const gridWarm = new Map();
+let gridShownKey = null;
+function gridWarmKey() {
+  const grid = document.getElementById("grid");
+  const search = (document.getElementById("search")?.value || "");
+  const sort = (document.getElementById("sort")?.value || "");
+  const travelSig = (typeof travelItems !== "undefined" && travelItems) ? travelItems.map(function (it) { return [it.brand, it.name, it.img, it.travelPrice, it.qty].join("~"); }).join("|") : "";
+  const invSig = (typeof inventory !== "undefined" && inventory) ? inventory.length + ":" + inventory.map(function (it) { return (it.qty === 0 ? "0" : "1") + (it.sale || "") + (it.img || ""); }).join("|").length : 0;
+  return JSON.stringify({
+    section: typeof currentSection !== "undefined" ? currentSection : "",
+    filter: typeof currentFilter !== "undefined" ? currentFilter : "",
+    search: search,
+    sort: sort,
+    genders: typeof fltGenders !== "undefined" ? fltGenders : [],
+    brands: typeof fltBrands !== "undefined" ? fltBrands : [],
+    conc: typeof fltConc !== "undefined" ? fltConc : [],
+    price: typeof fltPrice !== "undefined" ? fltPrice : null,
+    brandFilter: typeof brandFilter !== "undefined" ? brandFilter : "",
+    view: grid ? grid.className : "",
+    travelSig: travelSig,
+    invSig: invSig,
+    loaded: typeof inventoryLoaded !== "undefined" ? inventoryLoaded : false
+  });
+}
+function gridWarmSave(grid) {
+  if (!gridShownKey || !grid || !grid.childNodes.length) return;
+  const frag = document.createDocumentFragment();
+  while (grid.firstChild) frag.appendChild(grid.firstChild);
+  gridWarm.set(gridShownKey, frag);
+  if (gridWarm.size > 8) {
+    const first = gridWarm.keys().next().value;
+    gridWarm.delete(first);
+  }
+}
+
+const TRAVEL_COMPOSITES = {
+  "creed-wild-vetiver.png": "creed-wild-vetiver",
+  "casamorati-mefisto.png": "casamorati-mefisto",
+  "bvlgari-le-gemme-tygar-extrait.png": "bvlgari-le-gemme-tygar-extrait",
+  "valentino-uomo-born-in-roma-green-stravaganza.png": "valentino-uomo-born-in-roma-green-stravaganza",
+  "bvlgari-le-gemme-empyr.png": "bvlgari-le-gemme-empyr",
+  "percival-perfume-125-pack1-1x1_centered_1.png": "percival",
+  "althair-perfume-125-pack1-1x1_centered_1_04b177cf-0bde-4900-8332-7f56ec21ad6f.png": "althair"
+};
+function travelCompositeSlug(img) {
+  const file = decodeURIComponent(String(img || "").split("?")[0].split("/").pop() || "").toLowerCase();
+  return TRAVEL_COMPOSITES[file] || "";
+}
+function travelCompositeSrc(img, thumb) {
+  const slug = travelCompositeSlug(img);
+  if (!slug) return "";
+  return thumb ? ("images/10ml/thumbs/" + slug + ".webp") : ("images/10ml/" + slug + ".png");
+}
+
 function render() {
   const grid = document.getElementById("grid");
+  const nextKey = gridWarmKey();
+  if (gridShownKey && gridShownKey !== nextKey) gridWarmSave(grid);
+  if (gridWarm.has(nextKey)) {
+    const frag = gridWarm.get(nextKey);
+    gridWarm.delete(nextKey);
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+    gridShownKey = nextKey;
+    if (typeof fltAfterRender === "function") fltAfterRender();
+    if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
+    if (typeof watchDuoStages === "function") watchDuoStages();
+    layoutDuoCards();
+    return;
+  }
   grid.innerHTML = "";
+  gridShownKey = nextKey;
   let filtered = getFiltered();
   renderedList = [];
   // Move sold items to the bottom
@@ -1915,6 +2043,14 @@ function render() {
       const lazyT = index < 6 ? "" : ' loading="lazy" decoding="async"';
       const fallbackT = cardSrcT === fullSrcT ? "" : ' data-full="' + escAttr(fullSrcT) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-full\')"';
       const kind = [genderLabel(item.gender), item.concentration].filter(Boolean).join(" · ");
+      const compositeThumb = travelCompositeSrc(fullSrcT, true);
+      if (compositeThumb) {
+        card.innerHTML = '<img class="travel-composite" src="' + escAttr(compositeThumb) + '" alt="' + escAttr(item.name) + ' 10ml bottle and atomizer" decoding="async">'
+          + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
+          + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
+        grid.appendChild(card);
+        return;
+      }
       card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" crossorigin="anonymous" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" crossorigin="anonymous" src="' + escAttr(corsImageUrl(fullSrcT)) + '" alt="' + escAttr(item.name) + '"' + lazyT + ' onerror="if(this.hasAttribute(\'crossorigin\')){this.removeAttribute(\'crossorigin\');this.src=this.getAttribute(\'src\')}"></div></div>'
         + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
         + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
@@ -1952,10 +2088,31 @@ const DUO_MAX_PAIR = 0.92;        // the visible pair never takes more than this
 const DUO_ALPHA_MIN = 64;         // alpha above this counts as visible glass (ignores soft floor shadows, like the PDM reference)
 const duoBoundsCache = {};
 const DUO_SCAN_MAX = 150;          // coarse pass on a small copy (~100x fewer pixels), then exact edge refinement at full resolution
+// Baked visible-glass bounds for the current 10ml Travel bottles (same alpha threshold as the runtime scan).
+// Keyed by image filename so the first 10ml paint can place the atomizer with no canvas readback.
+const DUO_BAKED_BOUNDS = {
+  "creed-wild-vetiver.png": { w: 1500, h: 1500, top: 40, bottom: 1459, left: 359, right: 1137 },
+  "casamorati-mefisto.png": { w: 1500, h: 1500, top: 39, bottom: 1460, left: 302, right: 1198 },
+  "bvlgari-le-gemme-tygar-extrait.png": { w: 1500, h: 1500, top: 40, bottom: 1458, left: 488, right: 1008 },
+  "valentino-uomo-born-in-roma-green-stravaganza.png": { w: 1500, h: 1500, top: 40, bottom: 1460, left: 324, right: 1175 },
+  "bvlgari-le-gemme-empyr.png": { w: 1500, h: 1500, top: 40, bottom: 1457, left: 492, right: 1007 },
+  "percival-perfume-125-pack1-1x1_centered_1.png": { w: 808, h: 808, top: 25, bottom: 766, left: 200, right: 584 },
+  "althair-perfume-125-pack1-1x1_centered_1_04b177cf-0bde-4900-8332-7f56ec21ad6f.png": { w: 812, h: 812, top: 26, bottom: 761, left: 202, right: 579 }
+};
+function duoBakedBounds(img) {
+  const src = (img && (img.currentSrc || img.src || img.getAttribute("src"))) || "";
+  const file = decodeURIComponent(String(src).split("?")[0].split("/").pop() || "").toLowerCase();
+  const baked = DUO_BAKED_BOUNDS[file];
+  if (!baked) return null;
+  if (img.naturalWidth && (img.naturalWidth !== baked.w || img.naturalHeight !== baked.h)) return null;
+  return baked;
+}
 function duoAlphaBounds(img) {
   if (!img || !img.naturalWidth || !img.naturalHeight) return null;
   const key = img.currentSrc || img.src;
   if (duoBoundsCache[key]) return duoBoundsCache[key];
+  const baked = duoBakedBounds(img);
+  if (baked) { duoBoundsCache[key] = baked; return baked; }
   // The Segbeauty atomizer never changes: use its known geometry instead of scanning pixels.
   if (/atomizer-10ml\.png(?:[?#]|$)/i.test(key) || /atomizer-10ml\.png(?:[?#]|$)/i.test(img.getAttribute("src") || "")) {
     duoBoundsCache[key] = DUO_ATOM_FALLBACK;
@@ -2063,9 +2220,13 @@ function duoCompute(stageW, bottleBox, imgW, imgH, bb, atomBox, ab, gapRatio) {
 function duoBottleBox(bottle, stage) {
   // element box relative to the stage, without the pair transform
   const prev = bottle.style.transform;
+  const prevTransition = bottle.style.transition;
+  // A transform transition would leave the previous shift in the measured box and snap the pair later.
+  bottle.style.transition = "none";
   bottle.style.transform = "";
   const sr = stage.getBoundingClientRect(), br = bottle.getBoundingClientRect();
   bottle.style.transform = prev;
+  bottle.style.transition = prevTransition;
   const cs = getComputedStyle(bottle);
   const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
   const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
@@ -2110,6 +2271,27 @@ function layoutDuoCards() {
 }
 window.addEventListener("resize", function () { layoutDuoCards(); });
 window.addEventListener("load", function () { layoutDuoCards(); });
+// The side rail changes card width without a window resize. Re-run the pair alignment
+// whenever a duo stage changes size, including during the padding transition.
+if (window.ResizeObserver) {
+  const duoStageObserver = new ResizeObserver(function (entries) {
+    for (const entry of entries) {
+      const duo = entry.target.closest && entry.target.closest(".duo");
+      if (duo) layoutDuoCard(duo);
+    }
+  });
+  const watchDuoStages = function () {
+    document.querySelectorAll("#grid .duo-stage").forEach(function (stage) {
+      if (stage._duoObserved) return;
+      stage._duoObserved = true;
+      duoStageObserver.observe(stage);
+    });
+  };
+  window.watchDuoStages = watchDuoStages;
+  const gridEl = document.getElementById("grid");
+  if (gridEl) new MutationObserver(watchDuoStages).observe(gridEl, { childList: true, subtree: true });
+  watchDuoStages();
+}
 
 let currentIndex = -1;
 let renderedList = [];
@@ -2247,6 +2429,11 @@ const pcCarousel = (function () {
   function layoutAtomizer(card) {
     const photo = card.photo, img = card.img, atom = card.atom;
     if (!card.item || !card.item.travel) return; // atomizer only for 10ml Travel items
+    if (travelCompositeSrc(card.item.img, false)) {
+      card.atom.style.display = "none";
+      card.img.style.transform = "";
+      return;
+    }
     const pw = photo.clientWidth, ph = photo.clientHeight;
     if (!pw || !ph) return;
     if (!img.complete || !img.naturalWidth || !atom.complete || !atom.naturalWidth) return; // the load listeners re-run this
@@ -2305,7 +2492,9 @@ const pcCarousel = (function () {
     card.i = i;
     card.item = item;
     card.full = false;
-    card.img.setAttribute("src", corsImageUrl(cardImageUrl(item.img))); // small thumbnail while moving
+    const compositeThumb = item.travel ? travelCompositeSrc(item.img, true) : "";
+    card.img.setAttribute("src", compositeThumb || corsImageUrl(cardImageUrl(item.img))); // small thumbnail while moving
+    card.photo.classList.toggle("composite-10ml", !!compositeThumb);
     card.img.alt = item.brand + " " + fullTitle(item);
     card.sold.style.display = item.qty === 0 ? "block" : "none";
     card.brand.textContent = item.brand;
@@ -2346,6 +2535,18 @@ const pcCarousel = (function () {
   function upgrade(card) {
     if (!card || !card.item || card.full) return;
     const item = card.item;
+    const compositeFull = item.travel ? travelCompositeSrc(item.img, false) : "";
+    if (compositeFull) {
+      card.full = true;
+      const loader = preloadImage(compositeFull);
+      const done = function () {
+        if (card.item !== item || !loader.naturalWidth) return;
+        card.img.setAttribute("src", compositeFull);
+      };
+      const ready = function () { if (loader.decode) loader.decode().then(done, done); else done(); };
+      if (loader.complete && loader.naturalWidth) ready(); else loader.addEventListener("load", ready, { once: true });
+      return;
+    }
     const thumb = cardImageUrl(item.img);
     if (thumb === item.img) { card.full = true; return; }
     card.full = true;
@@ -2813,12 +3014,35 @@ const pcCarousel = (function () {
 
   // Long notes: a clearly vertical drag on the centered card's text scrolls the notes.
   // Anything sideways is left to the carousel's native horizontal scrolling.
+  // .pc-info is overflow:clip, so scrolling is a translateY on its children.
+  // Measure the real content bottom (scrollHeight shrinks once children are translated,
+  // and can under-count padding), so the notes can reach the very bottom.
+  function notesScrollMax(info) {
+    const shifted = info._ntop || 0;
+    const ir = info.getBoundingClientRect();
+    let bottom = ir.top;
+    for (const ch of info.children) {
+      if (ch.hidden) continue;
+      const r = ch.getBoundingClientRect();
+      if (r.height === 0 && r.width === 0) continue;
+      bottom = Math.max(bottom, r.bottom + shifted);
+    }
+    const pad = parseFloat(getComputedStyle(info).paddingBottom) || 0;
+    return Math.max(0, Math.ceil(bottom + pad - ir.bottom - 0.5));
+  }
+  function setNotesScroll(info, top) {
+    const max = notesScrollMax(info);
+    top = Math.max(0, Math.min(max, top));
+    info._ntop = top;
+    for (const ch of info.children) ch.style.transform = top ? "translateY(" + (-top).toFixed(1) + "px)" : "";
+    return top;
+  }
   let nInfo = null, nX = 0, nY = 0, nTop = 0, nDir = null;
   scroller.addEventListener("touchstart", function (e) {
     nInfo = null; nDir = null;
     if (e.touches.length !== 1) return;
     const info = e.target.closest && e.target.closest(".pc-card.is-center .pc-info");
-    if (!info || info.scrollHeight <= info.clientHeight + 1) return;
+    if (!info || notesScrollMax(info) <= 1) return;
     nInfo = info; nX = e.touches[0].clientX; nY = e.touches[0].clientY; nTop = info._ntop || 0;
   }, { passive: true });
   scroller.addEventListener("touchmove", function (e) {
@@ -2826,13 +3050,29 @@ const pcCarousel = (function () {
     const dx = e.touches[0].clientX - nX, dy = e.touches[0].clientY - nY;
     if (!nDir && Math.max(Math.abs(dx), Math.abs(dy)) > 8) nDir = Math.abs(dy) > Math.abs(dx) * 1.5 ? "v" : "h";
     if (nDir !== "v") return;
-    const max = Math.max(0, nInfo.scrollHeight - nInfo.clientHeight);
-    const top = Math.max(0, Math.min(max, nTop - dy));
-    nInfo._ntop = top;
-    for (const ch of nInfo.children) ch.style.transform = top ? "translateY(" + (-top).toFixed(1) + "px)" : "";
+    setNotesScroll(nInfo, nTop - dy);
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
   scroller.addEventListener("touchend", function () { nInfo = null; nDir = null; }, { passive: true });
+  // Desktop wheel / trackpad: scroll the centered card's notes. There was no wheel handler,
+  // so overflow:clip left the rest of the notes unreachable with a mouse.
+  lb.addEventListener("wheel", function (e) {
+    if (lb.hidden) return;
+    const zoom = document.getElementById("lightbox");
+    if (zoom && zoom.style.display === "flex") return;
+    const card = lb.querySelector(".pc-card.is-center");
+    const info = card && card.querySelector(".pc-info");
+    if (!info) return;
+    if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const max = notesScrollMax(info);
+    if (max <= 1) return;
+    let dy = e.deltaY;
+    if (e.deltaMode === 1) dy *= 16;
+    else if (e.deltaMode === 2) dy *= info.clientHeight;
+    const before = info._ntop || 0;
+    const next = setNotesScroll(info, before + dy);
+    if (next !== before || (dy > 0 && before < max) || (dy < 0 && before > 0)) e.preventDefault();
+  }, { passive: false });
 
   prevBtn.addEventListener("click", function () { go(index - 1); });
   nextBtn.addEventListener("click", function () { go(index + 1); });
@@ -3117,14 +3357,29 @@ function preloadTravelImages() {
   if (travelPreloaded || !travelItems.length) return;
   travelPreloaded = true;
   const run = function () {
-    const urls = ["images/atomizer-10ml.png"];
-    travelItems.forEach(function (it) { if (it && it.img) urls.push(corsImageUrl(it.img)); });
+    const urls = [];
+    travelItems.forEach(function (it) {
+      if (!it || !it.img) return;
+      const compThumb = travelCompositeSrc(it.img, true);
+      if (compThumb) { urls.push(compThumb); }
+      else { urls.push("images/atomizer-10ml.png"); urls.push(corsImageUrl(it.img)); }
+    });
     urls.forEach(function (u) {
-      try { const im = new Image(); im.decoding = "async"; im.crossOrigin = "anonymous"; im.src = u; } catch (e) {}
+      try {
+        const im = new Image();
+        im.decoding = "async";
+        im.crossOrigin = "anonymous";
+        im.src = u;
+        if (im.decode) im.decode().catch(function () {});
+      } catch (e) {}
     });
   };
-  if (window.requestIdleCallback) requestIdleCallback(function () { setTimeout(run, 300); }, { timeout: 1500 });
-  else setTimeout(run, 300);
+  const schedule = function () {
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 400);
+  };
+  if (document.readyState === "complete") schedule();
+  else window.addEventListener("load", schedule, { once: true });
 }
 // Show the last known 10ml Travel list immediately on startup; the fresh sheet fetch below still re-renders if anything changed.
 (function hydrateTravelCache() {
@@ -3801,8 +4056,19 @@ function openLightbox() {
   const lb = document.getElementById("lightbox");
   const img = document.getElementById("lightbox-img");
   const atom = document.getElementById("lightbox-atom");
-  const travel = !!modalItem.travel && typeof currentSection !== "undefined" && currentSection === "travel";
+  const compositeFull = modalItem.travel ? travelCompositeSrc(modalItem.img, false) : "";
+  const travel = !!modalItem.travel && typeof currentSection !== "undefined" && currentSection === "travel" && !compositeFull;
   lb.classList.toggle("lb-travel", travel);
+  if (compositeFull) {
+    img.style.transform = "";
+    img.style.transformOrigin = "";
+    img.style.maxWidth = "100%";
+    img.style.maxHeight = "100%";
+    atom.style.display = "none";
+    img.src = compositeFull;
+    lb.style.display = "flex";
+    return;
+  }
   img.style.transform = "";
   img.style.transformOrigin = "";
   if (travel) {
@@ -4104,6 +4370,12 @@ function closeAddToHome() {
       bar.classList.toggle("show", n > 0);
       bar.setAttribute("aria-hidden", n > 0 ? "false" : "true");
       document.body.classList.toggle("has-cart", n > 0);
+      if (typeof layoutDuoCards === "function" && document.body.classList.contains("section-travel")) {
+        layoutDuoCards();
+        requestAnimationFrame(function () { layoutDuoCards(); });
+        setTimeout(layoutDuoCards, 340);
+      }
+      if (typeof watchDuoStages === "function") watchDuoStages();
       document.getElementById("cbCnt").textContent = String(n);
       document.getElementById("cbTot").textContent = money(subtotalCents());
       var cb = document.getElementById("cbView");
@@ -4130,7 +4402,7 @@ function closeAddToHome() {
     bag.forEach(function (x, i) {
       var row = document.createElement("div"); row.className = "bag-item";
       var th = document.createElement("div"); th.className = "bag-thumb";
-      if (x.img) { var im = document.createElement("img"); im.src = thumbSrc(x.img); im.alt = ""; im.decoding = "async"; th.appendChild(im); }
+      if (x.img) { var im = document.createElement("img"); im.src = travelCompositeSrc(x.img, true) || thumbSrc(x.img); im.alt = ""; im.decoding = "async"; th.appendChild(im); }
       var info = document.createElement("div");
       var b = document.createElement("div"); b.className = "bag-brand"; b.textContent = x.brand;
       var nm = document.createElement("div"); nm.className = "bag-name"; nm.textContent = x.name;
@@ -4155,7 +4427,94 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = money(SHIP_CENTS);
     document.getElementById("bag-total").textContent = money(sub + SHIP_CENTS);
   }
-  function changed() { saveBag(); syncBtn(); renderDrawer(); refreshPopupButtons(); }
+  function changed() { saveBag(); syncBtn(); renderDrawer(); renderRail(); refreshPopupButtons(); }
+
+  // Desktop mini-cart side rail (>= 1024px)
+  var railList = document.getElementById("rail-list");
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>';
+  function layoutRailThumb(th) {
+    var bottle = th.querySelector(".rail-bottle");
+    var atom = th.querySelector(".rail-atom");
+    if (!atom) return;
+    if (!bottle) return;
+    if (!bottle.complete || !bottle.naturalWidth || !atom.complete || !atom.naturalWidth) {
+      if (!bottle._railWait) { bottle._railWait = true; bottle.addEventListener("load", function () { layoutRailThumb(th); }); }
+      if (!atom._railWait) { atom._railWait = true; atom.addEventListener("load", function () { layoutRailThumb(th); }); }
+      return;
+    }
+    if (typeof duoCompute !== "function") return;
+    var stageW = th.clientWidth, stageH = th.clientHeight;
+    if (!stageW || !stageH) {
+      if (!th._railSizeWait) {
+        th._railSizeWait = true;
+        requestAnimationFrame(function () { th._railSizeWait = false; layoutRailThumb(th); });
+      }
+      return;
+    }
+    var box = { x: 0, y: 0, w: stageW, h: stageH };
+    var bb = (typeof duoAlphaBounds === "function" && duoAlphaBounds(bottle)) || (typeof duoFallbackBottle === "function" ? duoFallbackBottle(bottle) : null);
+    var ab = (typeof duoAlphaBounds === "function" && duoAlphaBounds(atom)) || DUO_ATOM_FALLBACK;
+    if (!bb) return;
+    var bodyRatio = (bb.right - bb.left) / Math.max(1, bb.bottom - bb.top);
+    var gapRatio = (bodyRatio >= 0.53 && bodyRatio <= 0.62) ? DUO_WIDE_GRID_GAP : DUO_GAP_RATIO;
+    var g = duoCompute(stageW, box, bottle.naturalWidth, bottle.naturalHeight, bb, null, ab, gapRatio);
+    if (g.k < 1) {
+      bottle.style.transformOrigin = g.bottleCx.toFixed(1) + "px " + g.bottleBottom.toFixed(1) + "px";
+      bottle.style.transform = "translateX(" + g.shift.toFixed(1) + "px) scale(" + g.k.toFixed(4) + ")";
+    } else {
+      bottle.style.transformOrigin = "";
+      bottle.style.transform = "translateX(" + g.shift.toFixed(1) + "px)";
+    }
+    atom.style.width = g.atomW.toFixed(1) + "px";
+    atom.style.height = g.atomH.toFixed(1) + "px";
+    atom.style.left = g.atomLeft.toFixed(1) + "px";
+    atom.style.top = g.atomTop.toFixed(1) + "px";
+  }
+  function renderRail() {
+    var rail = document.getElementById("cart-rail");
+    if (!rail || !railList) return;
+    var n = count();
+    rail.classList.toggle("show", n > 0);
+    rail.setAttribute("aria-hidden", n > 0 ? "false" : "true");
+    document.getElementById("rail-subtotal").textContent = money(subtotalCents());
+    railList.innerHTML = "";
+    bag.forEach(function (x, i) {
+      var it = document.createElement("div"); it.className = "rail-item";
+      var th = document.createElement("div"); th.className = "rail-thumb";
+      var compositeThumb = travelCompositeSrc(x.img, true);
+      if (compositeThumb) {
+        var single = document.createElement("img");
+        single.className = "rail-composite";
+        single.alt = "";
+        single.decoding = "async";
+        single.src = compositeThumb;
+        th.appendChild(single);
+      } else {
+        if (x.img) {
+          var b = document.createElement("img"); b.className = "rail-bottle"; b.alt = ""; b.decoding = "async"; b.crossOrigin = "anonymous";
+          b.src = (typeof corsImageUrl === "function") ? corsImageUrl(x.img) : thumbSrc(x.img);
+          th.appendChild(b);
+        }
+        var a = document.createElement("img"); a.className = "rail-atom"; a.alt = ""; a.decoding = "async"; a.src = "images/atomizer-10ml.png";
+        th.appendChild(a);
+      }
+      var nm = document.createElement("div"); nm.className = "rail-name"; nm.textContent = x.name;
+      var pr = document.createElement("div"); pr.className = "rail-price"; pr.textContent = "$" + x.price + (x.qty > 1 ? " \u00d7 " + x.qty : "") + " \u00b7 10ml";
+      var st = document.createElement("div"); st.className = "rail-step";
+      var left = document.createElement("button"); left.type = "button";
+      if (x.qty <= 1) { left.innerHTML = TRASH_SVG; left.setAttribute("aria-label", "Remove " + x.name); left.className = "rail-trash"; }
+      else { left.textContent = "\u2212"; left.setAttribute("aria-label", "Decrease quantity"); }
+      var q = document.createElement("span"); q.className = "rail-q"; q.textContent = String(x.qty);
+      var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", "Increase quantity");
+      plus.disabled = x.qty >= MAX_PER || n >= MAX_TOTAL;
+      left.addEventListener("click", function () { if (x.qty <= 1) bag.splice(i, 1); else x.qty--; changed(); });
+      plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL) { x.qty++; changed(); } });
+      st.appendChild(left); st.appendChild(q); st.appendChild(plus);
+      it.appendChild(th); it.appendChild(nm); it.appendChild(pr); it.appendChild(st);
+      railList.appendChild(it);
+      if (!compositeThumb) layoutRailThumb(th);
+    });
+  }
 
   function showErr(t) { errEl.textContent = t || ""; errEl.hidden = !t; }
   var lastFocus = null;
@@ -4171,6 +4530,7 @@ function closeAddToHome() {
   }
   btn.addEventListener("click", openBag);
   document.getElementById("cbView").addEventListener("click", openBag);
+  document.getElementById("rail-view").addEventListener("click", openBag);
   document.getElementById("bag-close").addEventListener("click", closeBag);
   backdrop.addEventListener("click", closeBag);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) closeBag(); });
@@ -4343,6 +4703,7 @@ function closeAddToHome() {
   })();
 
   syncBtn();
+  renderRail();
   if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
 })();
 </script>

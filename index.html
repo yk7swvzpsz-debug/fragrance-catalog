@@ -1007,7 +1007,9 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
   border-radius: 12px;
 }
 .mode-switch:has(.mode-pill[data-mode="full"].active)::before,
-.mode-switch:has(.mode-pill[data-mode="full"].active)::after { transform: translateX(calc(100% + 3px)); }
+.mode-switch:has(.mode-pill[data-mode="full"].active)::after { transform: translateX(0); }
+.mode-switch:has(.mode-pill[data-mode="travel"].active)::before,
+.mode-switch:has(.mode-pill[data-mode="travel"].active)::after { transform: translateX(calc(100% + 3px)); }
 .mode-switch:has(.mode-pill[data-mode="special"].active)::before,
 .mode-switch:has(.mode-pill[data-mode="special"].active)::after { transform: translateX(calc(200% + 6px)); }
 
@@ -1517,7 +1519,9 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 
 /* Paint the saved Full Bottles / 10ml Travel pill before body scripts run. */
 html[data-tab="full"] .mode-switch::before,
-html[data-tab="full"] .mode-switch::after { transform: translateX(calc(100% + 3px)); }
+html[data-tab="full"] .mode-switch::after { transform: translateX(0); }
+html[data-tab="travel"] .mode-switch::before,
+html[data-tab="travel"] .mode-switch::after { transform: translateX(calc(100% + 3px)); }
 html[data-tab="special"] .mode-switch::before,
 html[data-tab="special"] .mode-switch::after { transform: translateX(calc(200% + 6px)); }
 html[data-tab="full"] .mode-pill[data-mode="travel"],
@@ -1922,8 +1926,8 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 </header>
 <div class="mode-switch-row">
   <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
-    <button type="button" class="mode-pill active" data-mode="travel" role="tab" aria-selected="true">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
     <button type="button" class="mode-pill" data-mode="full" role="tab" aria-selected="false">Full Bottles</button>
+    <button type="button" class="mode-pill active" data-mode="travel" role="tab" aria-selected="true">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
     <button type="button" class="mode-pill" data-mode="special" role="tab" aria-selected="false">Special Request</button>
   </div>
 </div>

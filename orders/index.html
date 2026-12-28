@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<title>Back Office · 10ml Requests</title>
+<script>
+(function () {
+  var dark = false;
+  try { dark = localStorage.getItem("fc-theme") === "dark"; } catch (e) {}
+  if (!dark && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) { try { dark = localStorage.getItem("fc-theme") == null; } catch (e) {} }
+  if (dark) document.documentElement.classList.add("dark");
+})();
+</script>
+<style>
+:root { --bg: #ffffff; --card: #ffffff; --soft: #f5f5f7; --line: rgba(0,0,0,0.08); --text: #111111; --muted: #6e6e73; --btn: #111111; --btn-text: #ffffff; --pill: #111111; --pill-text: #ffffff; --danger: #c00; }
+html.dark { --bg: #111111; --card: #1c1c1e; --soft: #2c2c2e; --line: rgba(255,255,255,0.10); --text: #f5f5f7; --muted: #a1a1a6; --btn: #f5f5f7; --btn-text: #111111; --pill: #f5f5f7; --pill-text: #111111; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+button, input { font-family: inherit; }
+[hidden] { display: none !important; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 4px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 8px 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--btn); color: var(--btn-text); border-color: transparent; font-weight: 600; }
+.btn.danger { color: var(--danger); }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+.btn svg { width: 15px; height: 15px; }
+.btn.busy svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* gate */
+.gate { min-height: 80vh; display: flex; align-items: center; justify-content: center; }
+.gate-card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px 22px 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); }
+html.dark .gate-card { box-shadow: none; }
+.gate-card h1 { font-size: 24px; margin-bottom: 18px; }
+.gate-card label { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); margin: 0 0 6px 2px; }
+.gate-card input { width: 100%; font-size: 16px; padding: 12px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--text); outline: none; }
+.gate-card input:focus { border-color: var(--text); }
+.gate-card .primary { width: 100%; justify-content: center; margin-top: 12px; padding: 12px 16px; font-size: 15px; }
+.err { color: var(--danger); font-size: 13px; margin: 10px 0 0; text-align: center; }
+.back { display: inline-block; margin-top: 16px; font-size: 13px; color: var(--muted); text-decoration: none; }
+
+/* inbox */
+.counts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.count { background: var(--soft); border-radius: 16px; padding: 12px 14px; }
+.count .k { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.count .v { font-size: 26px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.pills { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--soft); }
+.pill { appearance: none; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.pill.on { background: var(--pill); color: var(--pill-text); }
+.list { display: grid; gap: 10px; }
+.req { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.req.done { opacity: 0.72; }
+.req-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.frag { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.time { flex: none; font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+.contact { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--text); }
+.contact span { overflow-wrap: anywhere; min-width: 0; }
+.copy { appearance: none; border: 1px solid var(--line); background: var(--soft); color: var(--text); border-radius: 999px; font-size: 12px; font-weight: 500; padding: 3px 9px; cursor: pointer; flex: none; }
+.status { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+.status.new { background: #111; color: #fff; }
+html.dark .status.new { background: #f5f5f7; color: #111; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.empty { text-align: center; color: var(--muted); padding: 48px 16px; border: 1px dashed var(--line); border-radius: 16px; font-size: 14px; }
+.note { text-align: center; color: var(--danger); font-size: 13px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<main class="wrap gate" id="gate">
+  <form class="gate-card" id="gate-form">
+    <div class="eyebrow">Back Office</div>
+    <h1>10ml Requests</h1>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password" required>
+    <button type="submit" class="btn primary" id="signin">Sign in</button>
+    <p class="err" id="gate-err" hidden>Wrong password. Please try again.</p>
+    <div style="text-align:center"><a class="back" href="../">Back to catalog</a></div>
+  </form>
+</main>
+
+<main class="wrap" id="app" hidden>
+  <div class="top">
+    <div>
+      <div class="eyebrow">Back Office</div>
+      <h1>10ml Requests</h1>
+    </div>
+    <button type="button" class="btn" id="signout">Sign out</button>
+  </div>
+  <div class="counts">
+    <div class="count"><div class="k">Open</div><div class="v" id="c-open">0</div></div>
+    <div class="count"><div class="k">Done</div><div class="v" id="c-done">0</div></div>
+  </div>
+  <div class="bar">
+    <div class="pills" role="tablist">
+      <button type="button" class="pill on" data-filter="all">All</button>
+      <button type="button" class="pill" data-filter="new">New</button>
+      <button type="button" class="pill" data-filter="done">Done</button>
+    </div>
+    <button type="button" class="btn" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
+  </div>
+  <p class="note" id="note" hidden></p>
+  <div class="list" id="list"></div>
+</main>
+
+<script>
+(function () {
+  var API = "https://ambrette-requests.5csw8mhymb.workers.dev/requests";
+  var KEY = "bo-requests-auth";
+  var gate = document.getElementById("gate"), app = document.getElementById("app");
+  var pw = document.getElementById("pw"), gateErr = document.getElementById("gate-err"), signin = document.getElementById("signin");
+  var listEl = document.getElementById("list"), note = document.getElementById("note");
+  var refreshBtn = document.getElementById("refresh");
+  var token = null, items = [], filter = "all";
+
+  function ss(get, val) { try { if (get) return sessionStorage.getItem(KEY); if (val == null) sessionStorage.removeItem(KEY); else sessionStorage.setItem(KEY, val); } catch (e) { return null; } }
+  function authHeaders() { return { "Authorization": "Bearer " + token }; }
+  function showGate(msg) { app.hidden = true; gate.hidden = false; gateErr.hidden = !msg; if (msg) gateErr.textContent = msg; }
+  function showApp() { gate.hidden = true; app.hidden = false; }
+
+  function load(silent) {
+    refreshBtn.classList.add("busy");
+    return fetch(API, { headers: authHeaders(), cache: "no-store" }).then(function (r) {
+      if (r.status === 401) { ss(false, null); token = null; showGate("Wrong password. Please try again."); return null; }
+      if (!r.ok) throw new Error("bad");
+      return r.json();
+    }).then(function (d) {
+      if (!d) return false;
+      items = Array.isArray(d.requests) ? d.requests : [];
+      note.hidden = true;
+      showApp(); render();
+      return true;
+    }).catch(function () {
+      if (!silent) { note.textContent = "Couldn't load requests. Tap Refresh to try again."; note.hidden = false; }
+      if (app.hidden) showGate("Couldn't connect. Please try again.");
+      return false;
+    }).then(function (v) { refreshBtn.classList.remove("busy"); return v; });
+  }
+
+  document.getElementById("gate-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = pw.value;
+    if (!v) return;
+    signin.disabled = true;
+    token = v;
+    load(true).then(function (ok) { signin.disabled = false; if (ok) { ss(false, v); pw.value = ""; } });
+  });
+  document.getElementById("signout").addEventListener("click", function () { ss(false, null); token = null; items = []; showGate(false); });
+  refreshBtn.addEventListener("click", function () { load(false); });
+  document.querySelectorAll(".pill").forEach(function (b) {
+    b.addEventListener("click", function () {
+      filter = b.dataset.filter;
+      document.querySelectorAll(".pill").forEach(function (x) { x.classList.toggle("on", x === b); });
+      render();
+    });
+  });
+
+  function relTime(iso) {
+    var t = new Date(iso).getTime();
+    if (!isFinite(t)) return "";
+    var s = Math.round((Date.now() - t) / 1000);
+    if (s < 60) return "Just now";
+    if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 86400) return Math.floor(s / 3600) + "h ago";
+    if (s < 7 * 86400) return Math.floor(s / 86400) + "d ago";
+    return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  function fmtTime(iso) { var d = new Date(iso); return isFinite(d.getTime()) ? d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function render() {
+    var open = items.filter(function (r) { return r.status !== "done"; }).length;
+    document.getElementById("c-open").textContent = open;
+    document.getElementById("c-done").textContent = items.length - open;
+    var shown = items.filter(function (r) { return filter === "all" || (filter === "done" ? r.status === "done" : r.status !== "done"); });
+    listEl.innerHTML = "";
+    if (!shown.length) {
+      listEl.appendChild(el("div", "empty", items.length ? "No requests in this view." : "No 10ml requests yet."));
+      return;
+    }
+    shown.forEach(function (r) {
+      var done = r.status === "done";
+      var card = el("article", "req" + (done ? " done" : ""));
+      var head = el("div", "req-head");
+      head.appendChild(el("div", "frag", r.fragrance));
+      var time = el("div", "time", relTime(r.createdAt)); time.title = fmtTime(r.createdAt);
+      head.appendChild(time);
+      card.appendChild(head);
+      var c = el("div", "contact");
+      c.appendChild(el("span", "", r.contact));
+      var copy = el("button", "copy", "Copy"); copy.type = "button";
+      copy.addEventListener("click", function () {
+        var ok = function () { copy.textContent = "Copied"; setTimeout(function () { copy.textContent = "Copy"; }, 1400); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.contact).then(ok, function () { fallbackCopy(r.contact); ok(); });
+        else { fallbackCopy(r.contact); ok(); }
+      });
+      c.appendChild(copy);
+      card.appendChild(c);
+      card.appendChild(el("span", "status " + (done ? "done" : "new"), done ? "Done" : "New"));
+      var actions = el("div", "actions");
+      var toggle = el("button", "btn", done ? "Reopen" : "Mark Done"); toggle.type = "button";
+      toggle.addEventListener("click", function () {
+        toggle.disabled = true;
+        fetch(API + "/" + encodeURIComponent(r.id), { method: "PATCH", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()), body: JSON.stringify({ status: done ? "new" : "done" }) })
+          .then(function (res) { if (res.status === 401) { ss(false, null); showGate("Session expired. Please sign in again."); return; } return load(false); })
+          .catch(function () { toggle.disabled = false; });
+      });
+      var del = el("button", "btn danger", "Delete"); del.type = "button";
+      del.addEventListener("click", function () {
+        if (!confirm("Delete this request?")) return;
+        del.disabled = true;
+        fetch(API + "/" + encodeURIComponent(r.id), { method: "DELETE", headers: authHeaders() })
+          .then(function (res) { if (res.status === 401) { ss(false, null); showGate("Session expired. Please sign in again."); return; } return load(false); })
+          .catch(function () { del.disabled = false; });
+      });
+      actions.appendChild(toggle); actions.appendChild(del);
+      card.appendChild(actions);
+      listEl.appendChild(card);
+    });
+  }
+  function fallbackCopy(text) { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); }
+
+  var saved = ss(true);
+  if (saved) { token = saved; load(true); } else { showGate(false); }
+})();
+</script>
+</body>
+</html>

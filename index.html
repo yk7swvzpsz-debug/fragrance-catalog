@@ -328,6 +328,11 @@ body.dark .pc-notes dd{color:#cfcfcf}
 .pc-scroll::-webkit-scrollbar{display:none}
 .pc-scroll.is-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
 .pc-track{position:relative;height:100%;display:flex;box-sizing:content-box;padding:0 calc(50% - var(--sw,160px) / 2)}
+/* Chrome drops a flex container's end padding from the scrollable width, so the last card could not scroll to center
+   (desktop arrows stopped at the 2nd-to-last item). A trailing spacer restores the missing end space. */
+.pc-track{padding-right:0}
+/* Percentage flex-basis resolves against the shrink-to-fit track, so use vw (= the full-width scroller). */
+.pc-track::after{content:"";flex:0 0 calc(50vw - var(--sw,160px) / 2);align-self:stretch;pointer-events:none}
 .pc-slot{perspective:1400px;position:relative;flex:0 0 var(--sw,320px);width:var(--sw,320px);height:100%;scroll-snap-align:center}
 .pc-slot>.pc-card{position:absolute;top:8px;left:50%;margin-left:calc(var(--cw) / -2);transition:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .pc-slot>.pc-card.is-center{cursor:default}
@@ -988,6 +993,90 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
   .a2hs-btn:active, .menu-btn:active, .ed-link:active, .flt-close:active, .fchip:active, .menu-item:active, .pc-btn:active,
   .size-opt:active, .search-clear:active, .flt-view:active, .flt-clear:active { transform: none; }
 }
+
+/* ===== Preview: matte black / obsidian segmented mode switcher ===== */
+.mode-switch { background: rgba(17, 17, 17, 0.06) !important; border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important; }
+body.dark .mode-switch { background: rgba(255, 255, 255, 0.08) !important; border-color: rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35) !important; }
+.mode-pill, body.dark .mode-pill { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+.mode-pill { color: #3a3a3c !important; }
+.mode-pill:hover { color: #111 !important; }
+body.dark .mode-pill { color: #c7c7cc !important; }
+body.dark .mode-pill:hover { color: #f5f5f7 !important; }
+.mode-pill.active, body.dark .mode-pill.active { text-shadow: none !important; }
+.mode-pill.active { color: #fff !important; }
+body.dark .mode-pill.active { color: #111 !important; }
+.mode-switch::before {
+  border: 1px solid rgba(0, 0, 0, 0.35) !important;
+  background: linear-gradient(180deg, #1c1c1e 0%, #111111 55%, #0d0d0d 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.14) !important;
+}
+.mode-switch::after { background: none !important; }
+body.dark .mode-switch::before {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  background: #f5f5f7 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+}
+.mode-pill:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.45) !important; outline-offset: 2px; }
+body.dark .mode-pill:focus-visible { outline-color: rgba(255, 255, 255, 0.6) !important; }
+
+/* ===== Preview: Request a 10ml ===== */
+.req10-row { display: none; justify-content: center; padding: 0 16px 16px; margin-top: -4px; }
+body.section-travel .req10-row { display: flex; }
+.req10-btn { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 500; letter-spacing: 0.01em; color: #1c1c1e;
+  padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.12); background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); transition: background .18s ease, border-color .18s ease, transform .12s ease; -webkit-tap-highlight-color: transparent; }
+.req10-btn:hover { background: #fff; border-color: rgba(0, 0, 0, 0.22); }
+.req10-btn:active { transform: scale(0.98); }
+.req10-btn svg { width: 15px; height: 15px; }
+body.dark .req10-btn { color: #f5f5f7; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
+body.dark .req10-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.28); }
+.req10-empty { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: #666; }
+.req10-empty p { margin: 0 0 10px; }
+body.dark .req10-empty { color: #aaa; }
+.req10-link { appearance: none; border: 0; background: none; font: inherit; font-size: 14px; color: #1c1c1e; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px; }
+body.dark .req10-link { color: #f5f5f7; }
+@media (max-width: 700px) { .req10-row { padding: 0 12px 14px; margin-top: -2px; } .req10-btn { font-size: 13px; padding: 7px 14px; } }
+
+.req10-modal { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .18s ease; }
+.req10-modal[hidden] { display: none; }
+.req10-modal.open { opacity: 1; }
+.req10-dialog { position: relative; width: 100%; max-width: 380px; box-sizing: border-box; border-radius: 20px; padding: 24px 22px 20px;
+  background: #fff; color: #111; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); transform: translateY(8px) scale(0.98); transition: transform .2s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
+.req10-modal.open .req10-dialog { transform: none; }
+body.dark .req10-dialog { background: #1c1c1e; color: #f5f5f7; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); }
+.req10-dialog h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.req10-sub { margin: 0 0 18px; font-size: 14px; line-height: 1.4; color: #6e6e73; }
+body.dark .req10-sub { color: #a1a1a6; }
+.req10-x { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(120, 120, 128, 0.12); color: #3a3a3c; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+body.dark .req10-x { background: rgba(120, 120, 128, 0.28); color: #f5f5f7; }
+.req10-field { display: block; margin-bottom: 12px; }
+.req10-field span { display: block; font-size: 12.5px; font-weight: 500; margin: 0 0 6px 2px; color: #3a3a3c; }
+body.dark .req10-field span { color: #d1d1d6; }
+.req10-field input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 11px 13px; border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.14); background: #fafafa; color: #111; outline: none; }
+.req10-field input:focus { border-color: #111; background: #fff; }
+body.dark .req10-field input { background: #2c2c2e; border-color: rgba(255, 255, 255, 0.14); color: #f5f5f7; }
+body.dark .req10-field input:focus { border-color: #f5f5f7; }
+.req10-hp { position: absolute !important; left: -10000px !important; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.req10-send { width: 100%; margin-top: 6px; appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600;
+  padding: 12px 16px; border-radius: 999px; background: #111; color: #fff; }
+.req10-send[disabled] { opacity: 0.55; cursor: default; }
+body.dark .req10-send { background: #f5f5f7; color: #111; }
+.req10-msg { margin: 10px 0 0; font-size: 13px; text-align: center; color: #c00; min-height: 0; }
+.req10-msg:empty { display: none; }
+.req10-success { text-align: center; padding: 10px 0 0; }
+.req10-success h3 { margin: 0 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #111; }
+body.dark .req10-success h3 { color: #f5f5f7; }
+.req10-success p { margin: 0 0 20px; font-size: 14.5px; line-height: 1.45; color: #6e6e73; }
+body.dark .req10-success p { color: #a1a1a6; }
+.req10-check { width: 56px; height: 56px; margin: 2px auto 14px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(17, 17, 17, 0.06); }
+body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08); }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1110,6 +1199,9 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
 <div class="brand-chip-row" id="brand-chip-row" hidden>
   <button type="button" class="brand-chip" id="brand-chip" aria-label="Clear brand filter"><span class="brand-chip-k">Brand:</span> <span id="brand-chip-label"></span><span class="brand-chip-x" aria-hidden="true">&times;</span></button>
   <button type="button" class="brand-chip-reset" id="brand-chip-reset">All Brands</button>
+</div>
+<div class="req10-row" id="req10-row">
+  <button type="button" class="req10-btn" data-req10-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Request a 10ml</button>
 </div>
 <div class="grid" id="grid"></div>
 
@@ -1588,7 +1680,12 @@ function render() {
       return;
     }
 
-    grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">Not found</div>';
+    if (currentSection === "travel") {
+      const q = (document.getElementById("search")?.value || "").trim();
+      grid.innerHTML = '<div class="req10-empty"><p>Not found</p>' + (q ? '<button type="button" class="req10-link" data-req10-open data-prefill="' + escAttr(q) + '">Request a 10ml</button>' : '') + '</div>';
+    } else {
+      grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">Not found</div>';
+    }
     if (typeof fltAfterRender === "function") fltAfterRender();
   layoutDuoCards();
     return;
@@ -1605,7 +1702,7 @@ function render() {
       const lazyT = index < 6 ? "" : ' loading="lazy" decoding="async"';
       const fallbackT = cardSrcT === fullSrcT ? "" : ' data-full="' + escAttr(fullSrcT) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-full\')"';
       const kind = [genderLabel(item.gender), item.concentration].filter(Boolean).join(" · ");
-      card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" src="' + escAttr(fullSrcT) + '" alt="' + escAttr(item.name) + '"' + lazyT + '></div></div>'
+      card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" crossorigin="anonymous" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" crossorigin="anonymous" src="' + escAttr(fullSrcT) + '" alt="' + escAttr(item.name) + '"' + lazyT + ' onerror="if(this.hasAttribute(\'crossorigin\')){this.removeAttribute(\'crossorigin\');this.src=this.getAttribute(\'src\')}"></div></div>'
         + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
         + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
       grid.appendChild(card);
@@ -1632,30 +1729,82 @@ function render() {
 }
 
 
-// 10ml Travel grid cards: size the atomizer from the bottle's visible glass height and put both glass bases on one line.
-// The photo stage is a tall rectangle on narrow phones (fixed 280px height, card-width wide), so percentage
-// positioning made the atomizer too tall and pushed it below the bottle base. Measuring the rendered bottle fixes every width.
-const DUO_ATOM_RATIO = 0.60;
-const DUO_ATOM_GEOM = { w: 745, h: 2189, top: 6, base: 2035, left: 69, right: 624 };
-const DUO_ALTHAIR_BOUNDS = { w: 812, h: 812, top: 26, bottom: 760, left: 203, right: 578 };
-function duoBottleBounds(img, item) {
-  if (item && typeof isAlthair === "function" && isAlthair(item)) return DUO_ALTHAIR_BOUNDS;
-  if (img._duoBounds) return img._duoBounds;
+// 10ml Travel: place the 10ml atomizer beside each bottle from the ACTUAL visible (alpha) bounds of both images,
+// so every bottle — current and future — gets the same gap and flush glass baseline as Parfums de Marly Percival / Althaïr.
+const DUO_ATOM_RATIO = 0.60;      // atomizer visible height relative to the bottle's visible height
+const DUO_GAP_RATIO = 0.07;       // visible gap (bottle right edge -> atomizer left edge) as a share of the stage width
+const DUO_MAX_PAIR = 0.92;        // the visible pair never takes more than this share of the stage width
+const DUO_ALPHA_MIN = 64;         // alpha above this counts as visible glass (ignores soft floor shadows, like the PDM reference)
+const duoBoundsCache = {};
+function duoAlphaBounds(img) {
+  if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+  const key = img.currentSrc || img.src;
+  if (duoBoundsCache[key]) return duoBoundsCache[key];
   try {
     const w = img.naturalWidth, h = img.naturalHeight;
-    if (!w || !h) return null;
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
     const ctx = cv.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(img, 0, 0);
     const d = ctx.getImageData(0, 0, w, h).data;
     let top = -1, bottom = -1, left = w, right = -1;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (d[(y * w + x) * 4 + 3] > 24) { if (top < 0) top = y; bottom = y; if (x < left) left = x; if (x > right) right = x; }
+      if (d[(y * w + x) * 4 + 3] > DUO_ALPHA_MIN) { if (top < 0) top = y; bottom = y; if (x < left) left = x; if (x > right) right = x; }
     }
     if (top < 0) return null;
-    img._duoBounds = { w: w, h: h, top: top, bottom: bottom + 1, left: left, right: right + 1 };
-    return img._duoBounds;
-  } catch (e) { return null; }
+    const b = { w: w, h: h, top: top, bottom: bottom + 1, left: left, right: right + 1 };
+    duoBoundsCache[key] = b;
+    return b;
+  } catch (e) { return null; } // tainted canvas (no CORS): fall back below
+}
+// Fallback when pixels can't be read: PDM-like centered bottle, atomizer geometry from the Segbeauty PNG.
+function duoFallbackBottle(img) { const w = img.naturalWidth || 1, h = img.naturalHeight || 1; return { w: w, h: h, top: h * 0.03, bottom: h * 0.94, left: w * 0.25, right: w * 0.72 }; }
+const DUO_ATOM_FALLBACK = { w: 745, h: 2189, top: 5, bottom: 2039, left: 68, right: 629 };
+// Core geometry. All inputs in the stage's own CSS pixels (bottle element box before any pair shift).
+// Returns the bottle shift, an optional uniform scale-down, and the atomizer element box.
+function duoCompute(stageW, bottleBox, imgW, imgH, bb, atomBox, ab) {
+  // object-fit: contain of the bottle image inside its element box
+  const s = Math.min(bottleBox.w / imgW, bottleBox.h / imgH);
+  const ox = bottleBox.x + (bottleBox.w - imgW * s) / 2;
+  const oy = bottleBox.y + (bottleBox.h - imgH * s) / 2;
+  const kx = imgW / bb.w, ky = imgH / bb.h;
+  let bL = ox + bb.left * kx * s, bR = ox + bb.right * kx * s;
+  let bT = oy + bb.top * ky * s, bB = oy + bb.bottom * ky * s;
+  const aVisW = ab.right - ab.left, aVisH = ab.bottom - ab.top;
+  let atomVisH = (bB - bT) * DUO_ATOM_RATIO;
+  let gap = stageW * DUO_GAP_RATIO;
+  let pairW = (bR - bL) + gap + atomVisH * aVisW / aVisH;
+  let k = 1;
+  if (pairW > stageW * DUO_MAX_PAIR) {
+    k = stageW * DUO_MAX_PAIR / pairW;
+    // scale the bottle about its visible bottom-center, the atomizer about its visible bottom-left
+    const cx = (bL + bR) / 2;
+    bL = cx + (bL - cx) * k; bR = cx + (bR - cx) * k;
+    bT = bB - (bB - bT) * k;
+    atomVisH *= k; gap *= k;
+  }
+  const atomScale = atomVisH / aVisH; // stage px per atomizer image px
+  const atomImgW = ab.w * atomScale, atomImgH = ab.h * atomScale;
+  const atomVisW = aVisW * atomScale;
+  const pairLeft0 = bL, pairRight0 = bR + gap + atomVisW;
+  const shift = stageW / 2 - (pairLeft0 + pairRight0) / 2;
+  const atomVisLeft = bR + shift + gap;
+  return {
+    k: k, shift: shift, bottleCx: (bL + bR) / 2, bottleBottom: bB,
+    atomLeft: atomVisLeft - ab.left * atomScale,
+    atomTop: bB - ab.bottom * atomScale,
+    atomW: atomImgW, atomH: atomImgH
+  };
+}
+function duoBottleBox(bottle, stage) {
+  // element box relative to the stage, without the pair transform
+  const prev = bottle.style.transform;
+  bottle.style.transform = "";
+  const sr = stage.getBoundingClientRect(), br = bottle.getBoundingClientRect();
+  bottle.style.transform = prev;
+  const cs = getComputedStyle(bottle);
+  const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+  const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+  return { sr: sr, x: br.left - sr.left + pl, y: br.top - sr.top + pt, w: br.width - pl - pr, h: br.height - pt - pb };
 }
 function layoutDuoCard(duo) {
   const stage = duo.querySelector(".duo-stage");
@@ -1667,37 +1816,24 @@ function layoutDuoCard(duo) {
     if (!atom._duoWait) { atom._duoWait = true; atom.addEventListener("load", function () { layoutDuoCard(duo); }); }
     return;
   }
-  const cardEl = duo.closest(".card");
-  const item = cardEl ? cardEl._item : null;
-  bottle.style.transform = "";
-  const sr = stage.getBoundingClientRect();
-  const br = bottle.getBoundingClientRect();
-  if (!sr.width || !br.width || !br.height) return;
-  const nw = bottle.naturalWidth, nh = bottle.naturalHeight;
-  let b = duoBottleBounds(bottle, item);
-  if (!b) b = { w: nw, h: nh, top: nh * 0.04, bottom: nh * 0.94, left: nw * 0.25, right: nw * 0.72 };
-  const kx = nw / b.w, ky = nh / b.h;
-  const s = Math.min(br.width / nw, br.height / nh);
-  const ox = br.left + (br.width - nw * s) / 2;
-  const oy = br.top + (br.height - nh * s) / 2;
-  const bottleTop = oy + b.top * ky * s;
-  const bottleBottom = oy + b.bottom * ky * s;
-  const bottleLeft = ox + b.left * kx * s;
-  const bottleRight = ox + b.right * kx * s;
-  const bottleH = bottleBottom - bottleTop;
-  const bottleW = bottleRight - bottleLeft;
-  const G = DUO_ATOM_GEOM;
-  const glassH = bottleH * DUO_ATOM_RATIO;
-  const atomImgH = glassH * G.h / (G.base - G.top);
-  const atomImgW = atomImgH * G.w / G.h;
-  const atomGlassW = atomImgW * (G.right - G.left) / G.w;
-  const gap = bottleW * 0.14;
-  const shift = sr.left + sr.width / 2 - (bottleLeft + bottleRight + gap + atomGlassW) / 2;
-  bottle.style.transform = "translateX(" + shift.toFixed(1) + "px)";
-  atom.style.setProperty("height", atomImgH.toFixed(1) + "px", "important");
-  atom.style.setProperty("width", atomImgW.toFixed(1) + "px", "important");
-  atom.style.top = (bottleBottom - atomImgH * G.base / G.h - sr.top).toFixed(1) + "px";
-  atom.style.left = (bottleRight + shift + gap - atomImgW * G.left / G.w - sr.left).toFixed(1) + "px";
+  const box = duoBottleBox(bottle, stage);
+  if (!box.sr.width || !box.w || !box.h) return;
+  const bb = duoAlphaBounds(bottle) || duoFallbackBottle(bottle);
+  const ab = duoAlphaBounds(atom) || DUO_ATOM_FALLBACK;
+  const g = duoCompute(box.sr.width, box, bottle.naturalWidth, bottle.naturalHeight, bb, null, ab);
+  if (g.k < 1) {
+    const sr = box.sr, br = bottle.getBoundingClientRect();
+    // transform-origin at the bottle's visible bottom-center (element coordinates)
+    bottle.style.transformOrigin = (g.bottleCx - (br.left - sr.left)).toFixed(1) + "px " + (g.bottleBottom - (br.top - sr.top)).toFixed(1) + "px";
+    bottle.style.transform = "translateX(" + g.shift.toFixed(1) + "px) scale(" + g.k.toFixed(4) + ")";
+  } else {
+    bottle.style.transformOrigin = "";
+    bottle.style.transform = "translateX(" + g.shift.toFixed(1) + "px)";
+  }
+  atom.style.setProperty("height", g.atomH.toFixed(1) + "px", "important");
+  atom.style.setProperty("width", g.atomW.toFixed(1) + "px", "important");
+  atom.style.top = g.atomTop.toFixed(1) + "px";
+  atom.style.left = g.atomLeft.toFixed(1) + "px";
   atom.style.bottom = "auto";
 }
 function layoutDuoCards() {
@@ -1782,8 +1918,8 @@ const pcCarousel = (function () {
     const c = el("div", "pc-card");
     c.setAttribute("aria-hidden", "true");
     const photo = el("div", "pc-photo", c);
-    const img = el("img", "", photo); img.alt = ""; img.draggable = false; img.decoding = "async";
-    const atom = el("img", "pc-atom", photo); atom.alt = ""; atom.draggable = false; atom.decoding = "async"; atom.setAttribute("src", "images/atomizer-10ml.png");
+    const img = el("img", "", photo); img.alt = ""; img.draggable = false; img.decoding = "async"; img.crossOrigin = "anonymous";
+    const atom = el("img", "pc-atom", photo); atom.alt = ""; atom.draggable = false; atom.decoding = "async"; atom.crossOrigin = "anonymous"; atom.setAttribute("src", "images/atomizer-10ml.png");
     const sold = el("div", "modal-sold", photo); sold.textContent = "SOLD";
     const badge = el("span", "pc-badge", photo); badge.textContent = "Special Request";
     const info = el("div", "pc-info", c);
@@ -1806,6 +1942,7 @@ const pcCarousel = (function () {
       if (card.item && img.getAttribute("src") !== card.item.img && img.getAttribute("src") !== cardImageUrl(card.item.img)) img.setAttribute("src", card.item.img);
     });
     img.addEventListener("load", function () { if (card.sizeMode === "10ml") layoutAtomizer(card); });
+    img.addEventListener("error", function () { if (img.hasAttribute("crossorigin")) { img.removeAttribute("crossorigin"); const cur = img.getAttribute("src"); if (cur) img.setAttribute("src", cur); } });
     return card;
   }
 
@@ -1840,44 +1977,30 @@ const pcCarousel = (function () {
   }
   function layoutAtomizer(card) {
     const photo = card.photo, img = card.img, atom = card.atom;
+    if (!card.item || !card.item.travel) return; // atomizer only for 10ml Travel items
     const pw = photo.clientWidth, ph = photo.clientHeight;
     if (!pw || !ph) return;
+    if (!img.complete || !img.naturalWidth || !atom.complete || !atom.naturalWidth) return; // the load listeners re-run this
     const cs = getComputedStyle(img);
     const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
     const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
-    const cw = img.clientWidth - pl - pr, ch = img.clientHeight - pt - pb;
-    let b = isAlthair(card.item) ? ALTHAIR_BOUNDS : bottleBounds(img);
-    let bottleH, bottleBottom, bottleLeft, unit; // Shopify image pixels can't be read cross-origin
-    if (b && cw > 0 && ch > 0) {
-      const s = Math.min(cw / b.w, ch / b.h);
-      const ox = img.offsetLeft + pl + (cw - b.w * s) / 2;
-      const oy = img.offsetTop + pt + (ch - b.h * s) / 2;
-      bottleH = (b.bottom - b.top) * s;
-      bottleBottom = oy + b.bottom * s;
-      bottleLeft = ox + b.left * s;
-      unit = bottleH;
+    const box = { x: img.offsetLeft + pl, y: img.offsetTop + pt, w: img.clientWidth - pl - pr, h: img.clientHeight - pt - pb };
+    if (!(box.w > 0 && box.h > 0)) return;
+    const bb = duoAlphaBounds(img) || duoFallbackBottle(img);
+    const ab = duoAlphaBounds(atom) || DUO_ATOM_FALLBACK;
+    const g = duoCompute(pw, box, img.naturalWidth, img.naturalHeight, bb, null, ab);
+    if (g.k < 1) {
+      img.style.transformOrigin = (g.bottleCx - img.offsetLeft).toFixed(1) + "px " + (g.bottleBottom - img.offsetTop).toFixed(1) + "px";
+      img.style.transform = "translateX(" + g.shift.toFixed(1) + "px) scale(" + g.k.toFixed(4) + ")";
     } else {
-      bottleH = ph * 0.66; bottleBottom = ph * 0.86; bottleLeft = pw * 0.33; unit = bottleH;
+      img.style.transformOrigin = "";
+      img.style.transform = "translateX(" + g.shift.toFixed(1) + "px)";
     }
-    const atomH = bottleH * ATOMIZER_RATIO;
-    const ratio = (atom.naturalWidth && atom.naturalHeight) ? atom.naturalWidth / atom.naturalHeight : 0.15;
-    const atomW = atomH * ratio;
-    const bottleW = b ? (b.right - b.left) * (bottleH / Math.max(1, b.bottom - b.top)) : bottleH * 0.51;
-    const gap = bottleW * 0.15; // crisp, even breathing room
-    // atomizer PNG geometry (745x2189): glass top 6, glass base 2035, glass left 69, glass right 624
-    const AW = 745, AH = 2189, A_TOP = 6, A_BASE = 2035, A_LEFT = 69, A_RIGHT = 624;
-    const atomImgH = atomH * AH / (A_BASE - A_TOP);
-    const atomImgW = atomImgH * AW / AH;
-    const atomGlassW = atomImgW * (A_RIGHT - A_LEFT) / AW;
-    const bottleRight = bottleLeft + bottleW;
-    // bottle on the LEFT, atomizer on the RIGHT; shift bottle so the pair is centered
-    const shift = pw / 2 - (bottleLeft + bottleRight + gap + atomGlassW) / 2;
-    img.style.transform = "translateX(" + shift.toFixed(1) + "px)";
-    atom.style.height = atomImgH.toFixed(1) + "px";
-    atom.style.width = atomImgW.toFixed(1) + "px";
-    // glass base of the atomizer on the same line as the glass base of the bottle
-    atom.style.top = (bottleBottom - atomImgH * A_BASE / AH).toFixed(1) + "px";
-    atom.style.left = (bottleRight + shift + gap - atomImgW * A_LEFT / AW).toFixed(1) + "px";
+    atom.style.height = g.atomH.toFixed(1) + "px";
+    atom.style.width = g.atomW.toFixed(1) + "px";
+    // visible base of the atomizer on the same line as the visible base of the bottle
+    atom.style.top = g.atomTop.toFixed(1) + "px";
+    atom.style.left = g.atomLeft.toFixed(1) + "px";
   }
   function applySizeMode(card) {
     const item = card.item;
@@ -3490,6 +3613,84 @@ function closeAddToHome() {
     btn.blur();
   });
   queue();
+})();
+</script>
+<div class="req10-modal" id="req10-modal" hidden>
+  <div class="req10-dialog" role="dialog" aria-modal="true" aria-labelledby="req10-title">
+    <button type="button" class="req10-x" id="req10-close" aria-label="Close">&times;</button>
+    <div id="req10-form-wrap">
+      <h2 id="req10-title">Request a 10ml</h2>
+      <p class="req10-sub">Looking for a scent not listed yet? Drop it below.</p>
+      <form id="req10-form" novalidate>
+        <label class="req10-field"><span>Fragrance</span><input type="text" id="req10-fragrance" name="fragrance" maxlength="140" placeholder="e.g. Creed Aventus, YSL Tuxedo" required autocomplete="off"></label>
+        <label class="req10-field"><span>How to reach you</span><input type="text" id="req10-contact" name="contact" maxlength="140" placeholder="Phone number or Instagram @" required autocomplete="off"></label>
+        <div class="req10-hp" aria-hidden="true"><label>Website<input type="text" id="req10-website" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button type="submit" class="req10-send" id="req10-send">Send Request</button>
+        <p class="req10-msg" id="req10-msg" role="alert"></p>
+      </form>
+    </div>
+    <div class="req10-success" id="req10-success" hidden>
+      <div class="req10-check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Thank you for your request!</h3>
+      <p>We'll notify you if we're able to get it for you.</p>
+      <button type="button" class="req10-send" id="req10-done">Done</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var API = "https://ambrette-requests.5csw8mhymb.workers.dev/requests";
+  var modal = document.getElementById("req10-modal");
+  var form = document.getElementById("req10-form");
+  var sendBtn = document.getElementById("req10-send");
+  var msg = document.getElementById("req10-msg");
+  var formWrap = document.getElementById("req10-form-wrap");
+  var success = document.getElementById("req10-success");
+  var frag = document.getElementById("req10-fragrance");
+  var contact = document.getElementById("req10-contact");
+  var lastFocus = null;
+  function openReq(prefill) {
+    lastFocus = document.activeElement;
+    form.reset();
+    msg.textContent = "";
+    formWrap.hidden = false;
+    success.hidden = true;
+    sendBtn.disabled = false;
+    if (prefill) frag.value = prefill;
+    modal.hidden = false;
+    requestAnimationFrame(function () { modal.classList.add("open"); });
+    setTimeout(function () { frag.focus({ preventScroll: true }); }, 60);
+  }
+  function closeReq() {
+    modal.classList.remove("open");
+    setTimeout(function () { modal.hidden = true; }, 180);
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-req10-open]");
+    if (t) { e.preventDefault(); openReq(t.getAttribute("data-prefill") || ""); }
+  });
+  document.getElementById("req10-close").addEventListener("click", closeReq);
+  document.getElementById("req10-done").addEventListener("click", closeReq);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeReq(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeReq(); });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = frag.value.trim(), c = contact.value.trim();
+    if (!f || !c) { msg.textContent = "Please fill in both fields."; (f ? contact : frag).focus(); return; }
+    msg.textContent = "";
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending…";
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fragrance: f, contact: c, website: document.getElementById("req10-website").value }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok && d && d.ok, status: r.status }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error("bad");
+        formWrap.hidden = true;
+        success.hidden = false;
+      })
+      .catch(function () { msg.textContent = "Something went wrong. Please try again."; })
+      .then(function () { sendBtn.disabled = false; sendBtn.textContent = "Send Request"; });
+  });
 })();
 </script>
 </body>

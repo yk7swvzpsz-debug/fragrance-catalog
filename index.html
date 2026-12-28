@@ -801,7 +801,7 @@ body.dark .mode-pill:hover { color: #fff; }
 @media (max-width: 700px) { header { padding-bottom: 16px; } }
 
 .editorial-nav { margin-top: 0; }
-body.section-travel .ed-sold, body.section-travel .menu-sold { display: none !important; }
+body.section-travel .ed-sold, body.section-travel .ed-special, body.section-travel .menu-sold { display: none !important; }
 
 .a2hs-btn { appearance: none; -webkit-appearance: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   color: #1c1c1e; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
@@ -1346,7 +1346,8 @@ body.dark .bag-checkout { background: #f5f5f7; color: #111; }
 .bag-err { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: #c00; text-align: center; }
 .bag-err[hidden] { display: none; }
 .bag-foot[hidden] { display: none; }
-.bag-drawer .bag-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+/* Preview only: keep the Checkout button clear of the PREVIEW ONLY banner. */
+#pv-banner ~ .bag-drawer .bag-foot, .bag-drawer .bag-foot { padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
 
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
@@ -1396,12 +1397,16 @@ body.dark .cartbar .cb-count { background: rgba(17, 17, 17, 0.12); }
 body.has-cart { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 760px) { body.has-cart .to-top { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } }
+/* Preview only: lift the pill (and back-to-top) above the PREVIEW ONLY banner. Live has no banner, so the pill stays at bottom: 0. */
+body:has(#pv-banner) .cartbar { bottom: 40px; padding-bottom: 10px; }
+body:has(#pv-banner).has-cart { padding-bottom: 124px; }
+body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
 /* Desktop (> 768px): floating View bag pill replaces the right-side mini-cart rail. Mobile (<= 768px) stays the full-width bottom pill. */
 @media (min-width: 769px) {
   .cartbar {
     left: 50%;
     right: auto;
-    bottom: 24px;
+    bottom: 20px;
     width: min(400px, calc(100vw - 48px));
     padding: 0;
     background: transparent;
@@ -1412,6 +1417,9 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
   .cartbar button { width: 100%; max-width: 400px; min-height: 52px; }
   body.has-cart { padding-bottom: 96px; }
   body.has-cart .to-top { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  /* Preview only: sit above the PREVIEW ONLY banner. Live has no banner, so bottom stays 20px. */
+  body:has(#pv-banner) .cartbar { bottom: 52px; padding-bottom: 0; }
+  body:has(#pv-banner).has-cart { padding-bottom: 120px; }
   body:has(#bag-drawer.open) .cartbar,
   body:has(#bag-drawer.open) .cartbar.show {
     transform: translate(-50%, calc(100% + 36px));
@@ -1747,6 +1755,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 <meta name="apple-mobile-web-app-title" content="Fragrances">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fragrance Catalog</title>
+<meta name="robots" content="noindex,nofollow">
 
 <div class="bag-backdrop" id="bag-backdrop"></div>
 <aside class="bag-drawer" id="bag-drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title" aria-hidden="true">
@@ -1796,6 +1805,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   </div>
   <div class="rail-list" id="rail-list"></div>
 </aside>
+<div id="pv-banner" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483647;background:#d10;color:#fff;font:700 12px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;letter-spacing:1px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap">PREVIEW ONLY — NOT LIVE</div>
 </head>
 <body>
 <script>
@@ -1885,6 +1895,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
         <div class="brand-mega-cols" id="brand-mega-cols"></div>
       </div>
     </div>
+    <button type="button" class="ed-link ed-special" data-section="special">Special Request</button>
     <button type="button" class="ed-link ed-sold" data-section="sold">Sold</button>
   </div>
 </nav>
@@ -1942,9 +1953,9 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 <footer class="site-footer">
   <p>Independent hand-decanted fragrance samples from authentic retail bottles. Not affiliated with or endorsed by any brand.</p>
   <nav aria-label="Legal">
-    <a href="/terms/">Terms</a>
+    <a href="./terms/">Terms</a>
     <span aria-hidden="true">·</span>
-    <a href="/privacy/">Privacy</a>
+    <a href="./privacy/">Privacy</a>
   </nav>
 </footer>
 
@@ -2815,7 +2826,7 @@ function getFiltered() {
     if (hideSold && item.qty === 0) return false;
     const matchesFilter = filter === "sold" ? item.qty === 0 : true;
     const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
-    const matchesUpon = sortBy !== "upon-request" || item.uponRequest;
+    const matchesUpon = (currentSection === "special") ? (!!item.uponRequest && item.qty > 0) : (sortBy !== "upon-request" || item.uponRequest);
     return matchesFilter && matchesSearch && matchesUpon && fltMatches(item);
   });
   if (sortBy === "price-asc") result.sort((a, b) => (a.sale || a.retail || 9999) - (b.sale || b.retail || 9999));
@@ -3885,14 +3896,15 @@ function syncSectionUI() {
   document.body.classList.toggle("section-travel", currentSection === "travel");
   document.documentElement.dataset.tab = currentSection === "travel" ? "travel" : "full";
   document.body.classList.toggle("section-sold", currentSection === "sold");
-  document.body.classList.toggle("section-full", currentSection === "full");
+  document.body.classList.toggle("section-special", currentSection === "special");
+  document.body.classList.toggle("section-full", currentSection === "full" || currentSection === "special");
   const mode = currentSection === "travel" ? "travel" : "full";
   document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
     const on = b.dataset.mode === mode;
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  const genderActive = currentSection !== "sold" && fltGenders.length <= 1;
+  const genderActive = currentSection !== "sold" && currentSection !== "special" && fltGenders.length <= 1;
   document.querySelectorAll(".ed-link[data-gender]").forEach(function (b) {
     b.classList.toggle("active", genderActive && b.dataset.gender === currentFilter);
   });
@@ -3900,16 +3912,17 @@ function syncSectionUI() {
     b.classList.toggle("active", b.dataset.section === currentSection);
   });
   const brandTrig = document.getElementById("brand-trigger");
-  if (brandTrig) brandTrig.classList.toggle("active", currentSection !== "sold" && !!brandFilter);
+  const nonSpecial = currentSection !== "sold" && currentSection !== "special";
+  if (brandTrig) brandTrig.classList.toggle("active", nonSpecial && !!brandFilter);
   document.querySelectorAll(".menu-brands-toggle").forEach(function (b) {
-    b.classList.toggle("active", currentSection !== "sold" && !!brandFilter);
+    b.classList.toggle("active", nonSpecial && !!brandFilter);
   });
   document.querySelectorAll("[data-brand]").forEach(function (b) {
-    b.classList.toggle("active", currentSection !== "sold" && (b.dataset.brand || "") === brandFilter);
+    b.classList.toggle("active", nonSpecial && (b.dataset.brand || "") === brandFilter);
   });
   const chipRow = document.getElementById("brand-chip-row");
   if (chipRow) {
-    const show = currentSection !== "sold" && !!brandFilter;
+    const show = nonSpecial && !!brandFilter;
     chipRow.hidden = !show;
     const lab = document.getElementById("brand-chip-label");
     if (lab) lab.textContent = brandFilter;
@@ -3945,7 +3958,7 @@ function setSection(section, opts) {
   document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
     tab.classList.toggle("active", tab.dataset.filter === currentFilter);
   });
-  saveActiveTab(section === "travel" ? "travel" : currentFilter);
+  saveActiveTab(section === "travel" ? "travel" : (section === "special" ? "special" : currentFilter));
   syncSectionUI();
   render();
   if (opts.scrollTop !== false && !document.body.classList.contains("modal-open")) window.scrollTo(0, 0);
@@ -3966,6 +3979,7 @@ function setSection(section, opts) {
   if (!saved) saved = "travel";
   if (saved === "travel") { currentSection = "travel"; currentFilter = "all"; }
   else if (saved === "sold") { currentSection = "sold"; }
+  else if (saved === "special") { currentSection = "special"; }
   else if (saved === "men" || saved === "women" || saved === "unisex") { currentSection = "full"; currentFilter = saved; fltGenders = [saved]; }
   else { currentSection = "full"; }
   syncSectionUI();
@@ -4198,7 +4212,7 @@ document.querySelectorAll(".tab").forEach(tab => {
 (function () {
   const modeOf = function () { return currentSection === "travel" ? "travel" : "full"; };
   function setGender(g) {
-    if (currentSection === "sold") currentSection = "full";
+    if (currentSection === "sold" || currentSection === "special") currentSection = "full";
     fltGenders = (g === "men" || g === "women" || g === "unisex") ? [g] : [];
     currentFilter = g;
     saveActiveTab(currentSection === "travel" ? "travel" : currentFilter);
@@ -4215,7 +4229,7 @@ document.querySelectorAll(".tab").forEach(tab => {
   });
   document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
     b.addEventListener("click", function () {
-      if (modeOf() === b.dataset.mode && currentSection !== "sold") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      if (modeOf() === b.dataset.mode && currentSection !== "sold" && currentSection !== "special") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       setSection(b.dataset.mode);
     });
   });
@@ -4236,7 +4250,7 @@ document.querySelectorAll(".tab").forEach(tab => {
 
 // ===== Preview v7: utility row, Filter drawer, expandable search =====
 
-function fltModeKey() { return currentSection === "travel" ? "travel" : (currentSection === "sold" ? "sold" : "full"); }
+function fltModeKey() { return currentSection === "travel" ? "travel" : (currentSection === "sold" ? "sold" : (currentSection === "special" ? "special" : "full")); }
 function fltPriceOf(item) {
   if (item.travel) return item.travelPrice || 0;
   return item.sale || item.retail || 0;
@@ -4252,6 +4266,7 @@ function fltBaseItems() {
   return inventory.filter(function (it) {
     if (hideSold && it.qty === 0) return false;
     if (currentSection === "sold") return it.qty === 0;
+    if (currentSection === "special") return !!it.uponRequest && it.qty > 0;
     return true;
   });
 }
@@ -4411,6 +4426,7 @@ function closeFilterDrawer() {
   d.setAttribute("aria-hidden", "true");
   document.body.classList.remove("menu-open");
 }
+
 
 // Mobile filter drawer is a left drawer: swipe left to dismiss.
 (function () {

@@ -695,6 +695,10 @@ body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102,
 .duo .duo-bottle { left: -5.90%; }
 .duo .duo-atom { left: 70.13%; top: 34.67%; bottom: auto; height: 63.39% !important; width: auto !important; }
 
+/* 10ml card: atomizer size + glass-base alignment are computed from the bottle's visible glass bounds (layoutDuoCards). */
+.duo .duo-bottle, .duo .duo-atom { aspect-ratio: auto !important; }
+.duo .duo-atom { bottom: auto; }
+
 /* ===== Preview v5: glossy liquid-glass 2-pill mode switcher + dynamic editorial nav ===== */
 .tabs, .travel-banner { display: none !important; }
 .mode-switch-row { display: flex; justify-content: center; padding: 2px 16px 18px; }
@@ -1092,7 +1096,6 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
   </div>
     </div>
   </div>
-  <div class="util-center" id="util-count" aria-live="polite"></div>
   <div class="util-right">
     <label class="sort-text"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
     <option value="default">Featured</option>
@@ -1587,6 +1590,7 @@ function render() {
 
     grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">Not found</div>';
     if (typeof fltAfterRender === "function") fltAfterRender();
+  layoutDuoCards();
     return;
   }
   renderedList = filtered.slice();
@@ -1624,7 +1628,83 @@ function render() {
     grid.appendChild(card);
   });
   if (typeof fltAfterRender === "function") fltAfterRender();
+  layoutDuoCards();
 }
+
+
+// 10ml Travel grid cards: size the atomizer from the bottle's visible glass height and put both glass bases on one line.
+// The photo stage is a tall rectangle on narrow phones (fixed 280px height, card-width wide), so percentage
+// positioning made the atomizer too tall and pushed it below the bottle base. Measuring the rendered bottle fixes every width.
+const DUO_ATOM_RATIO = 0.60;
+const DUO_ATOM_GEOM = { w: 745, h: 2189, top: 6, base: 2035, left: 69, right: 624 };
+const DUO_ALTHAIR_BOUNDS = { w: 812, h: 812, top: 26, bottom: 760, left: 203, right: 578 };
+function duoBottleBounds(img, item) {
+  if (item && typeof isAlthair === "function" && isAlthair(item)) return DUO_ALTHAIR_BOUNDS;
+  if (img._duoBounds) return img._duoBounds;
+  try {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return null;
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    let top = -1, bottom = -1, left = w, right = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (d[(y * w + x) * 4 + 3] > 24) { if (top < 0) top = y; bottom = y; if (x < left) left = x; if (x > right) right = x; }
+    }
+    if (top < 0) return null;
+    img._duoBounds = { w: w, h: h, top: top, bottom: bottom + 1, left: left, right: right + 1 };
+    return img._duoBounds;
+  } catch (e) { return null; }
+}
+function layoutDuoCard(duo) {
+  const stage = duo.querySelector(".duo-stage");
+  const bottle = duo.querySelector(".duo-bottle");
+  const atom = duo.querySelector(".duo-atom");
+  if (!stage || !bottle || !atom) return;
+  if (!bottle.complete || !bottle.naturalWidth || !atom.complete || !atom.naturalWidth) {
+    if (!bottle._duoWait) { bottle._duoWait = true; bottle.addEventListener("load", function () { layoutDuoCard(duo); }); }
+    if (!atom._duoWait) { atom._duoWait = true; atom.addEventListener("load", function () { layoutDuoCard(duo); }); }
+    return;
+  }
+  const cardEl = duo.closest(".card");
+  const item = cardEl ? cardEl._item : null;
+  bottle.style.transform = "";
+  const sr = stage.getBoundingClientRect();
+  const br = bottle.getBoundingClientRect();
+  if (!sr.width || !br.width || !br.height) return;
+  const nw = bottle.naturalWidth, nh = bottle.naturalHeight;
+  let b = duoBottleBounds(bottle, item);
+  if (!b) b = { w: nw, h: nh, top: nh * 0.04, bottom: nh * 0.94, left: nw * 0.25, right: nw * 0.72 };
+  const kx = nw / b.w, ky = nh / b.h;
+  const s = Math.min(br.width / nw, br.height / nh);
+  const ox = br.left + (br.width - nw * s) / 2;
+  const oy = br.top + (br.height - nh * s) / 2;
+  const bottleTop = oy + b.top * ky * s;
+  const bottleBottom = oy + b.bottom * ky * s;
+  const bottleLeft = ox + b.left * kx * s;
+  const bottleRight = ox + b.right * kx * s;
+  const bottleH = bottleBottom - bottleTop;
+  const bottleW = bottleRight - bottleLeft;
+  const G = DUO_ATOM_GEOM;
+  const glassH = bottleH * DUO_ATOM_RATIO;
+  const atomImgH = glassH * G.h / (G.base - G.top);
+  const atomImgW = atomImgH * G.w / G.h;
+  const atomGlassW = atomImgW * (G.right - G.left) / G.w;
+  const gap = bottleW * 0.14;
+  const shift = sr.left + sr.width / 2 - (bottleLeft + bottleRight + gap + atomGlassW) / 2;
+  bottle.style.transform = "translateX(" + shift.toFixed(1) + "px)";
+  atom.style.setProperty("height", atomImgH.toFixed(1) + "px", "important");
+  atom.style.setProperty("width", atomImgW.toFixed(1) + "px", "important");
+  atom.style.top = (bottleBottom - atomImgH * G.base / G.h - sr.top).toFixed(1) + "px";
+  atom.style.left = (bottleRight + shift + gap - atomImgW * G.left / G.w - sr.left).toFixed(1) + "px";
+  atom.style.bottom = "auto";
+}
+function layoutDuoCards() {
+  document.querySelectorAll("#grid .duo").forEach(layoutDuoCard);
+}
+window.addEventListener("resize", function () { layoutDuoCards(); });
+window.addEventListener("load", function () { layoutDuoCards(); });
 
 let currentIndex = -1;
 let renderedList = [];
@@ -1730,7 +1810,7 @@ const pcCarousel = (function () {
   }
 
   // Althair example: size toggle (Full Bottle / 10ml Glass Spray) inside the pop-up.
-  const ATOMIZER_RATIO = 0.65; // atomizer glass height relative to the bottle glass height
+  const ATOMIZER_RATIO = 0.60; // atomizer glass height relative to the bottle glass height
   // Visible bottle bounds inside the Althair image (812x812, measured from its alpha channel).
   const ALTHAIR_BOUNDS = { w: 812, h: 812, top: 26, bottom: 760, left: 203, right: 578 }; // glass body only; bottom = glass base, excluding the soft floor shadow // atomizer height relative to the full bottle's visible height
   function bottleBounds(img) {
@@ -1784,8 +1864,8 @@ const pcCarousel = (function () {
     const atomW = atomH * ratio;
     const bottleW = b ? (b.right - b.left) * (bottleH / Math.max(1, b.bottom - b.top)) : bottleH * 0.51;
     const gap = bottleW * 0.15; // crisp, even breathing room
-    // atomizer PNG geometry (495x2189): glass top 6, glass base 2035, glass left 72, glass right 372
-    const AW = 495, AH = 2189, A_TOP = 6, A_BASE = 2035, A_LEFT = 72, A_RIGHT = 372;
+    // atomizer PNG geometry (745x2189): glass top 6, glass base 2035, glass left 69, glass right 624
+    const AW = 745, AH = 2189, A_TOP = 6, A_BASE = 2035, A_LEFT = 69, A_RIGHT = 624;
     const atomImgH = atomH * AH / (A_BASE - A_TOP);
     const atomImgW = atomImgH * AW / AH;
     const atomGlassW = atomImgW * (A_RIGHT - A_LEFT) / AW;
@@ -3001,14 +3081,10 @@ function fltMatches(item, skip) {
   if (skip !== "gender" && fltGenders.length && fltGenders.indexOf(String(item.gender || "").toLowerCase()) === -1) return false;
   if (skip !== "brand" && fltBrands.length && !fltBrands.some(function (b) { return b.toLowerCase() === String(item.brand || "").trim().toLowerCase(); })) return false;
   if (skip !== "conc" && fltConc.length && fltConc.indexOf(fltNormConc(item.concentration)) === -1) return false;
-  if (skip !== "price" && fltPriceActive()) {
-    const p = fltPriceOf(item);
-    if (p < fltPrice.min || p > fltPrice.max) return false;
-  }
   return true;
 }
 function fltActiveCount() {
-  return fltBrands.length + fltConc.length + (fltPriceActive() ? 1 : 0);
+  return fltBrands.length + fltConc.length;
 }
 function fltMoney(n) { return "$" + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0); }
 function fltEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -3049,19 +3125,6 @@ function fltRenderDrawer() {
   const base = fltBaseItems();
   const countWhere = function (skip, pred) { return base.filter(function (it) { return fltMatches(it, skip) && pred(it); }).length; };
 
-  // Price
-  const b = fltPriceBounds();
-  const pmin = fltPrice ? fltPrice.min : b.lo, pmax = fltPrice ? fltPrice.max : b.hi;
-  const span = Math.max(1, b.hi - b.lo);
-  const lp = ((pmin - b.lo) / span) * 100, rp = ((pmax - b.lo) / span) * 100;
-  const p = '<section class="flt-sec' + (collapsed.price ? " collapsed" : "") + '" data-sec="price">' + fltSectionHead("price", "Price")
-    + '<div class="flt-sec-body"><div class="flt-meta"><span>The highest price is ' + fltMoney(b.hi) + '</span><button type="button" class="flt-reset" data-reset="price">Reset</button></div>'
-    + '<div class="flt-price-vals"><span id="flt-pmin">' + fltMoney(pmin) + '</span><span id="flt-pmax">' + fltMoney(pmax) + '</span></div>'
-    + '<div class="flt-range"><div class="flt-range-track"></div><div class="flt-range-fill" id="flt-fill" style="left:calc(' + lp + '% - 9px + ' + (lp / 100 * 18) + 'px);right:calc(' + (100 - rp) + '% - 9px + ' + ((100 - rp) / 100 * 18) + 'px)"></div>'
-    + '<input type="range" id="flt-rmin" min="' + b.lo + '" max="' + b.hi + '" step="1" value="' + pmin + '" aria-label="Minimum price">'
-    + '<input type="range" id="flt-rmax" min="' + b.lo + '" max="' + b.hi + '" step="1" value="' + pmax + '" aria-label="Maximum price"></div>'
-    + '</div></section>';
-
   // Concentration
   const concs = {};
   base.forEach(function (it) { const c = fltNormConc(it.concentration); if (c) concs[c] = true; });
@@ -3086,7 +3149,7 @@ function fltRenderDrawer() {
   });
   br += '</div></div></section>';
 
-  body.innerHTML = p + c + br;
+  body.innerHTML = c + br;
   fltUpdateViewBtn();
 }
 
@@ -3101,7 +3164,6 @@ function fltRenderChips() {
   const row = document.getElementById("filter-chips");
   if (!row) return;
   const chips = [];
-  if (fltPriceActive()) chips.push({ kind: "price", value: "", label: fltMoney(fltPrice.min) + " – " + fltMoney(fltPrice.max) });
   fltConc.forEach(function (c) { chips.push({ kind: "conc", value: c, label: c }); });
   fltBrands.forEach(function (bname) { chips.push({ kind: "brand", value: bname, label: bname }); });
   if (!chips.length) { row.hidden = true; row.innerHTML = ""; return; }
@@ -3113,8 +3175,6 @@ function fltRenderChips() {
 
 function fltUpdateUtil() {
   const n = renderedList.length;
-  const cnt = document.getElementById("util-count");
-  if (cnt) cnt.textContent = inventoryLoaded ? (n + " product" + (n === 1 ? "" : "s")) : "";
   const badge = document.getElementById("filter-count");
   const k = fltActiveCount();
   if (badge) { badge.hidden = k === 0; badge.textContent = String(k); }

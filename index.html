@@ -920,7 +920,11 @@ body.dark .flt-drawer { background: rgba(28, 28, 30, 0.86); border-right-color: 
 .flt-close { appearance: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(255, 255, 255, 0.6); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .flt-close svg { width: 16px; height: 16px; }
 body.dark .flt-close { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
-.flt-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 22px 12px; }
+.flt-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 22px 12px; }
+.flt-backdrop { touch-action: none; }
+.flt-sold-row { padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+body.dark .flt-sold-row { border-top-color: rgba(255, 255, 255, 0.1); }
+.flt-sold-row .flt-opt { padding: 2px 0; font-weight: 500; }
 .flt-sec { border-top: 1px solid rgba(0, 0, 0, 0.08); padding: 16px 0 14px; }
 body.dark .flt-sec { border-top-color: rgba(255, 255, 255, 0.1); }
 .flt-sec-head { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; width: 100%; display: flex; align-items: center; gap: 8px; padding: 0; cursor: pointer; text-align: left; }
@@ -4377,11 +4381,14 @@ function fltSectionHead(key, title) {
     + '<svg class="flt-sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>';
 }
 
-function fltRenderDrawer() {
+function fltRenderDrawer(resetCollapsed) {
   const body = document.getElementById("flt-body");
   if (!body) return;
-  const collapsed = {};
-  body.querySelectorAll(".flt-sec").forEach(function (s) { collapsed[s.dataset.sec] = s.classList.contains("collapsed"); });
+  const existing = body.querySelectorAll(".flt-sec");
+  const collapsed = (resetCollapsed || !existing.length) ? { conc: true, brand: true } : {};
+  if (!resetCollapsed && existing.length) {
+    existing.forEach(function (s) { collapsed[s.dataset.sec] = s.classList.contains("collapsed"); });
+  }
   const base = fltBaseItems();
   const countWhere = function (skip, pred) { return base.filter(function (it) { return fltMatches(it, skip) && pred(it); }).length; };
 
@@ -4413,10 +4420,7 @@ function fltRenderDrawer() {
   const showSoldOpt = currentSection !== "travel" && currentSection !== "special" && !(siteSettings && siteSettings.showSoldTab === false);
   if (showSoldOpt) {
     const soldCount = inventory.filter(function (it) { return it.qty === 0; }).length;
-    soldSec = '<section class="flt-sec' + (collapsed.sold ? " collapsed" : "") + '" data-sec="sold">' + fltSectionHead("sold", "Availability")
-      + '<div class="flt-sec-body"><div class="flt-opts">'
-      + fltCheckbox("sold", "sold", "Sold Archive", soldCount, currentSection === "sold")
-      + '</div></div></section>';
+    soldSec = '<div class="flt-sold-row">' + fltCheckbox("sold", "sold", "Sold", soldCount, currentSection === "sold") + '</div>';
   }
   body.innerHTML = c + br + soldSec;
   fltUpdateViewBtn();
@@ -4472,11 +4476,19 @@ function fltClearSwipeStyles() {
   if (d) { d.style.transform = ""; d.style.transition = ""; }
   if (bd) { bd.style.opacity = ""; bd.style.transition = ""; }
 }
+var __fltScrollY = 0;
 function openFilterDrawer() {
   const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
   if (!d) return;
   fltClearSwipeStyles();
-  fltRenderDrawer();
+  fltRenderDrawer(true);
+  __fltScrollY = window.scrollY || window.pageYOffset || 0;
+  document.body.style.position = "fixed";
+  document.body.style.top = -__fltScrollY + "px";
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.body.style.width = "100%";
+  document.body.style.overflow = "hidden";
   bd.classList.add("open");
   d.classList.add("open");
   d.setAttribute("aria-hidden", "false");
@@ -4491,6 +4503,13 @@ function closeFilterDrawer() {
   d.classList.remove("open");
   d.setAttribute("aria-hidden", "true");
   document.body.classList.remove("menu-open");
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.left = "";
+  document.body.style.right = "";
+  document.body.style.width = "";
+  document.body.style.overflow = "";
+  window.scrollTo(0, __fltScrollY);
 }
 
 // Mobile filter drawer is a left drawer: swipe left to dismiss.
@@ -4498,6 +4517,7 @@ function closeFilterDrawer() {
   const d = document.getElementById("flt-drawer");
   const bd = document.getElementById("flt-backdrop");
   if (!d || !bd) return;
+  bd.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
   let tracking = false, dragging = false, ignore = false;
   let startX = 0, startY = 0, lastX = 0, lastT = 0, prevX = 0, prevT = 0, dx = 0, width = 1;
 

@@ -1400,8 +1400,8 @@ body.dark .pc-trust-line { color: #f1e6cc; }
 /* Popup cards hug their content instead of a fixed tall height. */
 .pc-stage { height: auto; overflow: visible; }
 .pc-scroll { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 100%; }
-.pc-track { height: auto; align-items: center; padding-top: 8px; padding-bottom: 8px; }
-.pc-slot { height: auto; display: flex; align-items: center; justify-content: center; }
+.pc-track { height: auto; align-items: flex-start; padding-top: 8px; padding-bottom: 8px; }
+.pc-slot { height: auto; display: flex; align-items: flex-start; justify-content: center; }
 .pc-card, .pc-slot > .pc-card {
   position: relative; top: auto; left: auto; margin-left: 0;
   flex: 0 0 var(--cw); width: var(--cw); max-width: var(--cw);
@@ -1411,7 +1411,10 @@ body.dark .pc-trust-line { color: #f1e6cc; }
 .pc-info { flex: 0 1 auto; padding-bottom: 20px; }
 .pc-info:has(.size-toggle:not([hidden])),
 .pc-info:has(.pc-trust:not([hidden])) { padding-bottom: 20px; }
-.pc-nav { top: 50%; }
+/* Pin arrows to the shared card top edge so they never follow a taller or shorter card. */
+.pc-nav { top: 314px; }
+@media (min-width: 760px) { .pc-nav { top: 340px; } }
+.pc-top { top: 20px; }
 @media (max-width: 768px) {
   .pc-card, .pc-slot > .pc-card { max-height: min(90dvh, calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
 }
@@ -2745,15 +2748,6 @@ const pcCarousel = (function () {
     }
     const near = Math.abs(p - index) < 0.02;
     slots.forEach(function (s) { if (s.card) s.card.el.classList.toggle("is-center", s.i === index && near); });
-    (function () {
-      var topBar = lb.querySelector(".pc-top");
-      var centerCard = slots[index] && slots[index].card && slots[index].card.el;
-      if (!topBar || !centerCard) return;
-      var sr = stage.getBoundingClientRect();
-      var cr = centerCard.getBoundingClientRect();
-      var y = Math.round(cr.top - sr.top + 12);
-      if (topBar._y !== y) { topBar.style.top = y + "px"; topBar._y = y; }
-    })();
   }
   function schedulePaint() { if (!frame) frame = requestAnimationFrame(function () { paint(false); }); }
 

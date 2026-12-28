@@ -1933,7 +1933,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
     <button type="button" class="mode-pill" data-mode="full" role="tab" aria-selected="false">Full Bottles</button>
     <button type="button" class="mode-pill active" data-mode="travel" role="tab" aria-selected="true">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
-    <button type="button" class="mode-pill" data-mode="special" role="tab" aria-selected="false">Special Request</button>
+    <button type="button" class="mode-pill" data-mode="special" role="tab" aria-selected="false">Special Order</button>
   </div>
 </div>
 <nav class="editorial-nav" aria-label="Catalog filters">
@@ -1996,7 +1996,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
         <option value="price-asc">Price: Low to High</option>
         <option value="price-desc">Price: High to Low</option>
         <option value="alpha">A-Z</option>
-        <option value="upon-request">Special Request</option>
+        <option value="upon-request">Special Order</option>
       </select>
     </div>
   </div>
@@ -2634,7 +2634,7 @@ function render() {
     card.innerHTML = `
       <img src="${escAttr(cardSrc)}" alt="${escAttr(item.name)}"${lazy}${fallback}>
       ${item.qty === 0 ? '<div class="sold-overlay">SOLD</div>' : ""}
-      ${item.uponRequest ? '<div class="card-badges"><span class="card-badge">Special Request</span></div>' : ""}
+      ${item.uponRequest ? '<div class="card-badges"><span class="card-badge">Special Order</span></div>' : ""}
       <div class="card-info">
         <div class="brand">${item.brand}</div>
         <div class="name">${item.name}</div>
@@ -2940,7 +2940,7 @@ const pcCarousel = (function () {
     const img = el("img", "", photo); img.alt = ""; img.draggable = false; img.decoding = "async"; img.crossOrigin = "anonymous";
     const atom = el("img", "pc-atom", photo); atom.alt = ""; atom.draggable = false; atom.decoding = "async"; atom.crossOrigin = "anonymous"; atom.setAttribute("src", "images/atomizer-10ml.png");
     const sold = el("div", "modal-sold", photo); sold.textContent = "SOLD";
-    const badge = el("span", "pc-badge", photo); badge.textContent = "Special Request";
+    const badge = el("span", "pc-badge", photo); badge.textContent = "Special Order";
     const info = el("div", "pc-info", c);
     const brand = el("div", "pc-brand", info);
     const name = el("div", "pc-name", info);
@@ -3026,7 +3026,7 @@ const pcCarousel = (function () {
     card.sizeMode = ten ? "10ml" : "full";
     card.photo.classList.toggle("show-10ml", ten);
     card.badge.hidden = ten || !item.uponRequest;
-    card.badge.textContent = "Special Request";
+    card.badge.textContent = "Special Order";
     card.badge.classList.remove("travel-badge");
     if (ten) {
       const g = genderLabel(item.gender);
@@ -5176,7 +5176,7 @@ function closeAddToHome() {
       nm.textContent = [r.brand, r.fragrance].filter(Boolean).join(" — ");
       left.appendChild(nm);
       var subBits = [];
-      if (r.type === "special_request") subBits.push("Special Request");
+      if (r.type === "special_request") subBits.push("Full Bottle");
       else subBits.push("10ml Decant");
       if (r.size) subBits.push(r.size);
       var sub = document.createElement("div");
@@ -5238,10 +5238,18 @@ function closeAddToHome() {
 
     if (currentType === "special_request") {
       titleEl.textContent = "Request This Bottle";
-      subEl.textContent = "Verify your email once and we'll notify you if we can source this bottle.";
+      if (o.uponRequest) {
+        subEl.textContent = "Special Order: Send a request and we'll follow up to arrange this bottle for you.";
+      } else {
+        subEl.textContent = "Send a request and we'll follow up to arrange your order.";
+      }
+      document.getElementById("req10-success-sub").textContent = o.uponRequest
+        ? "We'll follow up by email about your Special Order."
+        : "We'll follow up by email to arrange your order.";
     } else {
       titleEl.textContent = "Request a 10ml";
       subEl.textContent = "Looking for a scent not listed yet? Drop it below.";
+      document.getElementById("req10-success-sub").textContent = "We'll email you if we're able to source it for you.";
     }
     if (o.brand) brandIn.value = o.brand;
     if (o.fragrance) fragIn.value = o.fragrance;
@@ -5615,12 +5623,12 @@ function closeAddToHome() {
     wrap.hidden = false;
   }
 
-  // Special Request popup button (ONLY for item.uponRequest && !item.travel; NEVER adds Add to Bag)
+  // Full-bottle request popup button (available Full Bottles and Special Order bottles; NEVER adds Add to Bag)
   window.fcSpecialReqSyncPopup = function (cardEl, item) {
     if (!cardEl) return;
     syncTesterPills(cardEl, item);
     var b = cardEl.querySelector(".sr-req-popup");
-    var show = !!(item && item.uponRequest && !item.travel);
+    var show = !!(item && !item.travel && item.qty > 0);
     if (!show) { if (b) { b.hidden = true; b._item = null; } return; }
     if (!b) {
       b = document.createElement("button");
@@ -5634,7 +5642,7 @@ function closeAddToHome() {
         e.preventDefault();
         e.stopPropagation();
         var it = b._item;
-        if (!it) return;
+        if (!it || it.travel || !(it.qty > 0)) return;
         var title = it.concentration ? (it.name + " " + it.concentration) : (it.name || "");
         var imgSrc = it.image || it.img || "";
         if (!imgSrc && cardEl) {
@@ -5643,6 +5651,7 @@ function closeAddToHome() {
         }
         openReq({
           type: "special_request",
+          uponRequest: !!it.uponRequest,
           brand: it.brand || "",
           fragrance: title,
           size: it.size || "",

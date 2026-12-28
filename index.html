@@ -1346,8 +1346,7 @@ body.dark .bag-checkout { background: #f5f5f7; color: #111; }
 .bag-err { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: #c00; text-align: center; }
 .bag-err[hidden] { display: none; }
 .bag-foot[hidden] { display: none; }
-/* Preview only: keep the Checkout button clear of the PREVIEW ONLY banner. */
-#pv-banner ~ .bag-drawer .bag-foot, .bag-drawer .bag-foot { padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
+.bag-drawer .bag-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
@@ -1397,16 +1396,12 @@ body.dark .cartbar .cb-count { background: rgba(17, 17, 17, 0.12); }
 body.has-cart { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 760px) { body.has-cart .to-top { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } }
-/* Preview only: lift the pill (and back-to-top) above the PREVIEW ONLY banner. Live has no banner, so the pill stays at bottom: 0. */
-body:has(#pv-banner) .cartbar { bottom: 40px; padding-bottom: 10px; }
-body:has(#pv-banner).has-cart { padding-bottom: 124px; }
-body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
 /* Desktop (> 768px): floating View bag pill replaces the right-side mini-cart rail. Mobile (<= 768px) stays the full-width bottom pill. */
 @media (min-width: 769px) {
   .cartbar {
     left: 50%;
     right: auto;
-    bottom: 20px;
+    bottom: 24px;
     width: min(400px, calc(100vw - 48px));
     padding: 0;
     background: transparent;
@@ -1417,9 +1412,6 @@ body:has(#pv-banner).has-cart .to-top { bottom: 138px; }
   .cartbar button { width: 100%; max-width: 400px; min-height: 52px; }
   body.has-cart { padding-bottom: 96px; }
   body.has-cart .to-top { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
-  /* Preview only: sit above the PREVIEW ONLY banner. Live has no banner, so bottom stays 20px. */
-  body:has(#pv-banner) .cartbar { bottom: 52px; padding-bottom: 0; }
-  body:has(#pv-banner).has-cart { padding-bottom: 120px; }
   body:has(#bag-drawer.open) .cartbar,
   body:has(#bag-drawer.open) .cartbar.show {
     transform: translate(-50%, calc(100% + 36px));
@@ -1755,7 +1747,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 <meta name="apple-mobile-web-app-title" content="Fragrances">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fragrance Catalog</title>
-<meta name="robots" content="noindex,nofollow">
 
 <div class="bag-backdrop" id="bag-backdrop"></div>
 <aside class="bag-drawer" id="bag-drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title" aria-hidden="true">
@@ -1805,7 +1796,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   </div>
   <div class="rail-list" id="rail-list"></div>
 </aside>
-<div id="pv-banner" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483647;background:#d10;color:#fff;font:700 12px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;letter-spacing:1px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap">PREVIEW ONLY — NOT LIVE</div>
 </head>
 <body>
 <script>
@@ -1953,9 +1943,9 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 <footer class="site-footer">
   <p>Independent hand-decanted fragrance samples from authentic retail bottles. Not affiliated with or endorsed by any brand.</p>
   <nav aria-label="Legal">
-    <a href="./terms/">Terms</a>
+    <a href="/terms/">Terms</a>
     <span aria-hidden="true">·</span>
-    <a href="./privacy/">Privacy</a>
+    <a href="/privacy/">Privacy</a>
   </nav>
 </footer>
 
@@ -4426,7 +4416,6 @@ function closeFilterDrawer() {
   d.setAttribute("aria-hidden", "true");
   document.body.classList.remove("menu-open");
 }
-
 
 // Mobile filter drawer is a left drawer: swipe left to dismiss.
 (function () {

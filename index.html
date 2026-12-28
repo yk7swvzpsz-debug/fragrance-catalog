@@ -22,6 +22,7 @@
     else if (q === "full" || q === "bottles") tab = "full";
     else if (params.get("item")) tab = "full";
     else if (saved === "travel") tab = "travel";
+    else if (saved === "special") tab = "special";
     else if (saved) tab = "full";
   } catch (e) {}
   document.documentElement.dataset.tab = tab;
@@ -2885,7 +2886,7 @@ function getFiltered() {
   }
   let result = inventory.filter(item => {
     if (hideSold && item.qty === 0) return false;
-    const matchesFilter = filter === "sold" ? item.qty === 0 : true;
+    const matchesFilter = (currentSection === "sold" || filter === "sold") ? item.qty === 0 : true;
     const matchesSearch = !query || item.brand.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
     const matchesUpon = (currentSection === "special") ? (!!item.uponRequest && item.qty > 0) : (currentSection === "full" ? !item.uponRequest : (sortBy !== "upon-request" || item.uponRequest));
     return matchesFilter && matchesSearch && matchesUpon && fltMatches(item);
@@ -4039,7 +4040,7 @@ function setSection(section, opts) {
   } catch (e) {}
   if (!saved) saved = "travel";
   if (saved === "travel") { currentSection = "travel"; currentFilter = "all"; }
-  else if (saved === "sold") { currentSection = "sold"; }
+  else if (saved === "sold") { currentSection = "sold"; currentFilter = "sold"; }
   else if (saved === "special") { currentSection = "special"; }
   else if (saved === "men" || saved === "women" || saved === "unisex") { currentSection = "full"; currentFilter = saved; fltGenders = [saved]; }
   else { currentSection = "full"; }

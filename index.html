@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <script>
 (function () {
+  var ends = Date.parse("2027-01-08T07:59:59Z");
+  var on = Date.now() < ends;
+  window.FC_PROMO = { ends: ends, percent: 15, name: "The New Year Event", active: on };
+  document.documentElement.classList.toggle("promo-on", on);
+  document.documentElement.classList.toggle("promo-off", !on);
+})();
+</script>
+<script>
+(function () {
   var tab = "full";
   try {
     var q = (new URLSearchParams(location.search).get("tab") || "").toLowerCase();
@@ -1418,6 +1427,23 @@ body.dark .pc-trust-line { color: #f1e6cc; }
 @media (max-width: 768px) {
   .pc-card, .pc-slot > .pc-card { max-height: min(90dvh, calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
 }
+
+/* The New Year Event announcement bar */
+.promo-bar { display: none; width: 100%; box-sizing: border-box; margin: 0; padding: 13px 18px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.12); background: #c00; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 12.5px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.35; text-align: center; cursor: pointer; }
+html.promo-on .promo-bar { display: block; }
+html.promo-off .promo-bar, .promo-bar[hidden] { display: none !important; }
+body.dark .promo-bar { background: #b80000; color: #fff; border-bottom-color: rgba(255,255,255,0.16); }
+@media (min-width: 769px) { .promo-bar { font-size: 18px; font-weight: 600; padding: 14px 20px; letter-spacing: 0.015em; line-height: 1.3; } }
+@media (max-width: 768px) { .promo-bar { font-size: 12px; padding: 7px 14px; letter-spacing: 0.01em; } }
+.rail-save { margin-top: 4px; font-size: 11px; white-space: nowrap; font-weight: 600; color: #c00; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+.rail-save[hidden] { display: none !important; }
+.rail-price .retail { text-decoration: line-through; color: #888; margin-right: 6px; font-weight: 500; }
+.rail-price .sale { color: #c00; font-weight: 600; }
+body.dark .rail-price .retail { color: #8e8e93; }
+.price .retail.promo-was, .pc-meta .retail.promo-was { text-decoration: line-through; color: #888; margin-right: 8px; font-weight: 500; }
+body.dark .price .retail.promo-was, body.dark .pc-meta .retail.promo-was { color: #8e8e93; }
+.bag-line.promo-line { color: #c00; }
+.bag-line.promo-line[hidden] { display: none; }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1433,8 +1459,9 @@ body.dark .pc-trust-line { color: #f1e6cc; }
   <div class="bag-body" id="bag-body"></div>
   <div class="bag-foot" id="bag-foot">
     <div class="bag-line"><span>Subtotal</span><span id="bag-subtotal">$0.00</span></div>
-    <div class="bag-line"><span>Shipping (US Ground)</span><span id="bag-shipping">$5.00</span></div>
-    <div class="bag-line total"><span>Total</span><span id="bag-total">$0.00</span></div>
+    <div class="bag-line promo-line" id="bag-promo-line" hidden><span>The New Year Event (−15%)</span><span id="bag-promo">−$0.00</span></div>
+    <div class="bag-line"><span id="bag-ship-label">Shipping (US Ground)</span><span id="bag-shipping">$5.00</span></div>
+    <div class="bag-line total"><span id="bag-total-label">Total</span><span id="bag-total">$0.00</span></div>
     <p class="bag-disclaimer">Independent hand-decanted fragrance samples from authentic retail bottles. Not affiliated with or endorsed by any brand.</p>
     <p class="bag-err" id="bag-err" role="alert" hidden></p>
     <button type="button" class="bag-checkout" id="bag-checkout">Checkout</button>
@@ -1466,6 +1493,7 @@ body.dark .pc-trust-line { color: #f1e6cc; }
   <div class="rail-head">
     <div class="rail-sub-k">Subtotal</div>
     <div class="rail-sub-v" id="rail-subtotal">$0.00</div>
+    <div class="rail-save" id="rail-save" hidden></div>
     <button type="button" class="rail-view" id="rail-view" aria-haspopup="dialog" aria-controls="bag-drawer">View Bag</button>
   </div>
   <div class="rail-list" id="rail-list"></div>
@@ -1518,6 +1546,7 @@ body.dark .pc-trust-line { color: #f1e6cc; }
   else done();
 })();
 </script>
+<button type="button" class="promo-bar" id="promo-bar">The New Year Event · 15% off 10ml travel decants through Jan&nbsp;7 — applied automatically at checkout</button>
 <header>
   <h1>Fragrance Catalog</h1>
   <div class="header-actions">
@@ -2207,13 +2236,13 @@ function render() {
       if (compositeThumb) {
         card.innerHTML = '<img class="travel-composite" src="' + escAttr(compositeThumb) + '" alt="' + escAttr(item.name) + ' 10ml bottle and atomizer" decoding="async">'
           + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
-          + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
+          + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price">' + travelCardPriceHtml(item.travelPrice) + '</div></div></div>';
         grid.appendChild(card);
         return;
       }
       card.innerHTML = '<div class="duo"><div class="duo-stage"><img class="duo-atom" crossorigin="anonymous" src="images/atomizer-10ml.png" alt="10ml glass spray atomizer" decoding="async"><img class="duo-bottle" crossorigin="anonymous" src="' + escAttr(corsImageUrl(fullSrcT)) + '" alt="' + escAttr(item.name) + '"' + lazyT + ' onerror="if(this.hasAttribute(\'crossorigin\')){this.removeAttribute(\'crossorigin\');this.src=this.getAttribute(\'src\')}"></div></div>'
         + '<div class="card-info"><div class="brand">' + item.brand + '</div><div class="name">' + item.name + '</div>'
-        + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price"><span class="travel-price">$' + item.travelPrice + '</span></div></div></div>';
+        + '<div class="card-meta"><div class="size" style="font-size:12px;color:#666;margin-top:2px;">10ml</div><div class="price">' + travelCardPriceHtml(item.travelPrice) + '</div></div></div>';
       grid.appendChild(card);
       return;
     }
@@ -2623,7 +2652,7 @@ const pcCarousel = (function () {
     if (ten) {
       const g = genderLabel(item.gender);
       const price = item.travelPrice || ALTHAIR_10ML_PRICE;
-      card.meta.innerHTML = '<span class="pc-size">10ml</span>' + (g ? '<span class="pc-size">' + escAttr(g) + '</span>' : "") + '<span class="travel-price-modal">$' + price + '</span>';
+      card.meta.innerHTML = '<span class="pc-size">10ml</span>' + (g ? '<span class="pc-size">' + escAttr(g) + '</span>' : "") + travelPopupPriceHtml(price);
       card.travelNote.hidden = false;
       layoutAtomizer(card);
       requestAnimationFrame(function () { layoutAtomizer(card); });
@@ -3391,6 +3420,35 @@ const TRAVEL_PICKS = [
 ];
 function travelEligible(item) {
   return item.qty > 0 && !item.uponRequest && !/^\s*10\s*ml\s*$/i.test(item.size || "");
+}
+
+function promoPercent() {
+  var p = window.FC_PROMO || {};
+  var n = Number(p.percent);
+  return (n > 0 && n < 100) ? n : 15;
+}
+function isPromoActive() {
+  var p = window.FC_PROMO || {};
+  if (p.active === false && p.fromServer) return false;
+  var ends = Number(p.ends) || Date.parse("2027-01-08T07:59:59Z");
+  return Date.now() < ends;
+}
+window.isPromoActive = isPromoActive;
+function promoCents(origCents) {
+  return Math.round(origCents * (100 - promoPercent()) / 100);
+}
+function promoPriceText(price) {
+  var cents = Math.round(Number(price) * 100);
+  if (isPromoActive()) cents = promoCents(cents);
+  return (cents % 100 === 0) ? String(cents / 100) : (cents / 100).toFixed(2);
+}
+function travelCardPriceHtml(price) {
+  if (!isPromoActive()) return '<span class="travel-price">$' + price + '</span>';
+  return '<span class="retail promo-was">$' + price + '</span><span class="sale">$' + promoPriceText(price) + '</span>';
+}
+function travelPopupPriceHtml(price) {
+  if (!isPromoActive()) return '<span class="travel-price-modal">$' + price + '</span>';
+  return '<span class="retail promo-was">$' + price + '</span><span class="travel-price-modal">$' + promoPriceText(price) + '</span>';
 }
 function travelPriceFor(item) {
   const base = item.sale || item.retail || 0;
@@ -4479,6 +4537,16 @@ function closeAddToHome() {
   function count() { return bag.reduce(function (n, x) { return n + x.qty; }, 0); }
   function money(cents) { return "$" + (Math.round(cents) / 100).toFixed(2); }
   function subtotalCents() { return bag.reduce(function (n, x) { return n + Math.round(x.price * 100) * x.qty; }, 0); }
+  function payableSubtotalCents() {
+    var sub = subtotalCents();
+    if (!isPromoActive()) return sub;
+    return Math.round(sub * (100 - promoPercent()) / 100);
+  }
+  function promoDiscountCents() {
+    var sub = subtotalCents();
+    if (!isPromoActive()) return 0;
+    return sub - Math.round(sub * (100 - promoPercent()) / 100);
+  }
 
   var btn = document.getElementById("bag-btn"), badge = document.getElementById("bag-badge");
   var drawer = document.getElementById("bag-drawer"), backdrop = document.getElementById("bag-backdrop");
@@ -4504,9 +4572,9 @@ function closeAddToHome() {
       }
       if (typeof watchDuoStages === "function") watchDuoStages();
       document.getElementById("cbCnt").textContent = String(n);
-      document.getElementById("cbTot").textContent = money(subtotalCents());
+      document.getElementById("cbTot").textContent = money(payableSubtotalCents());
       var cb = document.getElementById("cbView");
-      cb.setAttribute("aria-label", "View bag, " + n + (n === 1 ? " item" : " items") + ", " + money(subtotalCents()));
+      cb.setAttribute("aria-label", "View bag, " + n + (n === 1 ? " item" : " items") + ", " + money(payableSubtotalCents()));
       if (n === 0) cb.setAttribute("tabindex", "-1"); else cb.removeAttribute("tabindex");
     }
   }
@@ -4550,11 +4618,33 @@ function closeAddToHome() {
       body.appendChild(row);
     });
     var sub = subtotalCents();
+    var pay = payableSubtotalCents();
+    var promoOn = isPromoActive() && sub > 0;
     document.getElementById("bag-subtotal").textContent = money(sub);
+    var promoLine = document.getElementById("bag-promo-line");
+    if (promoLine) {
+      promoLine.hidden = !promoOn;
+      var promoAmt = document.getElementById("bag-promo");
+      if (promoAmt) promoAmt.textContent = "−" + money(promoDiscountCents());
+      var promoName = promoLine.querySelector("span");
+      if (promoName) promoName.textContent = "The New Year Event (−" + promoPercent() + "%)";
+    }
+    var shipLabel = document.getElementById("bag-ship-label");
+    if (shipLabel) shipLabel.textContent = promoOn ? "US Ground Shipping" : "Shipping (US Ground)";
+    var totalLabel = document.getElementById("bag-total-label");
+    if (totalLabel) totalLabel.textContent = promoOn ? "Estimated Total" : "Total";
     document.getElementById("bag-shipping").textContent = money(SHIP_CENTS);
-    document.getElementById("bag-total").textContent = money(sub + SHIP_CENTS);
+    document.getElementById("bag-total").textContent = money(pay + SHIP_CENTS);
   }
-  function changed() { saveBag(); syncBtn(); renderDrawer(); renderRail(); refreshPopupButtons(); }
+  var lastBagCount = count();
+  function changed() {
+    var prevCount = lastBagCount;
+    saveBag(); syncBtn(); renderDrawer(); renderRail(); refreshPopupButtons();
+    lastBagCount = count();
+    // If the open bag just became empty (Remove, trash, or a quantity drop to 0), close it the same way × does.
+    // Opening an already-empty bag does not go through here, so the empty state can still be viewed.
+    if (prevCount > 0 && lastBagCount === 0 && drawer.classList.contains("open")) closeBag();
+  }
 
   // Desktop mini-cart side rail (>= 1024px)
   var railList = document.getElementById("rail-list");
@@ -4603,7 +4693,14 @@ function closeAddToHome() {
     var n = count();
     rail.classList.toggle("show", n > 0);
     rail.setAttribute("aria-hidden", n > 0 ? "false" : "true");
-    document.getElementById("rail-subtotal").textContent = money(subtotalCents());
+    document.getElementById("rail-subtotal").textContent = money(payableSubtotalCents());
+    var railSave = document.getElementById("rail-save");
+    if (railSave) {
+      var saveOn = isPromoActive() && subtotalCents() > 0;
+      railSave.hidden = !saveOn;
+      if (saveOn) railSave.textContent = "You save " + money(promoDiscountCents()) + " (" + promoPercent() + "% off)";
+      else railSave.textContent = "";
+    }
     railList.innerHTML = "";
     bag.forEach(function (x, i) {
       var it = document.createElement("div"); it.className = "rail-item";
@@ -4626,7 +4723,13 @@ function closeAddToHome() {
         th.appendChild(a);
       }
       var nm = document.createElement("div"); nm.className = "rail-name"; nm.textContent = x.name;
-      var pr = document.createElement("div"); pr.className = "rail-price"; pr.textContent = "$" + x.price + (x.qty > 1 ? " \u00d7 " + x.qty : "") + " \u00b7 10ml";
+      var pr = document.createElement("div"); pr.className = "rail-price";
+      var qtyBit = (x.qty > 1 ? " \u00d7 " + x.qty : "") + " \u00b7 10ml";
+      if (isPromoActive()) {
+        pr.innerHTML = '<span class="retail">$' + x.price + '</span><span class="sale">$' + promoPriceText(x.price) + '</span>' + qtyBit;
+      } else {
+        pr.textContent = "$" + x.price + qtyBit;
+      }
       var st = document.createElement("div"); st.className = "rail-step";
       var left = document.createElement("button"); left.type = "button";
       if (x.qty <= 1) { left.innerHTML = TRASH_SVG; left.setAttribute("aria-label", "Remove " + x.name); left.className = "rail-trash"; }
@@ -4716,7 +4819,7 @@ function closeAddToHome() {
       var item = b._item;
       var ok = canBuy(item);
       b.hidden = !ok;
-      if (ok && !b.classList.contains("added")) b.textContent = "Add to Bag \u2014 $" + (item.travelPrice || item.sale || "");
+      if (ok && !b.classList.contains("added")) b.textContent = "Add to Bag \u2014 $" + promoPriceText(item.travelPrice || item.sale || 0);
     });
   }
   window.fcBagSyncPopup = function (cardEl, item) {
@@ -4731,13 +4834,13 @@ function closeAddToHome() {
         stop(e);
         var it = b._item;
         if (addItem(it)) {
-          flash(b, "Added \u2713", function (x) { var i2 = x._item; x.textContent = "Add to Bag \u2014 $" + ((i2 && (i2.travelPrice || i2.sale)) || ""); });
+          flash(b, "Added \u2713", function (x) { var i2 = x._item; x.textContent = "Add to Bag \u2014 $" + (i2 ? promoPriceText(i2.travelPrice || i2.sale || 0) : ""); });
           clearTimeout(b._closeT);
           b._closeT = setTimeout(function () {
             if (window.pcCarousel && pcCarousel.isOpen && pcCarousel.isOpen()) closeModal();
           }, 320);
         }
-        else flash(b, "Bag limit reached", function (x) { var i2 = x._item; x.textContent = "Add to Bag \u2014 $" + ((i2 && (i2.travelPrice || i2.sale)) || ""); });
+        else flash(b, "Bag limit reached", function (x) { var i2 = x._item; x.textContent = "Add to Bag \u2014 $" + (i2 ? promoPriceText(i2.travelPrice || i2.sale || 0) : ""); });
       });
       var info = cardEl.querySelector(".pc-info");
       var note = cardEl.querySelector(".pc-trust");
@@ -4746,7 +4849,7 @@ function closeAddToHome() {
     b._item = item;
     b.classList.remove("added");
     b.hidden = !canBuy(item);
-    b.textContent = "Add to Bag \u2014 $" + (item.travelPrice || item.sale || "");
+    b.textContent = "Add to Bag \u2014 $" + promoPriceText(item.travelPrice || item.sale || 0);
   };
 
   // Checkout
@@ -4855,6 +4958,55 @@ requestAnimationFrame(function () {
     document.documentElement.classList.remove("tab-boot");
   });
 });
+</script>
+
+<script>
+(function () {
+  function syncPromoClass() {
+    var on = isPromoActive();
+    document.documentElement.classList.toggle("promo-on", on);
+    document.documentElement.classList.toggle("promo-off", !on);
+    var bar = document.getElementById("promo-bar");
+    if (bar) bar.hidden = !on;
+  }
+  function refreshPromoUI() {
+    syncPromoClass();
+    if (typeof render === "function") render();
+    if (typeof window.fcBagSync === "function") window.fcBagSync();
+  }
+  function applyPromoMeta(promo) {
+    if (!promo || typeof promo !== "object") return;
+    var p = window.FC_PROMO || (window.FC_PROMO = {});
+    var endRaw = promo.ends_at || promo.endsAt || promo.expires_at || promo.expiresAt || promo.end;
+    if (endRaw) {
+      var ms = typeof endRaw === "number" ? endRaw : Date.parse(endRaw);
+      if (isFinite(ms)) p.ends = ms;
+    }
+    var pct = promo.percent != null ? promo.percent : (promo.percent_off != null ? promo.percent_off : promo.discount_percent);
+    if (pct != null && isFinite(Number(pct))) p.percent = Number(pct);
+    if (promo.active === false || promo.enabled === false) { p.active = false; p.fromServer = true; }
+    else if (promo.active === true || promo.enabled === true) { p.active = true; p.fromServer = false; }
+    refreshPromoUI();
+  }
+  function armExpiry() {
+    var ends = (window.FC_PROMO && window.FC_PROMO.ends) || Date.parse("2027-01-08T07:59:59Z");
+    var wait = ends - Date.now();
+    if (wait <= 0) { syncPromoClass(); return; }
+    setTimeout(function () { refreshPromoUI(); }, Math.min(wait + 50, 2147483647));
+  }
+  var bar = document.getElementById("promo-bar");
+  if (bar) bar.addEventListener("click", function () {
+    if (!isPromoActive()) return;
+    var pill = document.querySelector('.mode-pill[data-mode="travel"]');
+    if (pill && !document.body.classList.contains("section-travel")) pill.click();
+  });
+  syncPromoClass();
+  armExpiry();
+  fetch("https://ambrette-checkout.5csw8mhymb.workers.dev/catalog", { mode: "cors" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (d && d.promo) applyPromoMeta(d.promo); })
+    .catch(function () {});
+})();
 </script>
 </body>
 </html>

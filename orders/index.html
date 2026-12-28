@@ -73,7 +73,8 @@ html.dark .status.new { background: #f5f5f7; color: #111; }
 .note { text-align: center; color: var(--danger); font-size: 13px; margin: 8px 0; }
 
 /* back office tabs: Paid Orders | 10ml Requests (matte black active pill) */
-.bo-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(17,17,17,0.06); border: 1px solid rgba(0,0,0,0.06); margin-bottom: 16px; }
+.bo-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: rgba(17,17,17,0.06); border: 1px solid rgba(0,0,0,0.06); margin-bottom: 16px; }
+@media (max-width: 480px) { .bo-tab { font-size: 12.5px; padding: 9px 4px; gap: 4px; } .bo-tab .n { min-width: 18px; height: 18px; line-height: 18px; font-size: 10.5px; padding: 0 5px; } }
 html.dark .bo-tabs { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.10); }
 .bo-tab { appearance: none; border: 0; background: transparent; color: #3a3a3c; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 8px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; }
 html.dark .bo-tab { color: #c7c7cc; }
@@ -127,6 +128,42 @@ html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255
   .bar .pills, #pane-orders .bar .pills { margin: 0 auto; }
   .bar > .btn, #pane-orders .bar > .btn { margin-left: 0; }
 }
+
+/* profiles & drops */
+.p-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+@media (max-width: 560px) { .p-stats { grid-template-columns: 1fr 1fr; } }
+.p-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 10px; }
+.p-sec-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.p-badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+.p-badge.open { background: #111; color: #fff; }
+html.dark .p-badge.open { background: #f5f5f7; color: #111; }
+.p-badge.sourced, .p-badge.notified { background: rgba(16, 128, 67, 0.14); color: #0e6b38; }
+html.dark .p-badge.sourced, html.dark .p-badge.notified { background: rgba(48, 209, 88, 0.18); color: #30d158; }
+.p-badge.alerts-on { background: rgba(16, 128, 67, 0.14); color: #0e6b38; }
+html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d158; }
+.p-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.p-notes { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--soft); font-size: 13px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.p-controls { margin-top: 12px; display: grid; gap: 8px; }
+.p-controls-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; }
+@media (max-width: 480px) { .p-controls-row { grid-template-columns: 1fr; } }
+.p-field label { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin: 0 0 4px 2px; }
+.p-field input, .p-field select, .p-field textarea { width: 100%; font: inherit; font-size: 14.5px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); color: var(--text); outline: none; }
+.p-field input:focus, .p-field select:focus, .p-field textarea:focus { border-color: var(--text); }
+.p-field textarea { resize: vertical; min-height: 76px; }
+.p-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.bc-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+.bc-items { display: grid; gap: 8px; }
+.bc-item { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 6px; align-items: center; }
+@media (max-width: 560px) { .bc-item { grid-template-columns: 1fr 1fr; } }
+.bc-item input { width: 100%; font: inherit; font-size: 13.5px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--soft); color: var(--text); outline: none; }
+.bc-rm { appearance: none; border: 1px solid var(--line); background: var(--soft); color: var(--muted); width: 32px; height: 32px; border-radius: 999px; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.bc-preview { margin-top: 6px; padding: 12px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+.bc-preview-meta { font-size: 13px; color: var(--text); margin-bottom: 8px; display: grid; gap: 3px; }
+.bc-preview-meta span { color: var(--muted); font-size: 12px; }
+.bc-iframe { width: 100%; height: 280px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.prof-row { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.prof-email { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.prof-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -154,6 +191,7 @@ html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255
   <div class="bo-tabs" role="tablist" aria-label="Back office sections">
     <button type="button" class="bo-tab on" id="tab-orders" role="tab" aria-selected="true" aria-controls="pane-orders">Paid Orders <span class="n" id="n-orders">0</span></button>
     <button type="button" class="bo-tab" id="tab-requests" role="tab" aria-selected="false" aria-controls="pane-requests">10ml Requests <span class="n" id="n-requests">0</span></button>
+    <button type="button" class="bo-tab" id="tab-profiles" role="tab" aria-selected="false" aria-controls="pane-profiles">Profiles &amp; Drops <span class="n" id="n-profiles">0</span></button>
   </div>
   <section id="pane-orders" role="tabpanel">
     <div class="bar">
@@ -185,6 +223,52 @@ html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255
   <p class="note" id="note" hidden></p>
   <div class="list" id="list"></div>
   </section>
+  <section id="pane-profiles" role="tabpanel" hidden>
+    <div class="p-stats">
+      <div class="count"><div class="k">Profiles</div><div class="v" id="ps-total">0</div></div>
+      <div class="count"><div class="k">Drop Alerts</div><div class="v" id="ps-alerts">0</div></div>
+      <div class="count"><div class="k">Open Req</div><div class="v" id="ps-open">0</div></div>
+      <div class="count"><div class="k">Total Req</div><div class="v" id="ps-reqs">0</div></div>
+    </div>
+    <div class="bar">
+      <div class="pills" role="tablist" aria-label="Scent request status">
+        <button type="button" class="pill on" data-pfilter="all">All</button>
+        <button type="button" class="pill" data-pfilter="open">Open</button>
+        <button type="button" class="pill" data-pfilter="sourced">Sourced</button>
+        <button type="button" class="pill" data-pfilter="notified">Notified</button>
+        <button type="button" class="pill" data-pfilter="closed">Closed</button>
+      </div>
+      <button type="button" class="btn" id="p-refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
+    </div>
+    <p class="note" id="p-note" hidden></p>
+
+    <div class="p-sec-head"><h2 class="p-sec-title">Scent Requests &amp; Waitlist</h2></div>
+    <div class="list" id="p-req-list"></div>
+
+    <div class="p-sec-head"><h2 class="p-sec-title">New Drops Broadcast</h2></div>
+    <div class="bc-card" id="bc-card">
+      <div class="p-field"><label for="bc-subject">Subject (required)</label><input type="text" id="bc-subject" maxlength="150" placeholder="e.g. Just dropped on ambrette.store"></div>
+      <div class="p-field"><label for="bc-headline">Headline (optional)</label><input type="text" id="bc-headline" maxlength="150" placeholder="e.g. New Arrivals"></div>
+      <div class="p-field"><label for="bc-body">Body text (required)</label><textarea id="bc-body" maxlength="5000" placeholder="Write a quick note about the new drops..."></textarea></div>
+      <div class="p-field">
+        <label>Featured scents (optional, up to 30)</label>
+        <div class="bc-items" id="bc-items"></div>
+        <div style="margin-top:8px"><button type="button" class="btn" id="bc-add-item">+ Add Scent</button></div>
+      </div>
+      <div class="p-btn-row">
+        <button type="button" class="btn primary" id="bc-preview-btn">Preview Broadcast</button>
+        <button type="button" class="btn danger" id="bc-send-btn" disabled>Send Broadcast</button>
+      </div>
+      <div class="saved" id="bc-msg"></div>
+      <div class="bc-preview" id="bc-preview-box" hidden>
+        <div class="bc-preview-meta" id="bc-preview-meta"></div>
+        <iframe class="bc-iframe" id="bc-iframe" sandbox="" title="Broadcast email preview"></iframe>
+      </div>
+    </div>
+
+    <div class="p-sec-head"><h2 class="p-sec-title">Customer Profiles</h2></div>
+    <div class="list" id="p-prof-list"></div>
+  </section>
 </main>
 
 <script>
@@ -214,6 +298,7 @@ html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255
       note.hidden = true;
       showApp(); render();
       loadOrders(true);
+      loadProfiles(true);
       return true;
     }).catch(function () {
       if (!silent) { note.textContent = "Couldn't load requests. Tap Refresh to try again."; note.hidden = false; }
@@ -230,7 +315,7 @@ html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255
     token = v;
     load(true).then(function (ok) { signin.disabled = false; if (ok) { ss(false, v); pw.value = ""; } });
   });
-  document.getElementById("signout").addEventListener("click", function () { ss(false, null); token = null; items = []; orders = []; showGate(false); });
+  document.getElementById("signout").addEventListener("click", function () { ss(false, null); token = null; items = []; orders = []; pProfiles = []; pRequests = []; showGate(false); });
   refreshBtn.addEventListener("click", function () { load(false); });
   document.querySelectorAll(".pill").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -314,17 +399,20 @@ html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255
   var STATUSES = ["new", "packed", "shipped", "delivered", "refunded"];
   function money(c) { var n = Number(c); return isFinite(n) ? "$" + (n / 100).toFixed(2) : ""; }
   function setTab(which) {
-    var o = which !== "requests";
-    document.getElementById("pane-orders").hidden = !o;
-    document.getElementById("pane-requests").hidden = o;
-    var t1 = document.getElementById("tab-orders"), t2 = document.getElementById("tab-requests");
-    t1.classList.toggle("on", o); t2.classList.toggle("on", !o);
-    t1.setAttribute("aria-selected", o ? "true" : "false"); t2.setAttribute("aria-selected", !o ? "true" : "false");
-    try { sessionStorage.setItem("bo-tab", o ? "orders" : "requests"); } catch (e) {}
+    var w = (which === "requests" || which === "profiles") ? which : "orders";
+    ["orders", "requests", "profiles"].forEach(function (k) {
+      var on = k === w;
+      document.getElementById("pane-" + k).hidden = !on;
+      var tb = document.getElementById("tab-" + k);
+      tb.classList.toggle("on", on);
+      tb.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    try { sessionStorage.setItem("bo-tab", w); } catch (e) {}
   }
   document.getElementById("tab-orders").addEventListener("click", function () { setTab("orders"); });
   document.getElementById("tab-requests").addEventListener("click", function () { setTab("requests"); });
-  try { if (sessionStorage.getItem("bo-tab") === "requests") setTab("requests"); } catch (e) {}
+  document.getElementById("tab-profiles").addEventListener("click", function () { setTab("profiles"); });
+  try { var bt = sessionStorage.getItem("bo-tab"); if (bt === "requests" || bt === "profiles") setTab(bt); } catch (e) {}
 
   function loadOrders(silent) {
     if (!token) return Promise.resolve(false);
@@ -485,6 +573,328 @@ html.dark .fstat.shipped, html.dark .fstat.packed { background: rgba(255,255,255
       oList.appendChild(card);
     });
   }
+
+  // ===== Profiles & Drops (ambrette-profiles) =====
+  var PAPI = "https://ambrette-profiles.5csw8mhymb.workers.dev";
+  var pStats = { total_profiles: 0, drop_alert_subscribers: 0, open_requests: 0, total_requests: 0 };
+  var pProfiles = [], pRequests = [], pFilter = "all";
+  var pRefresh = document.getElementById("p-refresh"), pNote = document.getElementById("p-note");
+  var pReqList = document.getElementById("p-req-list"), pProfList = document.getElementById("p-prof-list");
+  var PREQ_STATUSES = ["open", "sourced", "notified", "closed"];
+
+  function loadProfiles(silent) {
+    if (!token) return Promise.resolve(false);
+    pRefresh.classList.add("busy");
+    return fetch(PAPI + "/admin/profiles", { headers: authHeaders(), cache: "no-store" }).then(function (r) {
+      if (r.status === 401) { ss(false, null); token = null; showGate("Session expired. Please sign in again."); return null; }
+      if (!r.ok) throw new Error("bad");
+      return r.json();
+    }).then(function (d) {
+      if (!d) return false;
+      pStats = d.stats || pStats;
+      pProfiles = Array.isArray(d.profiles) ? d.profiles : [];
+      pRequests = Array.isArray(d.requests) ? d.requests : [];
+      pNote.hidden = true;
+      renderProfiles();
+      return true;
+    }).catch(function () {
+      if (!silent) { pNote.textContent = "Couldn't load profiles & requests. Tap Refresh to try again."; pNote.hidden = false; }
+      return false;
+    }).then(function (v) { pRefresh.classList.remove("busy"); return v; });
+  }
+  pRefresh.addEventListener("click", function () { loadProfiles(false); });
+  document.querySelectorAll(".pill[data-pfilter]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      pFilter = b.dataset.pfilter;
+      document.querySelectorAll(".pill[data-pfilter]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      renderProfiles();
+    });
+  });
+
+  function renderProfiles() {
+    var openCount = pRequests.filter(function (r) { return String(r.status || "open").toLowerCase() === "open"; }).length;
+    document.getElementById("ps-total").textContent = pStats.total_profiles != null ? pStats.total_profiles : pProfiles.length;
+    document.getElementById("ps-alerts").textContent = pStats.drop_alert_subscribers != null ? pStats.drop_alert_subscribers : pProfiles.filter(function (p) { return p.drop_alerts; }).length;
+    document.getElementById("ps-open").textContent = pStats.open_requests != null ? pStats.open_requests : openCount;
+    document.getElementById("ps-reqs").textContent = pStats.total_requests != null ? pStats.total_requests : pRequests.length;
+    document.getElementById("n-profiles").textContent = pStats.open_requests != null ? pStats.open_requests : openCount;
+
+    // Requests list
+    var shown = pRequests.filter(function (r) { return pFilter === "all" || String(r.status || "open").toLowerCase() === pFilter; });
+    pReqList.innerHTML = "";
+    if (!shown.length) {
+      pReqList.appendChild(el("div", "empty", pRequests.length ? "No scent requests in this view." : "No scent requests yet."));
+    } else {
+      shown.forEach(function (r) {
+        var st = String(r.status || "open").toLowerCase();
+        var card = el("article", "req" + (st === "closed" ? " done" : ""));
+        var head = el("div", "req-head");
+        head.appendChild(el("div", "frag", [r.brand, r.fragrance].filter(Boolean).join(" — ")));
+        var tm = el("div", "time", relTime(r.created_at)); tm.title = fmtTime(r.created_at);
+        head.appendChild(tm);
+        card.appendChild(head);
+
+        var meta = el("div", "p-meta");
+        var stPill = el("span", "p-badge " + st, st);
+        meta.appendChild(stPill);
+        meta.appendChild(el("span", "p-badge", r.type === "special_request" ? "Special Request" : "10ml Decant"));
+        if (r.size) meta.appendChild(el("span", "", r.size));
+        if (r.notified_at) meta.appendChild(el("span", "", "Notified " + relTime(r.notified_at)));
+        card.appendChild(meta);
+
+        var contact = el("div", "contact");
+        contact.appendChild(el("span", "", r.email || ""));
+        if (r.email) contact.appendChild(copyBtn(r.email));
+        card.appendChild(contact);
+        if (r.notes) card.appendChild(el("div", "p-notes", r.notes));
+
+        var ctrls = el("div", "p-controls");
+        var row1 = el("div", "p-controls-row");
+        var wSt = el("div", "p-field");
+        wSt.appendChild(el("label", "", "Status"));
+        var sel = document.createElement("select");
+        PREQ_STATUSES.forEach(function (s) {
+          var op = el("option", "", s.charAt(0).toUpperCase() + s.slice(1));
+          op.value = s; if (s === st) op.selected = true;
+          sel.appendChild(op);
+        });
+        wSt.appendChild(sel);
+        var wNote = el("div", "p-field");
+        wNote.appendChild(el("label", "", "Owner note (private)"));
+        var noteIn = document.createElement("input");
+        noteIn.type = "text"; noteIn.maxLength = 1000; noteIn.placeholder = "Internal note..."; noteIn.value = r.owner_note || "";
+        wNote.appendChild(noteIn);
+        row1.appendChild(wSt); row1.appendChild(wNote);
+        ctrls.appendChild(row1);
+
+        var wMsg = el("div", "p-field");
+        wMsg.appendChild(el("label", "", "Customer message (optional, sent if notifying)"));
+        var msgIn = document.createElement("input");
+        msgIn.type = "text"; msgIn.maxLength = 2000; msgIn.placeholder = "e.g. Just landed — grab it on ambrette.store!";
+        wMsg.appendChild(msgIn);
+        ctrls.appendChild(wMsg);
+
+        var btnRow = el("div", "p-btn-row");
+        var updBtn = el("button", "btn", "Update Status"); updBtn.type = "button";
+        var notifyBtn = el("button", "btn primary", "Update & Notify Customer"); notifyBtn.type = "button";
+        btnRow.appendChild(updBtn); btnRow.appendChild(notifyBtn);
+        ctrls.appendChild(btnRow);
+
+        var fb = el("div", "saved");
+        ctrls.appendChild(fb);
+        card.appendChild(ctrls);
+
+        function sendUpdate(notify) {
+          if (notify) {
+            var label = [r.brand, r.fragrance].filter(Boolean).join(" ");
+            if (!confirm("Email " + r.email + " that " + label + " is available?")) return;
+          }
+          updBtn.disabled = true; notifyBtn.disabled = true;
+          fb.textContent = ""; fb.classList.remove("err");
+          var body = {
+            id: r.id,
+            status: notify && sel.value === "open" ? "notified" : sel.value,
+            owner_note: noteIn.value.trim(),
+            notify_customer: !!notify
+          };
+          if (notify && msgIn.value.trim()) body.message = msgIn.value.trim();
+          fetch(PAPI + "/admin/requests/update", {
+            method: "POST",
+            headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+            body: JSON.stringify(body)
+          })
+            .then(function (res) {
+              if (res.status === 401) { ss(false, null); token = null; showGate("Session expired. Please sign in again."); return null; }
+              return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok && d && d.ok, d: d }; });
+            })
+            .then(function (res) {
+              if (!res) return;
+              if (!res.ok) throw new Error((res.d && res.d.error) || "bad");
+              var updated = res.d.request || {};
+              r.status = updated.status || body.status;
+              r.owner_note = updated.owner_note != null ? updated.owner_note : body.owner_note;
+              if (updated.notified_at) r.notified_at = updated.notified_at;
+              sel.value = r.status;
+              stPill.className = "p-badge " + r.status;
+              stPill.textContent = r.status;
+              fb.textContent = res.d.customer_notified ? "Updated & customer emailed \u2713" : "Updated \u2713";
+              if (notify) msgIn.value = "";
+              var oc = pRequests.filter(function (x) { return String(x.status || "open").toLowerCase() === "open"; }).length;
+              pStats.open_requests = oc;
+              document.getElementById("ps-open").textContent = oc;
+              document.getElementById("n-profiles").textContent = oc;
+            })
+            .catch(function (err) {
+              fb.textContent = (err && err.message && err.message !== "bad") ? err.message : "Couldn't update. Please try again.";
+              fb.classList.add("err");
+            })
+            .then(function () { updBtn.disabled = false; notifyBtn.disabled = false; });
+        }
+        updBtn.addEventListener("click", function () { sendUpdate(false); });
+        notifyBtn.addEventListener("click", function () { sendUpdate(true); });
+        pReqList.appendChild(card);
+      });
+    }
+
+    // Profiles list
+    pProfList.innerHTML = "";
+    if (!pProfiles.length) {
+      pProfList.appendChild(el("div", "empty", "No customer profiles yet."));
+    } else {
+      pProfiles.forEach(function (p) {
+        var row = el("div", "prof-row");
+        var left = el("div");
+        left.appendChild(el("div", "prof-email", p.email || ""));
+        var subParts = [];
+        if (p.name) subParts.push(p.name);
+        if (p.created_at) subParts.push("Joined " + fmtTime(p.created_at));
+        left.appendChild(el("div", "prof-sub", subParts.join(" · ") || "Customer"));
+        row.appendChild(left);
+        row.appendChild(el("span", "p-badge " + (p.drop_alerts ? "alerts-on" : ""), p.drop_alerts ? "Drop Alerts: On" : "Drop Alerts: Off"));
+        pProfList.appendChild(row);
+      });
+    }
+  }
+
+  // ===== New Drops Broadcast Composer =====
+  var bcSubject = document.getElementById("bc-subject");
+  var bcHeadline = document.getElementById("bc-headline");
+  var bcBody = document.getElementById("bc-body");
+  var bcItemsEl = document.getElementById("bc-items");
+  var bcAddItemBtn = document.getElementById("bc-add-item");
+  var bcPreviewBtn = document.getElementById("bc-preview-btn");
+  var bcSendBtn = document.getElementById("bc-send-btn");
+  var bcMsg = document.getElementById("bc-msg");
+  var bcPreviewBox = document.getElementById("bc-preview-box");
+  var bcPreviewMeta = document.getElementById("bc-preview-meta");
+  var bcIframe = document.getElementById("bc-iframe");
+  var bcPreviewValid = false;
+  var bcLastRecipientCount = 0;
+
+  function invalidateBroadcastPreview() {
+    bcPreviewValid = false;
+    bcSendBtn.disabled = true;
+  }
+  [bcSubject, bcHeadline, bcBody].forEach(function (inp) {
+    inp.addEventListener("input", invalidateBroadcastPreview);
+  });
+
+  function addBroadcastItemRow() {
+    if (bcItemsEl.children.length >= 30) return;
+    var row = el("div", "bc-item");
+    var fields = [
+      { cls: "bci-brand", ph: "Brand (e.g. Creed)" },
+      { cls: "bci-name", ph: "Name (e.g. Aventus)" },
+      { cls: "bci-detail", ph: "Detail (e.g. 10ml decant)" },
+      { cls: "bci-url", ph: "https://ambrette.store/" }
+    ];
+    fields.forEach(function (f) {
+      var i = document.createElement("input");
+      i.type = "text"; i.className = f.cls; i.placeholder = f.ph;
+      i.addEventListener("input", invalidateBroadcastPreview);
+      row.appendChild(i);
+    });
+    var rm = el("button", "bc-rm", "\u00d7"); rm.type = "button"; rm.setAttribute("aria-label", "Remove scent");
+    rm.addEventListener("click", function () { row.remove(); invalidateBroadcastPreview(); });
+    row.appendChild(rm);
+    bcItemsEl.appendChild(row);
+  }
+  bcAddItemBtn.addEventListener("click", addBroadcastItemRow);
+
+  function collectBroadcastPayload(dryRun) {
+    var itemsArr = [];
+    bcItemsEl.querySelectorAll(".bc-item").forEach(function (row) {
+      var brand = row.querySelector(".bci-brand").value.trim();
+      var name = row.querySelector(".bci-name").value.trim();
+      var detail = row.querySelector(".bci-detail").value.trim();
+      var url = row.querySelector(".bci-url").value.trim();
+      if (brand || name || detail || url) {
+        var obj = { brand: brand, name: name };
+        if (detail) obj.detail = detail;
+        if (url) obj.url = url;
+        itemsArr.push(obj);
+      }
+    });
+    var payload = {
+      subject: bcSubject.value.trim(),
+      body_text: bcBody.value.trim(),
+      dry_run: dryRun !== false
+    };
+    if (bcHeadline.value.trim()) payload.headline = bcHeadline.value.trim();
+    if (itemsArr.length) payload.items = itemsArr;
+    return payload;
+  }
+
+  bcPreviewBtn.addEventListener("click", function () {
+    var payload = collectBroadcastPayload(true);
+    if (!payload.subject || !payload.body_text) {
+      bcMsg.textContent = "Subject and body text are required.";
+      bcMsg.classList.add("err");
+      return;
+    }
+    bcMsg.textContent = ""; bcMsg.classList.remove("err");
+    bcPreviewBtn.disabled = true; bcSendBtn.disabled = true;
+    fetch(PAPI + "/admin/broadcast", {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        if (res.status === 401) { ss(false, null); token = null; showGate("Session expired. Please sign in again."); return null; }
+        return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok && d && d.ok, d: d }; });
+      })
+      .then(function (r) {
+        if (!r) return;
+        if (!r.ok) throw new Error((r.d && r.d.error) || "Preview failed.");
+        bcLastRecipientCount = Number(r.d.recipient_count) || 0;
+        var sample = Array.isArray(r.d.sample_recipients) && r.d.sample_recipients.length ? r.d.sample_recipients.join(", ") : "None yet";
+        bcPreviewMeta.innerHTML = "";
+        var l1 = el("div", "", "Recipients: " + bcLastRecipientCount + " drop-alert subscriber" + (bcLastRecipientCount === 1 ? "" : "s"));
+        var l2 = el("span", "", "Subject: " + (r.d.preview_subject || payload.subject));
+        var l3 = el("span", "", "Sample: " + sample);
+        bcPreviewMeta.appendChild(l1); bcPreviewMeta.appendChild(l2); bcPreviewMeta.appendChild(l3);
+        bcIframe.srcdoc = r.d.preview_html || "";
+        bcPreviewBox.hidden = false;
+        bcPreviewValid = true;
+        bcSendBtn.disabled = false;
+        bcMsg.textContent = "Dry-run preview ready (no emails sent).";
+      })
+      .catch(function (err) {
+        bcMsg.textContent = (err && err.message) || "Couldn't preview broadcast.";
+        bcMsg.classList.add("err");
+      })
+      .then(function () { bcPreviewBtn.disabled = false; });
+  });
+
+  bcSendBtn.addEventListener("click", function () {
+    if (!bcPreviewValid) return;
+    if (!confirm("Send this broadcast email to " + bcLastRecipientCount + " drop-alert subscriber(s)? This cannot be undone.")) return;
+    var payload = collectBroadcastPayload(false);
+    bcMsg.textContent = ""; bcMsg.classList.remove("err");
+    bcSendBtn.disabled = true; bcPreviewBtn.disabled = true;
+    fetch(PAPI + "/admin/broadcast", {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        if (res.status === 401) { ss(false, null); token = null; showGate("Session expired. Please sign in again."); return null; }
+        return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok && d && d.ok, d: d }; });
+      })
+      .then(function (r) {
+        if (!r) return;
+        if (!r.ok) throw new Error((r.d && r.d.error) || "Send failed.");
+        bcMsg.textContent = "Broadcast sent: " + (r.d.sent || 0) + " sent, " + (r.d.failed || 0) + " failed.";
+        bcPreviewValid = false;
+      })
+      .catch(function (err) {
+        bcMsg.textContent = (err && err.message) || "Couldn't send broadcast.";
+        bcMsg.classList.add("err");
+        bcSendBtn.disabled = false;
+      })
+      .then(function () { bcPreviewBtn.disabled = false; });
+  });
+
   var saved = ss(true);
   if (saved) { token = saved; load(true); } else { showGate(false); }
 })();

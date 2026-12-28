@@ -853,9 +853,8 @@ body.dark .util-search-btn:hover { background: rgba(255, 255, 255, 0.08); }
   .filter-btn, .sort-text { font-size: 14px; }
   #controls .view-toggle { display: none !important; }
   #controls.search-open .search-slot { left: 14px; right: 14px; width: auto; }
-  #controls.search-open .util-center, #controls.search-open .util-left { visibility: hidden; }
+  #controls.search-open .util-center { visibility: hidden; }
   /* Search now lives in the left group next to Filter: keep the expanded field visible while the Filter button hides. */
-  #controls.search-open .util-left .util-search, #controls.search-open .util-left .search-slot, #controls.search-open .util-left .search-slot * { visibility: visible; }
 }
 
 
@@ -1137,6 +1136,74 @@ body.dark .req10-success h3 { color: #f5f5f7; }
 body.dark .req10-success p { color: #a1a1a6; }
 .req10-check { width: 56px; height: 56px; margin: 2px auto 14px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(17, 17, 17, 0.06); }
 body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08); }
+.req10-dialog { max-width: 410px; max-height: min(90dvh, 740px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.req10-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 400px) { .req10-grid-2 { grid-template-columns: 1fr; gap: 0; } }
+.req10-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 13px; border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.14); background: #fafafa; color: #111; outline: none; resize: vertical; min-height: 58px; }
+.req10-field textarea:focus { border-color: #111; background: #fff; }
+body.dark .req10-field textarea { background: #2c2c2e; border-color: rgba(255, 255, 255, 0.14); color: #f5f5f7; }
+body.dark .req10-field textarea:focus { border-color: #f5f5f7; }
+.req10-check-row { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 14px; font-size: 13.5px; line-height: 1.4; color: #3a3a3c; cursor: pointer; user-select: none; }
+.req10-check-row input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: #111; cursor: pointer; }
+body.dark .req10-check-row { color: #d1d1d6; }
+body.dark .req10-check-row input[type="checkbox"] { accent-color: #f5f5f7; }
+.req10-otp-input { text-align: center; font-size: 26px !important; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.34em; text-indent: 0.34em; padding: 14px 12px !important; }
+.req10-otp-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 13px; color: #6e6e73; }
+body.dark .req10-otp-meta { color: #a1a1a6; }
+.req10-text-btn { appearance: none; border: 0; background: none; padding: 2px 0; font: inherit; font-size: 13px; font-weight: 500; color: #111; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.req10-text-btn[disabled] { opacity: 0.45; cursor: default; text-decoration: none; }
+body.dark .req10-text-btn { color: #f5f5f7; }
+.req10-signed-bar[hidden], .req10-saved[hidden], .req10-loading[hidden], #req10-step1[hidden], #req10-step2[hidden], #req10-success[hidden], .req10-field[hidden] { display: none !important; }
+.req10-signed-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.045); margin-bottom: 12px; font-size: 13px; }
+body.dark .req10-signed-bar { background: rgba(255, 255, 255, 0.07); }
+.req10-signed-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #3a3a3c; }
+body.dark .req10-signed-email { color: #d1d1d6; }
+.req10-alerts-status { font-size: 12px; color: #6e6e73; margin-left: auto; white-space: nowrap; }
+body.dark .req10-alerts-status { color: #a1a1a6; }
+.req10-loading { text-align: center; padding: 28px 0; font-size: 14px; color: #6e6e73; }
+body.dark .req10-loading { color: #a1a1a6; }
+.req10-saved { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(0, 0, 0, 0.08); text-align: left; }
+body.dark .req10-saved { border-top-color: rgba(255, 255, 255, 0.1); }
+.req10-saved-title { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6e6e73; margin: 0 0 8px; }
+body.dark .req10-saved-title { color: #a1a1a6; }
+.req10-saved-list { display: grid; gap: 7px; max-height: 180px; overflow-y: auto; }
+.req10-saved-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.035); font-size: 13px; }
+body.dark .req10-saved-item { background: rgba(255, 255, 255, 0.06); }
+.req10-saved-name { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.req10-saved-sub { font-size: 11.5px; color: #6e6e73; margin-top: 1px; }
+body.dark .req10-saved-sub { color: #a1a1a6; }
+.req10-pill { flex: none; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); color: #3a3a3c; }
+body.dark .req10-pill { background: rgba(255, 255, 255, 0.12); color: #d1d1d6; }
+.req10-pill.open { background: #111; color: #fff; }
+body.dark .req10-pill.open { background: #f5f5f7; color: #111; }
+.req10-pill.sourced, .req10-pill.notified { background: rgba(16, 128, 67, 0.14); color: #0e6b38; }
+body.dark .req10-pill.sourced, body.dark .req10-pill.notified { background: rgba(48, 209, 88, 0.18); color: #30d158; }
+.sr-req-popup { width: 100%; margin: 12px 0 0; padding: 11px 16px; border-radius: 999px; border: 1px solid #111; background: #111; color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 14.5px; font-weight: 600;
+  cursor: pointer; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
+.sr-req-popup[hidden] { display: none !important; }
+body.dark .sr-req-popup { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
+@media (max-width: 700px) { .sr-req-popup { margin-top: 9px; padding: 10px 14px; font-size: 14px; } }
+.pc-tester-wrap { margin: 8px 0 4px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
+.pc-tester-wrap[hidden] { display: none !important; }
+.pc-tester-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pc-tester-pill { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.14); background: rgba(0, 0, 0, 0.045); color: #3a3a3c; font: inherit; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s ease, border-color .15s ease; }
+.pc-tester-pill:hover { background: rgba(0, 0, 0, 0.08); border-color: rgba(0, 0, 0, 0.24); }
+.pc-tester-pill[aria-expanded="true"] { background: #111; color: #fff; border-color: #111; }
+body.dark .pc-tester-pill { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #d1d1d6; }
+body.dark .pc-tester-pill:hover { background: rgba(255, 255, 255, 0.14); }
+body.dark .pc-tester-pill[aria-expanded="true"] { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
+.pc-nocap-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(180, 83, 9, 0.28); background: rgba(180, 83, 9, 0.09); color: #92400e;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+body.dark .pc-nocap-pill { border-color: rgba(251, 191, 36, 0.34); background: rgba(251, 191, 36, 0.14); color: #fbbf24; }
+.pc-tester-note { margin: 7px 0 0; padding: 9px 11px; border-radius: 10px; background: rgba(0, 0, 0, 0.04); border: 1px solid rgba(0, 0, 0, 0.07);
+  font-size: 12.5px; line-height: 1.45; color: #48484a; }
+.pc-tester-note[hidden] { display: none !important; }
+body.dark .pc-tester-note { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); color: #c7c7cc; }
 
   /* Muted site footer: independent decant disclaimer + legal links */
   .site-footer { text-align: center; padding: 4px 24px 64px; font-size: 12px; line-height: 1.5; color: #86868b; }
@@ -1498,6 +1565,183 @@ body.dark .price .retail.promo-was, body.dark .pc-meta .retail.promo-was { color
 body.dark .menu-switch { background: #34c759; }
 body.dark .menu-switch-knob { transform: translateX(20px); }
 body.dark .menu-switch { background: #34c759; }
+
+/* ===== Preview: search pill + close icon + dim backdrop (Option 1) ===== */
+.search-cancel {
+  appearance: none; -webkit-appearance: none;
+  display: inline-flex; position: absolute; right: 40px; top: 50%; transform: translateY(-50%);
+  box-sizing: border-box; width: 40px; height: 40px;
+  align-items: center; justify-content: center;
+  margin: 0; padding: 0; border: 0; border-radius: 50%; background: #f2f2f7; cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  line-height: 1; color: #3a3a3c;
+  -webkit-tap-highlight-color: transparent; z-index: 6; white-space: nowrap;
+  opacity: 0; transition: opacity .2s ease, background-color .15s ease;
+}
+.search-cancel svg { display: block; width: 16px; height: 16px; pointer-events: none; }
+body.dark .search-cancel { color: #f5f5f7; background: #2c2c2e; }
+.search-cancel:active { background: #e5e5ea; }
+body.dark .search-cancel:active { background: #3a3a3c; }
+@media (hover: hover) {
+  .search-cancel:hover { background: #e8e8ed; }
+  body.dark .search-cancel:hover { background: #3a3a3c; }
+}
+.search-cancel:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.45); outline-offset: 2px; border-radius: 50%; }
+body.dark .search-cancel:focus-visible { outline-color: rgba(255, 255, 255, 0.6); }
+#controls.search-open .search-cancel { display: inline-flex; opacity: 1; }
+#controls #search-clear { display: none !important; }
+#controls.search-open #search,
+#controls.search-open .search-field.has-text #search { padding-right: 48px; }
+@media (min-width: 769px) {
+  /* Centered tinted pill; Filter and Sort fade out while search is open. */
+  #controls .search-slot, #controls.search-open .search-slot { left: 14px; right: 14px; width: calc(100% - 28px); max-width: 520px; margin: 0 auto; }
+}
+@media (max-width: 768px) {
+  #controls .search-slot, #controls.search-open .search-slot { left: 14px; right: 14px; width: auto; max-width: none; margin: 0; }
+  #controls.search-open .util-left .search-cancel { visibility: visible; }
+}
+#controls #search,
+#controls #search:focus,
+#controls #search:focus-visible {
+  height: 40px; border-radius: 999px;
+  background: #f2f2f7; color: #1c1c1e;
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#controls #search::placeholder { color: #6e6e73; }
+#controls .search-field > svg { color: #3a3a3c; }
+body.dark #controls #search,
+body.dark #controls #search:focus,
+body.dark #controls #search:focus-visible {
+  background: #2c2c2e; color: #f5f5f7;
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34), 0 0 0 3px rgba(255, 255, 255, 0.07), 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+body.dark #controls #search::placeholder { color: #aeaeb2; }
+body.dark #controls .search-field > svg { color: #d1d1d6; }
+.search-dim {
+  position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 35;
+  background: rgba(0, 0, 0, 0.24);
+  opacity: 0; pointer-events: none;
+  transition: opacity 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+body.dark .search-dim { background: rgba(0, 0, 0, 0.48); }
+.search-dim.is-visible { opacity: 1; pointer-events: auto; }
+/* Smooth search opening and closing: fixed geometry, animated opacity and transform. */
+#controls .search-slot {
+  width: auto; overflow: visible; opacity: 0;
+  transform: translateY(-50%) scale(.97);
+  transform-origin: center center;
+  visibility: hidden; pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
+}
+#controls.search-open .search-slot {
+  opacity: 1; transform: translateY(-50%) translateX(0) scale(1);
+  visibility: visible; pointer-events: auto;
+  transition: opacity 220ms cubic-bezier(.22,.61,.36,1), transform 220ms cubic-bezier(.22,.61,.36,1), visibility 0s linear 0s;
+}
+#controls .search-field .search-cancel {
+  display: inline-flex; opacity: 0;
+  left: auto; right: 0; top: 50%;
+  width: 40px; height: 40px;
+  background: transparent; color: #3a3a3c;
+  transform: translateY(-50%) scale(.9);
+  visibility: hidden; pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out, background-color 150ms ease, visibility 0s linear 180ms;
+}
+#controls.search-open .search-field .search-cancel {
+  opacity: 1; transform: translateY(-50%) translateX(0) scale(1);
+  visibility: visible; pointer-events: auto;
+  transition: opacity 220ms cubic-bezier(.22,.61,.36,1), transform 220ms cubic-bezier(.22,.61,.36,1), background-color 150ms ease, visibility 0s linear 0s;
+}
+#controls #search, #controls .search-field.has-text #search { padding-right: 48px; }
+body.dark #controls .search-field .search-cancel { background: transparent; color: #f5f5f7; }
+#controls .search-field .search-cancel svg {
+  position: static; left: auto; top: auto; display: block;
+  width: 16px; height: 16px; margin: 0; transform: none;
+  color: inherit; pointer-events: none;
+}
+#controls .search-field .search-cancel::before {
+  content: ""; position: absolute; inset: 6px; border-radius: 50%;
+  background: transparent; pointer-events: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+#controls .search-field .search-cancel svg { position: relative; z-index: 1; }
+@media (hover: hover) {
+  #controls .search-field .search-cancel:hover,
+  body.dark #controls .search-field .search-cancel:hover { background: transparent; }
+  #controls .search-field .search-cancel:hover::before { background: rgba(60, 60, 67, .12); }
+  body.dark #controls .search-field .search-cancel:hover::before { background: rgba(235, 235, 245, .14); }
+}
+#controls .search-field .search-cancel:active,
+body.dark #controls .search-field .search-cancel:active { background: transparent; }
+#controls .search-field .search-cancel:active::before { background: rgba(60, 60, 67, .22); transform: scale(.92); }
+body.dark #controls .search-field .search-cancel:active::before { background: rgba(235, 235, 245, .24); }
+#controls .search-field .search-cancel:focus-visible { outline-offset: -5px; }
+#controls #search, #controls .search-field.has-text #search {
+  display: block; box-sizing: border-box; padding-left: 40px; padding-right: 48px;
+}
+#controls .search-field > svg { left: 14px; width: 17px; height: 17px; }
+#controls .filter-btn,
+#controls .util-center,
+#controls .util-right > .sort-text,
+#controls .util-right > .view-toggle,
+#controls .util-search-btn,
+#controls .mob-view-toggle,
+#controls .req10-row {
+  opacity: 1;
+  transition: transform 150ms var(--ease-out), opacity 220ms cubic-bezier(.22,.61,.36,1), color 150ms ease, background-color 150ms ease, border-color 150ms ease, visibility 0s linear 0s;
+}
+#controls.search-open .util-center,
+#controls.search-open .util-right > .sort-text,
+#controls.search-open .util-right > .view-toggle,
+#controls.search-open .util-search-btn,
+#controls.search-open .mob-view-toggle {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
+}
+@media all {
+  #controls.search-open .filter-btn {
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
+  }
+}
+@media (min-width: 769px) {
+  #controls.search-open .req10-row {
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 180ms ease-out, visibility 0s linear 180ms;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  #controls:not(.search-open) .sort-text:hover,
+  #controls:not(.search-open) .filter-btn:hover { opacity: .72; }
+}
+#controls.search-open .filter-btn:hover { opacity: 0; }
+.search-dim {
+  visibility: hidden;
+  transition: opacity 180ms ease-out, visibility 0s linear 180ms;
+}
+.search-dim.is-visible {
+  visibility: visible;
+  transition: opacity 220ms cubic-bezier(.22,.61,.36,1), visibility 0s linear 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #controls .search-slot, #controls.search-open .search-slot,
+  #controls .search-field .search-cancel, #controls.search-open .search-field .search-cancel {
+    transform: translateY(-50%);
+    transition: none;
+  }
+  #controls .filter-btn, #controls .util-center, #controls .util-right > .sort-text,
+  #controls .util-right > .view-toggle, #controls .util-search-btn,
+  #controls .mob-view-toggle, #controls .req10-row,
+  #controls.search-open .filter-btn, #controls.search-open .util-center,
+  #controls.search-open .util-right > .sort-text, #controls.search-open .util-right > .view-toggle,
+  #controls.search-open .util-search-btn, #controls.search-open .mob-view-toggle,
+  #controls.search-open .req10-row,
+  .search-dim, .search-dim.is-visible { transition: none; }
+}
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1644,6 +1888,7 @@ body.dark .menu-switch { background: #34c759; }
     <button type="button" class="ed-link ed-sold" data-section="sold">Sold</button>
   </div>
 </nav>
+<div class="search-dim" id="search-dim" aria-hidden="true"></div>
 <div id="controls" class="util-row">
   <div class="util-left">
     <button type="button" class="filter-btn" id="filter-btn" aria-haspopup="dialog" aria-controls="flt-drawer"><svg class="flt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Filter</span><span class="filter-count" id="filter-count" hidden>0</span><svg class="flt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -1654,6 +1899,7 @@ body.dark .menu-switch { background: #34c759; }
       <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input type="text" id="search" placeholder="Search" style="width: 100%; border-radius: 999px; font-size: 16px; outline: none;">
       <button type="button" id="search-clear" class="search-clear" aria-label="Clear search"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2L2.2 9.8"/></svg></button>
+      <button type="button" class="search-cancel" id="search-cancel" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
     </div>
@@ -2012,7 +2258,7 @@ function parseInventory(table) {
   const FALLBACK = {
     brand: 0, name: 1, gender: 2, concentration: 3, size: 4,
     retail: 5, sale: 6, sold: 7, top: 8, heart: 9, base: 10,
-    img: 11, hidden: 13, upon: 14
+    img: 11, hidden: 13, upon: 14, type: 15, cap: 16
   };
   const LABELS = {
     brand: ['brand'],
@@ -2028,7 +2274,9 @@ function parseInventory(table) {
     base: ['base notes', 'base'],
     img: ['image url'],
     hidden: ['hidden'],
-    upon: ['upon request']
+    upon: ['upon request'],
+    type: ['type'],
+    cap: ['cap']
   };
   const idx = {};
   for (const key in LABELS) idx[key] = -1;
@@ -2063,6 +2311,8 @@ function parseInventory(table) {
       sale: cleanPrice(get(idx.sale)),
       qty: (soldVal === 'yes' || soldVal === 'sold') ? 0 : 1,
       uponRequest: get(idx.upon).toLowerCase() === 'yes',
+      type: get(idx.type),
+      cap: get(idx.cap),
       notes: {
         top: get(idx.top),
         heart: get(idx.heart),
@@ -2742,6 +2992,7 @@ const pcCarousel = (function () {
     card.notes.innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + escAttr(r[1]) + "</dd>"; }).join("");
     card.notes.hidden = rows.length === 0;
     if (typeof window.fcBagSyncPopup === "function") window.fcBagSyncPopup(card.el, item);
+    if (typeof window.fcSpecialReqSyncPopup === "function") window.fcSpecialReqSyncPopup(card.el, item);
     card.info.scrollTop = 0;
   }
   function buildSlots() {
@@ -4250,14 +4501,56 @@ function openUtilSearch() {
   const c = document.getElementById("controls");
   c.classList.add("search-open");
   const inp = document.getElementById("search");
-  setTimeout(function () { inp.focus({ preventScroll: true }); }, 80);
+  setTimeout(function () { if (c.classList.contains("search-open")) inp.focus({ preventScroll: true }); }, 80);
+  updateSearchDim();
+}
+
+function updateSearchDim() {
+  const dim = document.getElementById("search-dim");
+  const c = document.getElementById("controls");
+  const inp = document.getElementById("search");
+  if (!dim || !c || !inp) return;
+  const open = c.classList.contains("search-open");
+  const empty = !inp.value.trim();
+  if (open) {
+    const r = c.getBoundingClientRect();
+    dim.style.top = Math.max(0, Math.round(r.bottom)) + "px";
+  }
+  dim.classList.toggle("is-visible", open && empty);
 }
 function closeUtilSearch(clear) {
   const c = document.getElementById("controls");
   const inp = document.getElementById("search");
   if (clear && inp.value) { inp.value = ""; syncSearchClear(); render(); }
   c.classList.remove("search-open");
+  if (document.activeElement === inp) inp.blur();
+  updateSearchDim();
 }
+(function () {
+  const dim = document.getElementById("search-dim");
+  if (dim) dim.addEventListener("click", function () {
+    const inp = document.getElementById("search");
+    if (!inp || !inp.value.trim()) closeUtilSearch(true);
+  });
+  const cancel = document.getElementById("search-cancel");
+  if (cancel) cancel.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    closeUtilSearch(true);
+  });
+  const inp = document.getElementById("search");
+  if (inp) inp.addEventListener("input", updateSearchDim);
+  const sc = document.getElementById("search-clear");
+  if (sc) sc.addEventListener("click", function () { setTimeout(updateSearchDim, 0); });
+  window.addEventListener("scroll", function () {
+    const c = document.getElementById("controls");
+    if (c && c.classList.contains("search-open")) updateSearchDim();
+  }, { passive: true });
+  window.addEventListener("resize", updateSearchDim);
+  // Keep the dim in sync whenever search opens/closes.
+  const c = document.getElementById("controls");
+  if (c && window.MutationObserver) new MutationObserver(updateSearchDim).observe(c, { attributes: true, attributeFilter: ["class"] });
+})();
 
 (function () {
   const fb = document.getElementById("filter-btn");
@@ -4275,7 +4568,7 @@ function closeUtilSearch(clear) {
     const d = document.getElementById("flt-drawer");
     if (d && d.classList.contains("open")) { e.preventDefault(); closeFilterDrawer(); return; }
     const c = document.getElementById("controls");
-    if (c && c.classList.contains("search-open")) { closeUtilSearch(false); }
+    if (c && c.classList.contains("search-open")) { closeUtilSearch(true); }
   });
   const body = document.getElementById("flt-body");
   if (body) {
@@ -4353,7 +4646,7 @@ function closeUtilSearch(clear) {
     if (!inp.value) closeUtilSearch(false);
   }, true);
   const inp = document.getElementById("search");
-  if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeUtilSearch(false); } });
+  if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeUtilSearch(true); } });
   document.addEventListener("click", function (e) {
     const c = document.getElementById("controls");
     if (!c || !c.classList.contains("search-open")) return;
@@ -4605,83 +4898,621 @@ function closeAddToHome() {
 <div class="req10-modal" id="req10-modal" hidden>
   <div class="req10-dialog" role="dialog" aria-modal="true" aria-labelledby="req10-title">
     <button type="button" class="req10-x" id="req10-close" aria-label="Close">&times;</button>
-    <div id="req10-form-wrap">
+    <div class="req10-loading" id="req10-loading" hidden>Checking your session&hellip;</div>
+
+    <div id="req10-step1" hidden>
       <h2 id="req10-title">Request a 10ml</h2>
-      <p class="req10-sub">Looking for a scent not listed yet? Drop it below.</p>
+      <p class="req10-sub" id="req10-sub">Looking for a scent not listed yet? Drop it below.</p>
+      <div class="req10-signed-bar" id="req10-signed-bar" hidden>
+        <span class="req10-signed-email" id="req10-signed-email"></span>
+        <button type="button" class="req10-text-btn" id="req10-signout">Sign out</button>
+      </div>
       <form id="req10-form" novalidate>
-        <label class="req10-field"><span>Fragrance</span><input type="text" id="req10-fragrance" name="fragrance" maxlength="140" placeholder="Brand + scent (e.g. Creed Aventus)" required autocomplete="off"></label>
-        <label class="req10-field"><span>How to reach you</span><input type="text" id="req10-contact" name="contact" maxlength="140" placeholder="Phone number or Instagram @" required autocomplete="off"></label>
-        <div class="req10-hp" aria-hidden="true"><label>Website<input type="text" id="req10-website" name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button type="submit" class="req10-send" id="req10-send">Send Request</button>
+        <label class="req10-field"><span>Brand</span><input type="text" id="req10-brand" name="brand" maxlength="80" placeholder="e.g. Creed" required autocomplete="off"></label>
+        <label class="req10-field"><span>Fragrance</span><input type="text" id="req10-fragrance" name="fragrance" maxlength="120" placeholder="e.g. Aventus" required autocomplete="off"></label>
+        <div class="req10-grid-2">
+          <label class="req10-field"><span>Size (optional)</span><input type="text" id="req10-size" name="size" maxlength="40" placeholder="e.g. 10ml" autocomplete="off"></label>
+          <label class="req10-field" id="req10-name-wrap"><span>Name (optional)</span><input type="text" id="req10-name" name="name" maxlength="80" placeholder="Your name" autocomplete="name"></label>
+        </div>
+        <label class="req10-field" id="req10-email-wrap"><span>Email</span><input type="email" id="req10-email" name="email" maxlength="160" placeholder="you@example.com" required autocomplete="email"></label>
+        <label class="req10-field"><span>Notes (optional)</span><textarea id="req10-notes" name="notes" maxlength="500" rows="2" placeholder="Concentration, batch, or anything helpful"></textarea></label>
+        <label class="req10-check-row">
+          <input type="checkbox" id="req10-drop-alerts" name="drop_alerts">
+          <span>Email me when new scents drop</span>
+          <span class="req10-alerts-status" id="req10-alerts-status"></span>
+        </label>
+        <button type="submit" class="req10-send" id="req10-send">Continue</button>
         <p class="req10-msg" id="req10-msg" role="alert"></p>
       </form>
+      <div class="req10-saved" id="req10-saved" hidden>
+        <div class="req10-saved-title">Your Saved Requests</div>
+        <div class="req10-saved-list" id="req10-saved-list"></div>
+      </div>
     </div>
+
+    <div id="req10-step2" hidden>
+      <h2>Enter Verification Code</h2>
+      <p class="req10-sub" id="req10-otp-sub">We sent a 6-digit code to your email.</p>
+      <form id="req10-otp-form" novalidate>
+        <label class="req10-field">
+          <span>6-digit code</span>
+          <input type="text" id="req10-otp" name="code" class="req10-otp-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="000000" required>
+        </label>
+        <button type="submit" class="req10-send" id="req10-verify-btn">Verify &amp; Submit Request</button>
+        <p class="req10-msg" id="req10-otp-msg" role="alert"></p>
+      </form>
+      <div class="req10-otp-meta">
+        <button type="button" class="req10-text-btn" id="req10-resend" disabled>Resend code in 45s</button>
+        <button type="button" class="req10-text-btn" id="req10-change-email">Change email</button>
+      </div>
+    </div>
+
     <div class="req10-success" id="req10-success" hidden>
       <div class="req10-check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h3>Thank you for your request!</h3>
-      <p>We'll notify you if we're able to get it for you.</p>
+      <h3 id="req10-success-title">Request Saved!</h3>
+      <p id="req10-success-sub">We'll email you if we're able to source it for you.</p>
       <button type="button" class="req10-send" id="req10-done">Done</button>
+      <div class="req10-saved" id="req10-success-saved" hidden>
+        <div class="req10-saved-title">Your Saved Requests</div>
+        <div class="req10-saved-list" id="req10-success-saved-list"></div>
+      </div>
     </div>
   </div>
 </div>
 <script>
 (function () {
-  var API = "https://ambrette-requests.5csw8mhymb.workers.dev/requests";
+  var PROFILES_API = "https://ambrette-profiles.5csw8mhymb.workers.dev";
+  var TOKEN_KEY = "ambrette_profile_token";
+
   var modal = document.getElementById("req10-modal");
+  var loadingEl = document.getElementById("req10-loading");
+  var step1 = document.getElementById("req10-step1");
+  var step2 = document.getElementById("req10-step2");
+  var success = document.getElementById("req10-success");
+
+  var titleEl = document.getElementById("req10-title");
+  var subEl = document.getElementById("req10-sub");
+  var signedBar = document.getElementById("req10-signed-bar");
+  var signedEmail = document.getElementById("req10-signed-email");
+  var signoutBtn = document.getElementById("req10-signout");
+
   var form = document.getElementById("req10-form");
+  var brandIn = document.getElementById("req10-brand");
+  var fragIn = document.getElementById("req10-fragrance");
+  var sizeIn = document.getElementById("req10-size");
+  var nameWrap = document.getElementById("req10-name-wrap");
+  var nameIn = document.getElementById("req10-name");
+  var emailWrap = document.getElementById("req10-email-wrap");
+  var emailIn = document.getElementById("req10-email");
+  var notesIn = document.getElementById("req10-notes");
+  var dropAlertsIn = document.getElementById("req10-drop-alerts");
+  var alertsStatus = document.getElementById("req10-alerts-status");
   var sendBtn = document.getElementById("req10-send");
   var msg = document.getElementById("req10-msg");
-  var formWrap = document.getElementById("req10-form-wrap");
-  var success = document.getElementById("req10-success");
-  var frag = document.getElementById("req10-fragrance");
-  var contact = document.getElementById("req10-contact");
+  var savedWrap = document.getElementById("req10-saved");
+  var savedList = document.getElementById("req10-saved-list");
+
+  var otpForm = document.getElementById("req10-otp-form");
+  var otpSub = document.getElementById("req10-otp-sub");
+  var otpIn = document.getElementById("req10-otp");
+  var verifyBtn = document.getElementById("req10-verify-btn");
+  var otpMsg = document.getElementById("req10-otp-msg");
+  var resendBtn = document.getElementById("req10-resend");
+  var changeEmailBtn = document.getElementById("req10-change-email");
+
+  var successSaved = document.getElementById("req10-success-saved");
+  var successSavedList = document.getElementById("req10-success-saved-list");
+
   var lastFocus = null;
-  function openReq(prefill) {
+  var currentType = "decant_10ml";
+  var signedInProfile = null;
+  var savedRequests = [];
+  var resendTimer = null;
+  var resendLeft = 0;
+
+  function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+  function setToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  function showView(which) {
+    loadingEl.hidden = which !== "loading";
+    step1.hidden = which !== "step1";
+    step2.hidden = which !== "step2";
+    success.hidden = which !== "success";
+  }
+  function stopResendTimer() {
+    if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
+  }
+  function startResendTimer(secs) {
+    stopResendTimer();
+    resendLeft = Math.max(1, Math.ceil(secs || 45));
+    function tick() {
+      if (resendLeft <= 0) {
+        stopResendTimer();
+        resendBtn.disabled = false;
+        resendBtn.textContent = "Resend code";
+      } else {
+        resendBtn.disabled = true;
+        resendBtn.textContent = "Resend code in " + resendLeft + "s";
+        resendLeft -= 1;
+      }
+    }
+    tick();
+    resendTimer = setInterval(tick, 1000);
+  }
+  function renderSavedRequests(containerWrap, containerList, reqs) {
+    containerList.innerHTML = "";
+    if (!reqs || !reqs.length) { containerWrap.hidden = true; return; }
+    reqs.forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "req10-saved-item";
+      var left = document.createElement("div");
+      var nm = document.createElement("div");
+      nm.className = "req10-saved-name";
+      nm.textContent = [r.brand, r.fragrance].filter(Boolean).join(" — ");
+      left.appendChild(nm);
+      var subBits = [];
+      if (r.type === "special_request") subBits.push("Special Request");
+      else subBits.push("10ml Decant");
+      if (r.size) subBits.push(r.size);
+      var sub = document.createElement("div");
+      sub.className = "req10-saved-sub";
+      sub.textContent = subBits.join(" · ");
+      left.appendChild(sub);
+      var pill = document.createElement("span");
+      var st = String(r.status || "open").toLowerCase();
+      pill.className = "req10-pill " + st;
+      pill.textContent = st;
+      row.appendChild(left);
+      row.appendChild(pill);
+      containerList.appendChild(row);
+    });
+    containerWrap.hidden = false;
+  }
+  function applySignedInUI(profile, reqs) {
+    signedInProfile = profile;
+    savedRequests = Array.isArray(reqs) ? reqs : [];
+    signedEmail.textContent = "Signed in as " + (profile.email || "");
+    signedBar.hidden = false;
+    emailWrap.hidden = true;
+    nameWrap.hidden = true;
+    emailIn.required = false;
+    dropAlertsIn.checked = !!profile.drop_alerts;
+    alertsStatus.textContent = "";
+    sendBtn.textContent = "Submit Request";
+    renderSavedRequests(savedWrap, savedList, savedRequests);
+  }
+  function applySignedOutUI() {
+    signedInProfile = null;
+    savedRequests = [];
+    signedBar.hidden = true;
+    emailWrap.hidden = false;
+    nameWrap.hidden = false;
+    emailIn.required = true;
+    dropAlertsIn.checked = false;
+    alertsStatus.textContent = "";
+    sendBtn.textContent = "Continue";
+    savedWrap.hidden = true;
+    savedList.innerHTML = "";
+  }
+  function parseJsonSafe(r) {
+    return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, ok: r.ok, data: d || {} }; });
+  }
+  function openReq(opts) {
+    var o = typeof opts === "string" ? { type: "decant_10ml", fragrance: opts } : (opts || {});
+    currentType = o.type === "special_request" ? "special_request" : "decant_10ml";
     lastFocus = document.activeElement;
+    stopResendTimer();
     form.reset();
+    otpForm.reset();
     msg.textContent = "";
-    formWrap.hidden = false;
-    success.hidden = true;
+    otpMsg.textContent = "";
+    alertsStatus.textContent = "";
     sendBtn.disabled = false;
-    if (prefill) frag.value = prefill;
+    verifyBtn.disabled = false;
+
+    if (currentType === "special_request") {
+      titleEl.textContent = "Request This Bottle";
+      subEl.textContent = "Verify your email once and we'll notify you if we can source this bottle.";
+    } else {
+      titleEl.textContent = "Request a 10ml";
+      subEl.textContent = "Looking for a scent not listed yet? Drop it below.";
+    }
+    if (o.brand) brandIn.value = o.brand;
+    if (o.fragrance) fragIn.value = o.fragrance;
+    sizeIn.value = o.size || (currentType === "decant_10ml" ? "10ml" : "");
+
     modal.hidden = false;
     requestAnimationFrame(function () { modal.classList.add("open"); });
-    setTimeout(function () { frag.focus({ preventScroll: true }); }, 60);
+
+    var tok = getToken();
+    if (tok) {
+      showView("loading");
+      fetch(PROFILES_API + "/me", { headers: { "Authorization": "Bearer " + tok }, cache: "no-store" })
+        .then(parseJsonSafe)
+        .then(function (res) {
+          if (res.ok && res.data && res.data.ok && res.data.profile) {
+            applySignedInUI(res.data.profile, res.data.requests);
+          } else {
+            if (res.status === 401) setToken("");
+            applySignedOutUI();
+          }
+          showView("step1");
+          setTimeout(function () { (brandIn.value ? (signedInProfile ? notesIn : emailIn) : brandIn).focus({ preventScroll: true }); }, 60);
+        })
+        .catch(function () {
+          applySignedOutUI();
+          showView("step1");
+        });
+    } else {
+      applySignedOutUI();
+      showView("step1");
+      setTimeout(function () { (brandIn.value ? emailIn : brandIn).focus({ preventScroll: true }); }, 60);
+    }
   }
   function closeReq() {
+    stopResendTimer();
     modal.classList.remove("open");
     setTimeout(function () { modal.hidden = true; }, 180);
     if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
   }
+
+  function submitScentRequest(tok) {
+    var payload = {
+      type: currentType,
+      brand: brandIn.value.trim(),
+      fragrance: fragIn.value.trim(),
+      size: sizeIn.value.trim(),
+      notes: notesIn.value.trim(),
+      drop_alerts: !!dropAlertsIn.checked
+    };
+    return fetch(PROFILES_API + "/requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+      body: JSON.stringify(payload)
+    }).then(parseJsonSafe);
+  }
+
+  function showSuccessWithRequest(reqObj) {
+    if (reqObj) {
+      savedRequests = [reqObj].concat(savedRequests.filter(function (x) { return x.id !== reqObj.id; }));
+    }
+    renderSavedRequests(successSaved, successSavedList, savedRequests);
+    showView("success");
+  }
+
+  dropAlertsIn.addEventListener("change", function () {
+    if (!signedInProfile) return;
+    var tok = getToken();
+    if (!tok) return;
+    var nextVal = !!dropAlertsIn.checked;
+    alertsStatus.textContent = "Saving…";
+    fetch(PROFILES_API + "/me", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+      body: JSON.stringify({ drop_alerts: nextVal })
+    })
+      .then(parseJsonSafe)
+      .then(function (res) {
+        if (res.status === 401) { setToken(""); applySignedOutUI(); return; }
+        if (res.ok && res.data && res.data.ok) {
+          signedInProfile.drop_alerts = nextVal;
+          alertsStatus.textContent = "Saved ✓";
+          setTimeout(function () { if (alertsStatus.textContent === "Saved ✓") alertsStatus.textContent = ""; }, 1800);
+        } else {
+          dropAlertsIn.checked = !nextVal;
+          alertsStatus.textContent = "Couldn't save";
+        }
+      })
+      .catch(function () {
+        dropAlertsIn.checked = !nextVal;
+        alertsStatus.textContent = "Couldn't save";
+      });
+  });
+
+  signoutBtn.addEventListener("click", function () {
+    setToken("");
+    applySignedOutUI();
+    msg.textContent = "";
+    emailIn.focus({ preventScroll: true });
+  });
+
   var menuReq = document.getElementById("menu-req10");
   if (menuReq) menuReq.addEventListener("click", function () {
     if (window.closeMenuDrawer) window.closeMenuDrawer(false);
   }, true);
+
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-req10-open]");
-    if (t) { e.preventDefault(); openReq(t.getAttribute("data-prefill") || ""); }
+    if (t) {
+      e.preventDefault();
+      openReq({ type: "decant_10ml", fragrance: t.getAttribute("data-prefill") || "" });
+    }
   });
   document.getElementById("req10-close").addEventListener("click", closeReq);
   document.getElementById("req10-done").addEventListener("click", closeReq);
   modal.addEventListener("click", function (e) { if (e.target === modal) closeReq(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeReq(); });
+
+  otpIn.addEventListener("input", function () {
+    var cleaned = otpIn.value.replace(/[^0-9]/g, "").slice(0, 6);
+    if (otpIn.value !== cleaned) otpIn.value = cleaned;
+  });
+
+  changeEmailBtn.addEventListener("click", function () {
+    stopResendTimer();
+    otpMsg.textContent = "";
+    showView("step1");
+    setTimeout(function () { emailIn.focus({ preventScroll: true }); }, 40);
+  });
+
+  resendBtn.addEventListener("click", function () {
+    var em = emailIn.value.trim();
+    if (!em || resendBtn.disabled) return;
+    resendBtn.disabled = true;
+    otpMsg.textContent = "";
+    fetch(PROFILES_API + "/auth/request-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: em, name: nameIn.value.trim() || undefined })
+    })
+      .then(parseJsonSafe)
+      .then(function (res) {
+        if (res.ok && res.data && res.data.ok) {
+          startResendTimer(45);
+          otpMsg.textContent = "";
+        } else if (res.status === 429) {
+          var wait = res.data && res.data.retry_after_seconds;
+          if (wait) {
+            startResendTimer(wait);
+            otpMsg.textContent = "Please wait " + wait + "s before requesting another code.";
+          } else {
+            otpMsg.textContent = "Too many code requests. Please try again later.";
+            resendBtn.disabled = false;
+          }
+        } else {
+          otpMsg.textContent = (res.data && res.data.error) || "Couldn't resend code. Please try again.";
+          resendBtn.disabled = false;
+        }
+      })
+      .catch(function () {
+        otpMsg.textContent = "Connection error. Please try again.";
+        resendBtn.disabled = false;
+      });
+  });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var f = frag.value.trim(), c = contact.value.trim();
-    if (!f || !c) { msg.textContent = "Please fill in both fields."; (f ? contact : frag).focus(); return; }
+    var b = brandIn.value.trim(), f = fragIn.value.trim();
+    if (!b) { msg.textContent = "Please enter the brand."; brandIn.focus(); return; }
+    if (!f) { msg.textContent = "Please enter the fragrance name."; fragIn.focus(); return; }
+
+    if (signedInProfile && getToken()) {
+      msg.textContent = "";
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Submitting…";
+      submitScentRequest(getToken())
+        .then(function (res) {
+          if (res.status === 401) {
+            setToken("");
+            applySignedOutUI();
+            msg.textContent = "Your session expired. Please verify your email again.";
+            return;
+          }
+          if (res.status === 429) {
+            msg.textContent = "You've reached the daily request limit. Please try again tomorrow.";
+            return;
+          }
+          if (!res.ok || !res.data || !res.data.ok) {
+            msg.textContent = (res.data && res.data.error) || "Couldn't save request. Please try again.";
+            return;
+          }
+          showSuccessWithRequest(res.data.request);
+        })
+        .catch(function () { msg.textContent = "Something went wrong. Please try again."; })
+        .then(function () {
+          sendBtn.disabled = false;
+          sendBtn.textContent = signedInProfile ? "Submit Request" : "Continue";
+        });
+      return;
+    }
+
+    var em = emailIn.value.trim();
+    if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+      msg.textContent = "Please enter a valid email address.";
+      emailIn.focus();
+      return;
+    }
     msg.textContent = "";
     sendBtn.disabled = true;
-    sendBtn.textContent = "Sending…";
-    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fragrance: f, contact: c, website: document.getElementById("req10-website").value }) })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok && d && d.ok, status: r.status }; }); })
+    sendBtn.textContent = "Sending code…";
+    fetch(PROFILES_API + "/auth/request-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: em, name: nameIn.value.trim() || undefined })
+    })
+      .then(parseJsonSafe)
       .then(function (res) {
-        if (!res.ok) throw new Error("bad");
-        formWrap.hidden = true;
-        success.hidden = false;
+        if (res.ok && res.data && res.data.ok) {
+          otpSub.textContent = "We sent a 6-digit code to " + em + ".";
+          otpIn.value = "";
+          otpMsg.textContent = "";
+          showView("step2");
+          startResendTimer(45);
+          setTimeout(function () { otpIn.focus({ preventScroll: true }); }, 60);
+        } else if (res.status === 429) {
+          var wait = res.data && res.data.retry_after_seconds;
+          msg.textContent = wait
+            ? "Please wait " + wait + "s before requesting another code."
+            : "Too many code requests. Please try again later.";
+        } else if (res.status === 400) {
+          msg.textContent = (res.data && res.data.error) || "Please enter a valid email address.";
+        } else {
+          msg.textContent = (res.data && res.data.error) || "Couldn't send verification code. Please try again.";
+        }
       })
       .catch(function () { msg.textContent = "Something went wrong. Please try again."; })
-      .then(function () { sendBtn.disabled = false; sendBtn.textContent = "Send Request"; });
+      .then(function () { sendBtn.disabled = false; sendBtn.textContent = "Continue"; });
   });
+
+  otpForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = otpIn.value.replace(/[^0-9]/g, "");
+    if (code.length !== 6) {
+      otpMsg.textContent = "Please enter the 6-digit code from your email.";
+      otpIn.focus();
+      return;
+    }
+    otpMsg.textContent = "";
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = "Verifying…";
+    var verifyPayload = {
+      email: emailIn.value.trim(),
+      code: code,
+      drop_alerts: !!dropAlertsIn.checked
+    };
+    var nm = nameIn.value.trim();
+    if (nm) verifyPayload.name = nm;
+
+    fetch(PROFILES_API + "/auth/verify-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(verifyPayload)
+    })
+      .then(parseJsonSafe)
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok || !res.data.token) {
+          var errCode = res.data && res.data.code;
+          if (errCode === "code_expired") {
+            otpMsg.textContent = "That code expired. Tap Resend code to get a new one.";
+          } else if (errCode === "incorrect_code") {
+            var left = res.data.attempts_remaining;
+            otpMsg.textContent = "Incorrect code." + (typeof left === "number" ? " " + left + " attempt" + (left === 1 ? "" : "s") + " remaining." : "");
+          } else if (errCode === "too_many_attempts") {
+            otpMsg.textContent = "Too many incorrect attempts. Please request a new code.";
+          } else {
+            otpMsg.textContent = (res.data && res.data.error) || "Verification failed. Please try again.";
+          }
+          return null;
+        }
+        var tok = res.data.token;
+        setToken(tok);
+        signedInProfile = res.data.profile || { email: verifyPayload.email, drop_alerts: verifyPayload.drop_alerts };
+        verifyBtn.textContent = "Saving request…";
+        return submitScentRequest(tok).then(function (reqRes) {
+          if (!reqRes.ok || !reqRes.data || !reqRes.data.ok) {
+            otpMsg.textContent = (reqRes.data && reqRes.data.error) || "Verified, but couldn't save your request. Please try again.";
+            return null;
+          }
+          stopResendTimer();
+          // Fetch full saved list in background or show immediate request
+          return fetch(PROFILES_API + "/me", { headers: { "Authorization": "Bearer " + tok }, cache: "no-store" })
+            .then(parseJsonSafe)
+            .then(function (meRes) {
+              if (meRes.ok && meRes.data && meRes.data.ok && Array.isArray(meRes.data.requests)) {
+                savedRequests = meRes.data.requests;
+              }
+              showSuccessWithRequest(reqRes.data.request);
+            })
+            .catch(function () { showSuccessWithRequest(reqRes.data.request); });
+        });
+      })
+      .catch(function () { otpMsg.textContent = "Something went wrong. Please try again."; })
+      .then(function () {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "Verify & Submit Request";
+      });
+  });
+
+  // Popup-only ⓘ TESTER + No Cap pills (Full Bottles only, never on 10ml Travel or grid cards)
+  function syncTesterPills(cardEl, item) {
+    var wrap = cardEl.querySelector(".pc-tester-wrap");
+    var isFull = !!(item && !item.travel);
+    var isTester = isFull && String(item.type || "").trim().toLowerCase() === "tester";
+    var isNoCap = isFull && String(item.cap || "").trim().toLowerCase() === "no";
+    if (!isTester && !isNoCap) {
+      if (wrap) wrap.hidden = true;
+      return;
+    }
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.className = "pc-tester-wrap";
+      ["pointerdown", "mousedown", "touchstart"].forEach(function (t) {
+        wrap.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
+      });
+      var info = cardEl.querySelector(".pc-info");
+      var meta = cardEl.querySelector(".pc-meta");
+      if (meta && meta.parentNode === info) info.insertBefore(wrap, meta.nextSibling);
+      else if (info) info.appendChild(wrap);
+    }
+    wrap.innerHTML = "";
+    var pills = document.createElement("div");
+    pills.className = "pc-tester-pills";
+    var noteEl = null;
+    if (isTester) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pc-tester-pill";
+      btn.setAttribute("aria-expanded", "false");
+      btn.textContent = "\u24d8 TESTER";
+      noteEl = document.createElement("div");
+      noteEl.className = "pc-tester-note";
+      noteEl.hidden = true;
+      noteEl.textContent = "Brand-new, unused authentic manufacturer tester \u2014 exact same fragrance as retail. Stock photo shown; ships in a plain tester box, and without a cap where marked No Cap.";
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var open = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", open ? "false" : "true");
+        noteEl.hidden = open;
+      });
+      pills.appendChild(btn);
+    }
+    if (isNoCap) {
+      var nc = document.createElement("span");
+      nc.className = "pc-nocap-pill";
+      nc.textContent = "No Cap";
+      pills.appendChild(nc);
+    }
+    wrap.appendChild(pills);
+    if (noteEl) wrap.appendChild(noteEl);
+    wrap.hidden = false;
+  }
+
+  // Special Request popup button (ONLY for item.uponRequest && !item.travel; NEVER adds Add to Bag)
+  window.fcSpecialReqSyncPopup = function (cardEl, item) {
+    if (!cardEl) return;
+    syncTesterPills(cardEl, item);
+    var b = cardEl.querySelector(".sr-req-popup");
+    var show = !!(item && item.uponRequest && !item.travel);
+    if (!show) { if (b) { b.hidden = true; b._item = null; } return; }
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "sr-req-popup";
+      b.textContent = "Request This Bottle";
+      ["pointerdown", "mousedown", "touchstart"].forEach(function (t) {
+        b.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
+      });
+      b.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var it = b._item;
+        if (!it) return;
+        var title = it.concentration ? (it.name + " " + it.concentration) : (it.name || "");
+        openReq({
+          type: "special_request",
+          brand: it.brand || "",
+          fragrance: title,
+          size: it.size || ""
+        });
+      });
+      var info = cardEl.querySelector(".pc-info");
+      var notes = cardEl.querySelector(".pc-notes");
+      if (notes && notes.parentNode === info) info.insertBefore(b, notes);
+      else if (info) info.appendChild(b);
+    }
+    b._item = item;
+    b.hidden = false;
+  };
 })();
 </script>
 

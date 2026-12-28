@@ -487,6 +487,10 @@ body.dark .view-toggle button:focus-visible { outline-color: rgba(255, 255, 255,
   -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
   transition: background-color .2s ease, border-color .2s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
 .menu-btn svg { width: 20px; height: 20px; }
+.mobile-theme-btn svg { width: 18px; height: 18px; }
+.mobile-theme-btn .ico-sun { display: none; }
+body.dark .mobile-theme-btn .ico-moon { display: none; }
+body.dark .mobile-theme-btn .ico-sun { display: block; }
 .menu-btn:active { transform: scale(0.95); }
 .menu-btn:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.4); outline-offset: 2px; }
 body.dark .menu-btn { color: #f5f5f7; background: rgba(44, 44, 48, 0.55); border-color: rgba(255, 255, 255, 0.13);
@@ -797,7 +801,8 @@ body.dark .mode-pill:hover { color: #fff; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); animation: none; }
 @media (max-width: 768px) { .mode-pill[data-mode="travel"] .new-pill { top: -7px; right: -5px; font-size: 7.5px; padding: 3px 5px 2.5px; letter-spacing: 0.08em; } }
 @media (max-width: 360px) { .mode-pill[data-mode="travel"] .new-pill { right: -4px; } }
-@media (max-width: 768px) { .mode-switch-row { padding: 0 12px 14px; } .mode-switch { width: auto; max-width: 276px; margin-left: auto; margin-right: auto; } .mode-pill { flex: 1 1 0; min-width: 124px; padding: 7px 14px; font-size: 13px; } }
+@media (max-width: 768px) { .mode-switch-row { padding: 0 12px 14px; } .mode-switch { width: 100%; max-width: 392px; margin-left: auto; margin-right: auto; } .mode-pill { flex: 1 1 0; min-width: 0; padding: 7.5px 8px; font-size: 12px; gap: 4px; } }
+@media (max-width: 360px) { .mode-pill { font-size: 11px; padding: 7px 6px; } }
 @media (max-width: 700px) { header { padding-bottom: 16px; } }
 
 .editorial-nav { margin-top: 0; }
@@ -831,7 +836,38 @@ body.dark .filter-count { background: #f5f5f7; color: #111; }
 .sort-text { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 8px 4px; color: #1c1c1e; font-size: 14.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 body.dark .sort-text { color: #f5f5f7; }
 .sort-text .sort-chev { width: 13px; height: 13px; opacity: 0.55; }
-.sort-text select#sort { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; background: none; box-shadow: none; border-radius: 0; }
+.sort-wrap select#sort { display: none !important; }
+.sort-wrap { position: relative; display: inline-flex; align-items: center; }
+.sort-text { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.sort-text[aria-expanded="true"] .sort-chev { transform: rotate(180deg); }
+.sort-text .sort-chev { transition: transform .2s ease; }
+.sort-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 2600; min-width: 210px; padding: 6px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  transform-origin: top right; opacity: 0; transform: translateY(-6px) scale(0.96); visibility: hidden; pointer-events: none;
+  transition: opacity .18s ease, transform .2s cubic-bezier(.22, .8, .3, 1), visibility 0s linear .2s; }
+.sort-menu.open { opacity: 1; transform: translateY(0) scale(1); visibility: visible; pointer-events: auto;
+  transition: opacity .18s ease, transform .2s cubic-bezier(.22, .8, .3, 1), visibility 0s linear 0s; }
+body.dark .sort-menu { background: rgba(34, 34, 36, 0.88); border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.sort-opt { appearance: none; -webkit-appearance: none; width: 100%; border: 0; background: transparent; color: #1c1c1e;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  font-size: 14px; font-weight: 500; text-align: left; padding: 9px 11px; border-radius: 10px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; -webkit-tap-highlight-color: transparent;
+  transition: background-color .14s ease, color .14s ease; }
+.sort-opt:hover, .sort-opt:active { background: rgba(0, 0, 0, 0.055); }
+.sort-opt.active { font-weight: 600; background: rgba(0, 0, 0, 0.06); }
+.sort-opt .sort-chk { width: 14px; height: 14px; opacity: 0; flex: none; }
+.sort-opt.active .sort-chk { opacity: 1; }
+body.dark .sort-opt { color: #f5f5f7; }
+body.dark .sort-opt:hover, body.dark .sort-opt:active { background: rgba(255, 255, 255, 0.08); }
+body.dark .sort-opt.active { background: rgba(255, 255, 255, 0.10); }
+.sort-sep { height: 1px; background: rgba(0, 0, 0, 0.08); margin: 5px 8px; }
+body.dark .sort-sep { background: rgba(255, 255, 255, 0.10); }
+.sort-opt.sort-special { font-weight: 600; }
+body.section-travel .sort-sep, body.section-travel .sort-opt.sort-special,
+body.section-special .sort-sep, body.section-special .sort-opt.sort-special { display: none; }
 .util-search { position: static; display: inline-flex; align-items: center; }
 .util-search-btn { appearance: none; -webkit-appearance: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: #1c1c1e; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease; }
 .util-search-btn:hover { background: rgba(0, 0, 0, 0.05); }
@@ -845,7 +881,7 @@ body.dark .util-search-btn:hover { background: rgba(255, 255, 255, 0.08); }
 #controls .search-field.is-stuck { position: relative !important; top: auto !important; left: auto !important; width: 100% !important; }
 #controls #search { height: 40px; padding: 0 40px 0 38px; font-size: 15px; border-radius: 12px; }
 #controls .search-field > svg { left: 13px; width: 16px; height: 16px; }
-#controls.search-open .util-right > .sort-text, #controls.search-open .util-right > .view-toggle, #controls.search-open .util-search-btn { visibility: hidden; }
+#controls.search-open .util-right > .sort-wrap, #controls.search-open .util-right > .sort-text, #controls.search-open .util-right > .view-toggle, #controls.search-open .util-search-btn { visibility: hidden; }
 #controls .view-toggle { margin-left: 4px; }
 @media (max-width: 768px) {
   #controls.util-row { padding: 0 14px 12px !important; gap: 8px; }
@@ -953,11 +989,11 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
 
 /* Full Bottles / 10ml Travel switcher: the glossy active pill becomes one highlight that slides between the two */
 /* Equal-width columns so each half is exactly one button, even though "10ml Travel NEW" is wider than "Full Bottles". */
-.mode-switch { position: relative; display: inline-grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-@media (min-width: 769px) { .mode-switch .mode-pill { min-width: 168px; } }
+.mode-switch { position: relative; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 769px) { .mode-switch .mode-pill { min-width: 152px; } }
 .mode-switch::before, .mode-switch::after {
   content: ""; position: absolute; z-index: 0; pointer-events: none; box-sizing: border-box;
-  top: 5px; bottom: 5px; left: 5px; width: calc((100% - 14px) / 2); border-radius: 13px;
+  top: 4px; bottom: 4px; left: 4px; width: calc((100% - 14px) / 3); border-radius: 13px;
   transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
 }
 .mode-switch::before {
@@ -971,7 +1007,9 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
   border-radius: 12px;
 }
 .mode-switch:has(.mode-pill[data-mode="full"].active)::before,
-.mode-switch:has(.mode-pill[data-mode="full"].active)::after { transform: translateX(calc(100% + 4px)); }
+.mode-switch:has(.mode-pill[data-mode="full"].active)::after { transform: translateX(calc(100% + 3px)); }
+.mode-switch:has(.mode-pill[data-mode="special"].active)::before,
+.mode-switch:has(.mode-pill[data-mode="special"].active)::after { transform: translateX(calc(200% + 6px)); }
 
 .mode-pill { z-index: 1; transition: color 200ms var(--ease-out), transform 150ms var(--ease-out); }
 .mode-pill.active, body.dark .mode-pill.active { background: transparent; border-color: transparent; box-shadow: none; }
@@ -1479,19 +1517,36 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 
 /* Paint the saved Full Bottles / 10ml Travel pill before body scripts run. */
 html[data-tab="full"] .mode-switch::before,
-html[data-tab="full"] .mode-switch::after { transform: translateX(calc(100% + 4px)); }
-html[data-tab="full"] .mode-pill[data-mode="travel"] { color: #3a3a3c !important; }
+html[data-tab="full"] .mode-switch::after { transform: translateX(calc(100% + 3px)); }
+html[data-tab="special"] .mode-switch::before,
+html[data-tab="special"] .mode-switch::after { transform: translateX(calc(200% + 6px)); }
+html[data-tab="full"] .mode-pill[data-mode="travel"],
+html[data-tab="full"] .mode-pill[data-mode="special"] { color: #3a3a3c !important; }
 html[data-tab="full"] .mode-pill[data-mode="full"] { color: #fff !important; }
 html[data-tab="full"] body.dark .mode-pill[data-mode="travel"],
-body.dark html[data-tab="full"] .mode-pill[data-mode="travel"] { color: #c7c7cc !important; }
+html[data-tab="full"] body.dark .mode-pill[data-mode="special"],
+body.dark html[data-tab="full"] .mode-pill[data-mode="travel"],
+body.dark html[data-tab="full"] .mode-pill[data-mode="special"] { color: #c7c7cc !important; }
 html[data-tab="full"] body.dark .mode-pill[data-mode="full"],
 body.dark html[data-tab="full"] .mode-pill[data-mode="full"] { color: #111 !important; }
-html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #3a3a3c !important; }
+html[data-tab="travel"] .mode-pill[data-mode="full"],
+html[data-tab="travel"] .mode-pill[data-mode="special"] { color: #3a3a3c !important; }
 html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #fff !important; }
 html[data-tab="travel"] body.dark .mode-pill[data-mode="full"],
-body.dark html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #c7c7cc !important; }
+html[data-tab="travel"] body.dark .mode-pill[data-mode="special"],
+body.dark html[data-tab="travel"] .mode-pill[data-mode="full"],
+body.dark html[data-tab="travel"] .mode-pill[data-mode="special"] { color: #c7c7cc !important; }
 html[data-tab="travel"] body.dark .mode-pill[data-mode="travel"],
 body.dark html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #111 !important; }
+html[data-tab="special"] .mode-pill[data-mode="travel"],
+html[data-tab="special"] .mode-pill[data-mode="full"] { color: #3a3a3c !important; }
+html[data-tab="special"] .mode-pill[data-mode="special"] { color: #fff !important; }
+html[data-tab="special"] body.dark .mode-pill[data-mode="travel"],
+html[data-tab="special"] body.dark .mode-pill[data-mode="full"],
+body.dark html[data-tab="special"] .mode-pill[data-mode="travel"],
+body.dark html[data-tab="special"] .mode-pill[data-mode="full"] { color: #c7c7cc !important; }
+html[data-tab="special"] body.dark .mode-pill[data-mode="special"],
+body.dark html[data-tab="special"] .mode-pill[data-mode="special"] { color: #111 !important; }
 html.tab-boot .mode-switch::before,
 html.tab-boot .mode-switch::after,
 html.tab-boot .mode-pill { transition: none !important; }
@@ -1859,10 +1914,9 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
       <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="7" y="1.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="1.5" width="4" height="4" rx="0.6"/><rect x="1.5" y="7" width="4" height="4" rx="0.6"/><rect x="7" y="7" width="4" height="4" rx="0.6"/><rect x="12.5" y="7" width="4" height="4" rx="0.6"/><rect x="1.5" y="12.5" width="4" height="4" rx="0.6"/><rect x="7" y="12.5" width="4" height="4" rx="0.6"/><rect x="12.5" y="12.5" width="4" height="4" rx="0.6"/></svg>
     </button>
   </div>
-    <button type="button" class="a2hs-btn" id="a2hs-btn" aria-label="Add to Home Screen" title="Add to Home Screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></button>
     <button type="button" class="bag-btn" id="bag-btn" aria-label="Bag" aria-haspopup="dialog" aria-controls="bag-drawer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="bag-badge" id="bag-badge" hidden>0</span></button>
     <button type="button" class="header-search-btn" id="header-search-btn" aria-label="Search" aria-controls="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
-    <button type="button" class="menu-btn" id="menu-btn" aria-label="Menu" aria-controls="menu-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button type="button" class="menu-btn mobile-theme-btn" id="mobile-theme-btn" aria-label="Toggle dark mode" onclick="toggleTheme()"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
     <button class="theme-toggle" onclick="toggleTheme()"><span class="knob"></span><span class="icon moon">🌙</span><span class="icon sun">☀️</span></button>
   </div>
 </header>
@@ -1870,6 +1924,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
     <button type="button" class="mode-pill active" data-mode="travel" role="tab" aria-selected="true">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
     <button type="button" class="mode-pill" data-mode="full" role="tab" aria-selected="false">Full Bottles</button>
+    <button type="button" class="mode-pill" data-mode="special" role="tab" aria-selected="false">Special Request</button>
   </div>
 </div>
 <nav class="editorial-nav" aria-label="Catalog filters">
@@ -1885,7 +1940,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
         <div class="brand-mega-cols" id="brand-mega-cols"></div>
       </div>
     </div>
-    <button type="button" class="ed-link ed-special" data-section="special">Special Request</button>
     <button type="button" class="ed-link ed-sold" data-section="sold">Sold</button>
   </div>
 </nav>
@@ -1920,13 +1974,22 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     </button>
   </div>
   <div class="util-right">
-    <label class="sort-text"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="sort" aria-label="Sort">
-    <option value="default">Featured</option>
-    <option value="price-asc">Price: Low to High</option>
-    <option value="price-desc">Price: High to Low</option>
-    <option value="alpha">A-Z</option>
-    <option value="upon-request">Special Request</option>
-  </select></label>
+    <div class="sort-wrap" id="sort-wrap">
+      <button type="button" class="sort-text" id="sort-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-menu"><span id="sort-label">Featured</span><svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="sort-menu" id="sort-menu" role="menu" aria-label="Sort options">
+        <button type="button" class="sort-opt active" role="menuitemradio" aria-checked="true" data-sort="default"><span>Featured</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="price-asc"><span>Price: Low to High</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="price-desc"><span>Price: High to Low</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" class="sort-opt" role="menuitemradio" aria-checked="false" data-sort="alpha"><span>A-Z</span><svg class="sort-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      </div>
+      <select id="sort" aria-hidden="true" tabindex="-1">
+        <option value="default">Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="alpha">A-Z</option>
+        <option value="upon-request">Special Request</option>
+      </select>
+    </div>
   </div>
 </div>
 <div class="filter-chips" id="filter-chips" hidden></div>
@@ -3884,11 +3947,11 @@ function genderLabel(g) {
 function syncSectionUI() {
   if (typeof window.fcBagSync === "function") setTimeout(window.fcBagSync, 0);
   document.body.classList.toggle("section-travel", currentSection === "travel");
-  document.documentElement.dataset.tab = currentSection === "travel" ? "travel" : "full";
+  document.documentElement.dataset.tab = currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full");
   document.body.classList.toggle("section-sold", currentSection === "sold");
   document.body.classList.toggle("section-special", currentSection === "special");
   document.body.classList.toggle("section-full", currentSection === "full" || currentSection === "special");
-  const mode = currentSection === "travel" ? "travel" : "full";
+  const mode = currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full");
   document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
     const on = b.dataset.mode === mode;
     b.classList.toggle("active", on);
@@ -4200,7 +4263,7 @@ document.querySelectorAll(".tab").forEach(tab => {
 
 // ===== Preview v5: mode switcher + dynamic gender/brand nav =====
 (function () {
-  const modeOf = function () { return currentSection === "travel" ? "travel" : "full"; };
+  const modeOf = function () { return currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full"); };
   function setGender(g) {
     if (currentSection === "sold" || currentSection === "special") currentSection = "full";
     fltGenders = (g === "men" || g === "women" || g === "unisex") ? [g] : [];
@@ -4219,7 +4282,7 @@ document.querySelectorAll(".tab").forEach(tab => {
   });
   document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
     b.addEventListener("click", function () {
-      if (modeOf() === b.dataset.mode && currentSection !== "sold" && currentSection !== "special") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      if (modeOf() === b.dataset.mode && currentSection !== "sold") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       setSection(b.dataset.mode);
     });
   });
@@ -4342,7 +4405,16 @@ function fltRenderDrawer() {
   });
   br += '</div></div></section>';
 
-  body.innerHTML = c + br;
+  let soldSec = "";
+  const showSoldOpt = currentSection !== "travel" && currentSection !== "special" && !(siteSettings && siteSettings.showSoldTab === false);
+  if (showSoldOpt) {
+    const soldCount = inventory.filter(function (it) { return it.qty === 0; }).length;
+    soldSec = '<section class="flt-sec' + (collapsed.sold ? " collapsed" : "") + '" data-sec="sold">' + fltSectionHead("sold", "Availability")
+      + '<div class="flt-sec-body"><div class="flt-opts">'
+      + fltCheckbox("sold", "sold", "Sold Archive", soldCount, currentSection === "sold")
+      + '</div></div></section>';
+  }
+  body.innerHTML = c + br + soldSec;
   fltUpdateViewBtn();
 }
 
@@ -4599,6 +4671,11 @@ function closeUtilSearch(clear) {
       const inp = e.target;
       if (!inp.matches || !inp.matches('input[type="checkbox"][data-kind]')) return;
       const kind = inp.dataset.kind, v = inp.value;
+      if (kind === "sold") {
+        setSection(inp.checked ? "sold" : "full", { keepFilters: false, scrollTop: true });
+        fltRenderDrawer();
+        return;
+      }
       const list = kind === "brand" ? fltBrands : fltConc;
       const i = list.findIndex(function (x) { return x.toLowerCase() === v.toLowerCase(); });
       if (inp.checked && i === -1) list.push(v);
@@ -6036,6 +6113,58 @@ requestAnimationFrame(function () {
     .then(function (r) { return r.json(); })
     .then(function (d) { if (d && d.promo) applyPromoMeta(d.promo); })
     .catch(function () {});
+})();
+</script>
+<script>
+(function () {
+  var wrap = document.getElementById("sort-wrap");
+  var btn = document.getElementById("sort-btn");
+  var menu = document.getElementById("sort-menu");
+  var sel = document.getElementById("sort");
+  var lbl = document.getElementById("sort-label");
+  if (!wrap || !btn || !menu || !sel) return;
+  function syncMenu() {
+    var val = sel.value || "default";
+    menu.querySelectorAll(".sort-opt").forEach(function (o) {
+      var on = o.dataset.sort === val;
+      o.classList.toggle("active", on);
+      o.setAttribute("aria-checked", on ? "true" : "false");
+      if (on && lbl) {
+        var sp = o.querySelector("span");
+        if (sp) lbl.textContent = sp.textContent;
+      }
+    });
+  }
+  function closeMenu() {
+    menu.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+  }
+  function openMenu() {
+    syncMenu();
+    menu.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+  }
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (menu.classList.contains("open")) closeMenu();
+    else openMenu();
+  });
+  menu.addEventListener("click", function (e) {
+    var opt = e.target.closest && e.target.closest(".sort-opt");
+    if (!opt) return;
+    sel.value = opt.dataset.sort;
+    syncMenu();
+    closeMenu();
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  sel.addEventListener("change", syncMenu);
+  document.addEventListener("click", function (e) {
+    if (!wrap.contains(e.target)) closeMenu();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && menu.classList.contains("open")) closeMenu();
+  });
+  syncMenu();
 })();
 </script>
 </body>

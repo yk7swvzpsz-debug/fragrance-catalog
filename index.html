@@ -1077,6 +1077,15 @@ body.dark .req10-success h3 { color: #f5f5f7; }
 body.dark .req10-success p { color: #a1a1a6; }
 .req10-check { width: 56px; height: 56px; margin: 2px auto 14px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(17, 17, 17, 0.06); }
 body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08); }
+
+  /* Muted site footer: independent decant disclaimer + legal links */
+  .site-footer { text-align: center; padding: 4px 24px 64px; font-size: 12px; line-height: 1.5; color: #86868b; }
+  .site-footer p { max-width: 34em; margin: 0 auto; }
+  .site-footer nav { margin-top: 8px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .site-footer a { color: inherit; text-decoration: none; }
+  body.dark .site-footer { color: #8e8e93; }
+  @media (hover: hover) and (pointer: fine) { .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+  @media (max-width: 700px) { .site-footer { padding: 0 20px 60px; } }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1205,6 +1214,16 @@ body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px
 </div>
 <div class="grid" id="grid"></div>
 
+<footer class="site-footer">
+  <p>Independent hand-decanted fragrance samples from authentic retail bottles. Not affiliated with or endorsed by any brand.</p>
+  <nav aria-label="Legal">
+    <a href="/terms/">Terms</a>
+    <span aria-hidden="true">·</span>
+    <a href="/privacy/">Privacy</a>
+  </nav>
+</footer>
+
+
 <div class="pc" id="modal" role="dialog" aria-modal="true" aria-roledescription="carousel" aria-labelledby="pc-live-name" hidden>
   <div class="pc-top">
     <button type="button" class="pc-btn pc-share" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button>
@@ -1224,7 +1243,10 @@ body.dark .req10-check { background: #f5f5f7; color: #111; box-shadow: 0 0 0 6px
 <div id="lightbox" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
   <div id="lightbox-box" style="position:relative; background:#fff; border-radius:12px; width:90vw; max-width:500px; height:70vh; box-shadow:0 8px 32px rgba(0,0,0,0.3); overflow:hidden; isolation:isolate;">
     <div id="lightbox-inner" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; z-index:1;">
+      <div id="lightbox-stage" style="position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; transform-origin:center center;">
       <img id="lightbox-img" src="" draggable="false" style="max-width:100%; max-height:100%; object-fit:contain; cursor:grab; transform-origin:center center; user-select:none; -webkit-user-drag:none;">
+      <img id="lightbox-atom" crossorigin="anonymous" src="images/atomizer-10ml.png" alt="" draggable="false" style="display:none; position:absolute; left:0; top:0; pointer-events:none; user-select:none; -webkit-user-drag:none;">
+      </div>
     </div>
     <button onclick="closeLightbox()" style="position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:50%; background:#fff; border:1.5px solid #ccc; font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:100; color:#000;">×</button>
   </div>
@@ -1738,7 +1760,8 @@ function render() {
 // 10ml Travel: place the 10ml atomizer beside each bottle from the ACTUAL visible (alpha) bounds of both images,
 // so every bottle — current and future — gets the same gap and flush glass baseline as Parfums de Marly Percival / Althaïr.
 const DUO_ATOM_RATIO = 0.60;      // atomizer visible height relative to the bottle's visible height
-const DUO_GAP_RATIO = 0.07;       // visible gap (bottle right edge -> atomizer left edge) as a share of the stage width
+const DUO_GAP_RATIO = 0.07;
+const DUO_WIDE_GRID_GAP = 0.095;  // grid cards only, wide-bodied bottles       // visible gap (bottle right edge -> atomizer left edge) as a share of the stage width
 const DUO_MAX_PAIR = 0.92;        // the visible pair never takes more than this share of the stage width
 const DUO_ALPHA_MIN = 64;         // alpha above this counts as visible glass (ignores soft floor shadows, like the PDM reference)
 const duoBoundsCache = {};
@@ -1767,7 +1790,7 @@ function duoFallbackBottle(img) { const w = img.naturalWidth || 1, h = img.natur
 const DUO_ATOM_FALLBACK = { w: 745, h: 2189, top: 5, bottom: 2039, left: 68, right: 629 };
 // Core geometry. All inputs in the stage's own CSS pixels (bottle element box before any pair shift).
 // Returns the bottle shift, an optional uniform scale-down, and the atomizer element box.
-function duoCompute(stageW, bottleBox, imgW, imgH, bb, atomBox, ab) {
+function duoCompute(stageW, bottleBox, imgW, imgH, bb, atomBox, ab, gapRatio) {
   // object-fit: contain of the bottle image inside its element box
   const s = Math.min(bottleBox.w / imgW, bottleBox.h / imgH);
   const ox = bottleBox.x + (bottleBox.w - imgW * s) / 2;
@@ -1777,7 +1800,7 @@ function duoCompute(stageW, bottleBox, imgW, imgH, bb, atomBox, ab) {
   let bT = oy + bb.top * ky * s, bB = oy + bb.bottom * ky * s;
   const aVisW = ab.right - ab.left, aVisH = ab.bottom - ab.top;
   let atomVisH = (bB - bT) * DUO_ATOM_RATIO;
-  let gap = stageW * DUO_GAP_RATIO;
+  let gap = stageW * (gapRatio || DUO_GAP_RATIO);
   let pairW = (bR - bL) + gap + atomVisH * aVisW / aVisH;
   let k = 1;
   if (pairW > stageW * DUO_MAX_PAIR) {
@@ -1826,7 +1849,11 @@ function layoutDuoCard(duo) {
   if (!box.sr.width || !box.w || !box.h) return;
   const bb = duoAlphaBounds(bottle) || duoFallbackBottle(bottle);
   const ab = duoAlphaBounds(atom) || DUO_ATOM_FALLBACK;
-  const g = duoCompute(box.sr.width, box, bottle.naturalWidth, bottle.naturalHeight, bb, null, ab);
+  // Grid cards only: wide-bodied bottles (visible width/height ~0.53-0.62, e.g. Creed Wild Vetiver, Valentino Green Stravaganza)
+  // get a little more breathing room (~9.5%). Mefisto measures wider only because of its tassel, so it keeps the standard gap.
+  const bodyRatio = (bb.right - bb.left) / Math.max(1, bb.bottom - bb.top);
+  const gridGap = (bodyRatio >= 0.53 && bodyRatio <= 0.62) ? DUO_WIDE_GRID_GAP : DUO_GAP_RATIO;
+  const g = duoCompute(box.sr.width, box, bottle.naturalWidth, bottle.naturalHeight, bb, null, ab, gridGap);
   if (g.k < 1) {
     const sr = box.sr, br = bottle.getBoundingClientRect();
     // transform-origin at the bottle's visible bottom-center (element coordinates)
@@ -3461,15 +3488,72 @@ function closeUtilSearch(clear) {
 render();
 
 // Lightbox for bottle inspection
+// Zoom view: 10ml Travel items show the bottle + Segbeauty 10ml atomizer side by side, using the same
+// visible-bounds alignment as the cards and product popup. Full Bottles stays bottle-only.
+function layoutLightboxDuo() {
+  const lb = document.getElementById("lightbox");
+  if (lb.style.display === "none" || !lb.classList.contains("lb-travel")) return;
+  const stage = document.getElementById("lightbox-stage");
+  const bottle = document.getElementById("lightbox-img");
+  const atom = document.getElementById("lightbox-atom");
+  if (!bottle.complete || !bottle.naturalWidth || !atom.complete || !atom.naturalWidth) return;
+  const sr = stage.getBoundingClientRect();
+  if (!sr.width || !sr.height) return;
+  const prevT = bottle.style.transform;
+  bottle.style.transform = "";
+  // use layout sizes (unaffected by any pinch zoom on the stage)
+  const box = { x: bottle.offsetLeft, y: bottle.offsetTop, w: bottle.offsetWidth, h: bottle.offsetHeight };
+  bottle.style.transform = prevT;
+  if (!box.w || !box.h) return;
+  const bb = duoAlphaBounds(bottle) || duoFallbackBottle(bottle);
+  const ab = duoAlphaBounds(atom) || DUO_ATOM_FALLBACK;
+  const g = duoCompute(stage.clientWidth, box, bottle.naturalWidth, bottle.naturalHeight, bb, null, ab);
+  if (g.k < 1) {
+    bottle.style.transformOrigin = (g.bottleCx - bottle.offsetLeft).toFixed(1) + "px " + (g.bottleBottom - bottle.offsetTop).toFixed(1) + "px";
+    bottle.style.transform = "translateX(" + g.shift.toFixed(1) + "px) scale(" + g.k.toFixed(4) + ")";
+  } else {
+    bottle.style.transformOrigin = "";
+    bottle.style.transform = "translateX(" + g.shift.toFixed(1) + "px)";
+  }
+  atom.style.width = g.atomW.toFixed(1) + "px";
+  atom.style.height = g.atomH.toFixed(1) + "px";
+  atom.style.left = g.atomLeft.toFixed(1) + "px";
+  atom.style.top = g.atomTop.toFixed(1) + "px";
+  atom.style.display = "block";
+}
 function openLightbox() {
   if (!modalItem) return;
-  const src = modalItem.img;
-  document.getElementById("lightbox-img").src = src;
-  document.getElementById("lightbox").style.display = "flex";
+  const lb = document.getElementById("lightbox");
+  const img = document.getElementById("lightbox-img");
+  const atom = document.getElementById("lightbox-atom");
+  const travel = !!modalItem.travel && typeof currentSection !== "undefined" && currentSection === "travel";
+  lb.classList.toggle("lb-travel", travel);
+  img.style.transform = "";
+  img.style.transformOrigin = "";
+  if (travel) {
+    img.crossOrigin = "anonymous";
+    // leave room for the atomizer beside the bottle
+    img.style.maxWidth = "62%";
+    img.style.maxHeight = "86%";
+  } else {
+    img.style.maxWidth = "100%";
+    img.style.maxHeight = "100%";
+    atom.style.display = "none";
+  }
+  img.src = corsImageUrl(modalItem.img);
+  lb.style.display = "flex";
+  if (travel) {
+    layoutLightboxDuo();
+    requestAnimationFrame(layoutLightboxDuo);
+  }
 }
 function closeLightbox() {
   document.getElementById("lightbox").style.display = "none";
 }
+document.getElementById("lightbox-img").addEventListener("load", function () { layoutLightboxDuo(); });
+document.getElementById("lightbox-atom").addEventListener("load", function () { layoutLightboxDuo(); });
+window.addEventListener("resize", function () { layoutLightboxDuo(); });
+window.addEventListener("orientationchange", function () { setTimeout(layoutLightboxDuo, 150); });
 document.getElementById("lightbox").addEventListener("click", function(e) {
   if (e.target.id === "lightbox") closeLightbox();
 });
@@ -3490,9 +3574,9 @@ document.getElementById("lightbox").addEventListener("click", function(e) {
     posX = Math.max(-maxX, Math.min(maxX, posX));
     posY = Math.max(-maxY, Math.min(maxY, posY));
     img.style.transition = bounce ? "transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)" : "none";
-    img.style.transform = "translate(" + posX + "px," + posY + "px) scale(" + scale + ")";
+    document.getElementById("lightbox-stage").style.transform = "translate(" + posX + "px," + posY + "px) scale(" + scale + ")";
   }
-  function reset() { scale = 1; posX = 0; posY = 0; img.style.transform = ""; }
+  function reset() { scale = 1; posX = 0; posY = 0; document.getElementById("lightbox-stage").style.transform = ""; }
   img.addEventListener("touchstart", function(e) {
     if (e.touches.length === 2) {
       startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);

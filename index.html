@@ -5005,6 +5005,7 @@ function closeAddToHome() {
 
   var lastFocus = null;
   var currentType = "decant_10ml";
+  var currentImageUrl = "";
   var signedInProfile = null;
   var savedRequests = [];
   var resendTimer = null;
@@ -5120,6 +5121,13 @@ function closeAddToHome() {
     if (o.brand) brandIn.value = o.brand;
     if (o.fragrance) fragIn.value = o.fragrance;
     sizeIn.value = o.size || (currentType === "decant_10ml" ? "10ml" : "");
+    currentImageUrl = "";
+    if (o.image_url) {
+      try {
+        var absUrl = new URL(o.image_url, "https://ambrette.store/").href;
+        if (/^https:\/\//i.test(absUrl)) currentImageUrl = absUrl;
+      } catch (e) {}
+    }
 
     modal.hidden = false;
     requestAnimationFrame(function () { modal.classList.add("open"); });
@@ -5164,6 +5172,7 @@ function closeAddToHome() {
       size: sizeIn.value.trim(),
       phone: phoneIn ? phoneIn.value.trim() : "",
       notes: notesIn.value.trim(),
+      image_url: currentImageUrl,
       drop_alerts: !!dropAlertsIn.checked
     };
     return fetch(PROFILES_API + "/requests", {
@@ -5502,11 +5511,17 @@ function closeAddToHome() {
         var it = b._item;
         if (!it) return;
         var title = it.concentration ? (it.name + " " + it.concentration) : (it.name || "");
+        var imgSrc = it.image || it.img || "";
+        if (!imgSrc && cardEl) {
+          var imgNode = cardEl.querySelector("img");
+          if (imgNode) imgSrc = imgNode.getAttribute("src") || imgNode.src || "";
+        }
         openReq({
           type: "special_request",
           brand: it.brand || "",
           fragrance: title,
-          size: it.size || ""
+          size: it.size || "",
+          image_url: imgSrc
         });
       });
       var info = cardEl.querySelector(".pc-info");

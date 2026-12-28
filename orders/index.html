@@ -672,36 +672,43 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
         ctrls.appendChild(row1);
 
         var wMsg = el("div", "p-field");
-        wMsg.appendChild(el("label", "", "Customer message (optional, sent if notifying)"));
+        wMsg.appendChild(el("label", "", "Message to customer"));
         var msgIn = document.createElement("input");
-        msgIn.type = "text"; msgIn.maxLength = 2000; msgIn.placeholder = "e.g. Just landed — grab it on ambrette.store!";
+        msgIn.type = "text"; msgIn.maxLength = 2000; msgIn.placeholder = "Write a quick reply or note...";
         wMsg.appendChild(msgIn);
         ctrls.appendChild(wMsg);
 
         var btnRow = el("div", "p-btn-row");
         var updBtn = el("button", "btn", "Update Status"); updBtn.type = "button";
-        var notifyBtn = el("button", "btn primary", "Update & Notify Customer"); notifyBtn.type = "button";
-        btnRow.appendChild(updBtn); btnRow.appendChild(notifyBtn);
+        var replyBtn = el("button", "btn primary", "Send Message"); replyBtn.type = "button";
+        var notifyBtn = el("button", "btn", "Mark Available & Email"); notifyBtn.type = "button";
+        btnRow.appendChild(updBtn); btnRow.appendChild(replyBtn); btnRow.appendChild(notifyBtn);
         ctrls.appendChild(btnRow);
 
         var fb = el("div", "saved");
         ctrls.appendChild(fb);
         card.appendChild(ctrls);
 
-        function sendUpdate(notify) {
-          if (notify) {
-            var label = [r.brand, r.fragrance].filter(Boolean).join(" ");
+        function sendUpdate(mode) {
+          var txt = msgIn.value.trim();
+          var label = [r.brand, r.fragrance].filter(Boolean).join(" ");
+          if (mode === "reply") {
+            if (!txt) { fb.textContent = "Type a message first."; fb.classList.add("err"); msgIn.focus(); return; }
+            if (!confirm("Send your message to " + r.email + "?")) return;
+          } else if (mode === "available") {
             if (!confirm("Email " + r.email + " that " + label + " is available?")) return;
           }
-          updBtn.disabled = true; notifyBtn.disabled = true;
+          updBtn.disabled = true; replyBtn.disabled = true; notifyBtn.disabled = true;
           fb.textContent = ""; fb.classList.remove("err");
+          var notify = mode === "reply" || mode === "available";
           var body = {
             id: r.id,
-            status: notify && sel.value === "open" ? "notified" : sel.value,
+            status: mode === "available" && sel.value === "open" ? "notified" : sel.value,
             owner_note: noteIn.value.trim(),
-            notify_customer: !!notify
+            notify_customer: notify
           };
-          if (notify && msgIn.value.trim()) body.message = msgIn.value.trim();
+          if (notify) body.email_kind = mode;
+          if (notify && txt) body.message = txt;
           fetch(PAPI + "/admin/requests/update", {
             method: "POST",
             headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
@@ -721,7 +728,7 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
               sel.value = r.status;
               stPill.className = "p-badge " + r.status;
               stPill.textContent = r.status;
-              fb.textContent = res.d.customer_notified ? "Updated & customer emailed \u2713" : "Updated \u2713";
+              fb.textContent = res.d.customer_notified ? (mode === "reply" ? "Message sent \u2713" : "Marked available & emailed \u2713") : "Updated \u2713";
               if (notify) msgIn.value = "";
               var oc = pRequests.filter(function (x) { return String(x.status || "open").toLowerCase() === "open"; }).length;
               pStats.open_requests = oc;
@@ -732,10 +739,11 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
               fb.textContent = (err && err.message && err.message !== "bad") ? err.message : "Couldn't update. Please try again.";
               fb.classList.add("err");
             })
-            .then(function () { updBtn.disabled = false; notifyBtn.disabled = false; });
+            .then(function () { updBtn.disabled = false; replyBtn.disabled = false; notifyBtn.disabled = false; });
         }
-        updBtn.addEventListener("click", function () { sendUpdate(false); });
-        notifyBtn.addEventListener("click", function () { sendUpdate(true); });
+        updBtn.addEventListener("click", function () { sendUpdate("status"); });
+        replyBtn.addEventListener("click", function () { sendUpdate("reply"); });
+        notifyBtn.addEventListener("click", function () { sendUpdate("available"); });
         pReqList.appendChild(card);
       });
     }

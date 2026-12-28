@@ -2139,7 +2139,11 @@ const TRAVEL_COMPOSITES = {
   "althair.png": "althair"
 };
 function travelCompositeSlug(img) {
-  const file = decodeURIComponent(String(img || "").split("?")[0].split("/").pop() || "").toLowerCase();
+  const raw = String(img || "");
+  const m = raw.match(/\/images\/10ml\/(?:thumbs\/)?([^/?#]+)\.(?:png|webp)(?:[?#]|$)/i)
+    || raw.match(/(?:^|\/)images\/10ml\/(?:thumbs\/)?([^/?#]+)\.(?:png|webp)(?:[?#]|$)/i);
+  if (m && m[1]) return decodeURIComponent(m[1]).toLowerCase();
+  const file = decodeURIComponent(raw.split("?")[0].split("/").pop() || "").toLowerCase();
   return TRAVEL_COMPOSITES[file] || "";
 }
 function travelCompositeSrc(img, thumb) {

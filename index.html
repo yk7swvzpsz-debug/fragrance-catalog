@@ -13,12 +13,16 @@
 </script>
 <script>
 (function () {
-  var tab = "full";
+  var tab = "travel";
   try {
-    var q = (new URLSearchParams(location.search).get("tab") || "").toLowerCase();
+    var params = new URLSearchParams(location.search);
+    var q = (params.get("tab") || "").toLowerCase();
+    var saved = sessionStorage.getItem("fc-tab") || "";
     if (q === "10ml" || q === "travel" || q === "decants") tab = "travel";
     else if (q === "full" || q === "bottles") tab = "full";
-    else if ((sessionStorage.getItem("fc-tab") || "") === "travel") tab = "travel";
+    else if (params.get("item")) tab = "full";
+    else if (saved === "travel") tab = "travel";
+    else if (saved) tab = "full";
   } catch (e) {}
   document.documentElement.dataset.tab = tab;
   document.documentElement.classList.add("tab-boot");
@@ -50,6 +54,9 @@
   body.dark header { }
   /* Title wordmark font (Pirata One) */
   header h1 { font-family: "Pirata One", serif; font-size: 34px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1; }
+  header h1 { cursor: pointer; }
+  header h1:focus-visible { outline: 2px solid rgba(0,0,0,0.35); outline-offset: 4px; border-radius: 4px; }
+  body.dark header h1:focus-visible { outline-color: rgba(255,255,255,0.55); }
   @media (max-width: 700px) { header h1 { font-size: 27px; } }
   @media (max-width: 360px) { header h1 { font-size: 24px; } }
   .theme-toggle { flex-shrink: 0; width: 54px; height: 27px; background: #000; border-radius: 999px; position: relative; cursor: pointer; border: none; }
@@ -964,8 +971,8 @@ body.dark .pc-photo { background: radial-gradient(120% 90% at 50% 38%, #cfced2 0
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08)) top 3px center / calc(100% - 18px) 46% no-repeat;
   border-radius: 12px;
 }
-.mode-switch:has(.mode-pill[data-mode="travel"].active)::before,
-.mode-switch:has(.mode-pill[data-mode="travel"].active)::after { transform: translateX(calc(100% + 4px)); }
+.mode-switch:has(.mode-pill[data-mode="full"].active)::before,
+.mode-switch:has(.mode-pill[data-mode="full"].active)::after { transform: translateX(calc(100% + 4px)); }
 
 .mode-pill { z-index: 1; transition: color 200ms var(--ease-out), transform 150ms var(--ease-out); }
 .mode-pill.active, body.dark .mode-pill.active { background: transparent; border-color: transparent; box-shadow: none; }
@@ -1317,12 +1324,32 @@ body.dark .cartbar .cb-count { background: rgba(17, 17, 17, 0.12); }
 body.has-cart { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 760px) { body.has-cart .to-top { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } }
-/* Mobile only: desktop (> 768px) keeps just the header bag button, with no bottom bar, padding, or back-to-top offset. */
+/* Desktop (> 768px): floating View bag pill replaces the right-side mini-cart rail. Mobile (<= 768px) stays the full-width bottom pill. */
 @media (min-width: 769px) {
-  .cartbar, .cartbar.show { display: none !important; }
-  body.has-cart { padding-bottom: 0; }
+  .cartbar {
+    left: 50%;
+    right: auto;
+    bottom: 24px;
+    width: min(400px, calc(100vw - 48px));
+    padding: 0;
+    background: transparent;
+    border-top: 0;
+    transform: translate(-50%, calc(100% + 28px));
+  }
+  .cartbar.show { transform: translate(-50%, 0); }
+  .cartbar button { width: 100%; max-width: 400px; min-height: 52px; }
+  body.has-cart { padding-bottom: 96px; }
   body.has-cart .to-top { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  body:has(#bag-drawer.open) .cartbar,
+  body:has(#bag-drawer.open) .cartbar.show {
+    transform: translate(-50%, calc(100% + 36px));
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
+/* Desktop rail disabled so the 4-column grid stays wide and centered. */
+.cart-rail, .cart-rail.show { display: none !important; }
+
 
 /* ===== Preview: desktop mini-cart side rail (Amazon-style, matte-black palette) ===== */
 .cart-rail { display: none; }
@@ -1367,14 +1394,26 @@ body.has-cart .to-top { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
   .rail-step .rail-q { min-width: 24px; text-align: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .cart-rail, .cart-rail.show, body.has-cart { transition: none; } }
 }
+@media (min-width: 1024px) {
+  body.has-cart { padding-right: 0 !important; }
+  body.has-cart .grid { padding-left: 40px; padding-right: 40px; column-gap: 24px; }
+  body.has-cart .grid.view-2, body.has-cart .grid.view-3 { column-gap: 12px; }
+  body.has-cart .to-top { right: calc(28px + env(safe-area-inset-right, 0px)); }
+}
 
 .card img.travel-composite { padding: 8px; object-fit: contain; }
 .pc-photo.composite-10ml .pc-atom { display: none !important; }
 .rail-thumb .rail-composite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
 /* Paint the saved Full Bottles / 10ml Travel pill before body scripts run. */
-html[data-tab="travel"] .mode-switch::before,
-html[data-tab="travel"] .mode-switch::after { transform: translateX(calc(100% + 4px)); }
+html[data-tab="full"] .mode-switch::before,
+html[data-tab="full"] .mode-switch::after { transform: translateX(calc(100% + 4px)); }
+html[data-tab="full"] .mode-pill[data-mode="travel"] { color: #3a3a3c !important; }
+html[data-tab="full"] .mode-pill[data-mode="full"] { color: #fff !important; }
+html[data-tab="full"] body.dark .mode-pill[data-mode="travel"],
+body.dark html[data-tab="full"] .mode-pill[data-mode="travel"] { color: #c7c7cc !important; }
+html[data-tab="full"] body.dark .mode-pill[data-mode="full"],
+body.dark html[data-tab="full"] .mode-pill[data-mode="full"] { color: #111 !important; }
 html[data-tab="travel"] .mode-pill[data-mode="full"] { color: #3a3a3c !important; }
 html[data-tab="travel"] .mode-pill[data-mode="travel"] { color: #fff !important; }
 html[data-tab="travel"] body.dark .mode-pill[data-mode="full"],
@@ -1444,6 +1483,16 @@ body.dark .rail-price .retail { color: #8e8e93; }
 body.dark .price .retail.promo-was, body.dark .pc-meta .retail.promo-was { color: #8e8e93; }
 .bag-line.promo-line { color: #c00; }
 .bag-line.promo-line[hidden] { display: none; }
+
+@media (max-width: 768px) {
+  header .theme-toggle { display: none !important; }
+}
+.menu-theme { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.menu-switch { position: relative; flex: 0 0 auto; width: 51px; height: 31px; border-radius: 999px; background: #e9e9ea; transition: background-color .2s ease; }
+.menu-switch-knob { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.12); transition: transform .2s ease; }
+body.dark .menu-switch { background: #34c759; }
+body.dark .menu-switch-knob { transform: translateX(20px); }
+body.dark .menu-switch { background: #34c759; }
 </style>
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <meta name="apple-mobile-web-app-title" content="Fragrances">
@@ -1546,9 +1595,9 @@ body.dark .price .retail.promo-was, body.dark .pc-meta .retail.promo-was { color
   else done();
 })();
 </script>
-<button type="button" class="promo-bar" id="promo-bar">The New Year Event · 15% off 10ml travel decants through Jan&nbsp;7 — applied automatically at checkout</button>
+<button type="button" class="promo-bar" id="promo-bar">The New Year Event! · 15% off 10ml decants through Jan&nbsp;7</button>
 <header>
-  <h1>Fragrance Catalog</h1>
+  <h1 id="logo-home" role="button" tabindex="0" aria-label="Fragrance Catalog, back to 10ml Travel">Fragrance Catalog</h1>
   <div class="header-actions">
     <div class="view-toggle">
     <button id="view-1" type="button" onclick="setView(1)" title="1 column" aria-label="1 column">
@@ -1570,8 +1619,8 @@ body.dark .price .retail.promo-was, body.dark .pc-meta .retail.promo-was { color
 </header>
 <div class="mode-switch-row">
   <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Catalog mode">
-    <button type="button" class="mode-pill active" data-mode="full" role="tab" aria-selected="true">Full Bottles</button>
-    <button type="button" class="mode-pill" data-mode="travel" role="tab" aria-selected="false">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
+    <button type="button" class="mode-pill active" data-mode="travel" role="tab" aria-selected="true">10ml Travel <span class="new-pill" aria-label="New">NEW</span></button>
+    <button type="button" class="mode-pill" data-mode="full" role="tab" aria-selected="false">Full Bottles</button>
   </div>
 </div>
 <nav class="editorial-nav" aria-label="Catalog filters">
@@ -1705,6 +1754,7 @@ body.dark .price .retail.promo-was, body.dark .pc-meta .retail.promo-was { color
     <button type="button" class="menu-item menu-sold" data-section="sold"><span class="menu-item-label">Sold</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     <button type="button" class="menu-item menu-req10" id="menu-req10" data-req10-open><span class="menu-item-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Request a 10ml</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     <button type="button" class="menu-item menu-a2hs" id="menu-a2hs"><span class="menu-item-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>Add to Home Screen</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button type="button" class="menu-item menu-theme" id="menu-theme" role="switch" aria-checked="false" aria-label="Dark Mode"><span class="menu-item-label">Dark Mode</span><span class="menu-switch" aria-hidden="true"><span class="menu-switch-knob"></span></span></button>
   </div>
   <div class="menu-foot">Message to confirm availability · Pay via Zelle or cash</div>
 </aside>
@@ -2076,8 +2126,13 @@ loadInventory();
 loadTravelSheet();
 loadSettings();
 
+function syncMenuThemeSwitch() {
+  const sw = document.getElementById("menu-theme");
+  if (sw) sw.setAttribute("aria-checked", document.body.classList.contains("dark") ? "true" : "false");
+}
 function toggleTheme() {
   const dark = document.body.classList.toggle("dark");
+  syncMenuThemeSwitch();
   // Remember the choice so refreshes keep it.
   try { localStorage.setItem("fc-theme", dark ? "dark" : "light"); } catch (e) {}
   // Keep a theme-color tag in step (the pop-up manages its own while it is open).
@@ -3404,7 +3459,7 @@ applyView();
 window.addEventListener("resize", applyView);
 
 // ===== Preview: sections (Full Bottles / 10ml Travel / Sold), menu, How to Order =====
-let currentSection = "full"; // "full" | "travel" | "sold"
+let currentSection = "travel"; // "full" | "travel" | "sold"
 let brandFilter = ""; // "" = All Brands
 let travelItems = [];
 
@@ -3661,15 +3716,19 @@ function setSection(section, opts) {
 (function restoreSection() {
   let saved = "";
   try { saved = sessionStorage.getItem(TAB_STORAGE_KEY) || ""; } catch (e) {}
-  try { if (new URLSearchParams(window.location.search).get("item")) return; } catch (e) {}
+  var itemLink = false;
+  try { itemLink = !!new URLSearchParams(window.location.search).get("item"); } catch (e) {}
   try {
     var qtab = (new URLSearchParams(window.location.search).get("tab") || "").toLowerCase();
     if (qtab === "10ml" || qtab === "travel" || qtab === "decants") saved = "travel";
     else if (qtab === "full" || qtab === "bottles") saved = "full";
+    else if (itemLink) saved = "full";
   } catch (e) {}
+  if (!saved) saved = "travel";
   if (saved === "travel") { currentSection = "travel"; currentFilter = "all"; }
   else if (saved === "sold") { currentSection = "sold"; }
-  else if (saved === "men" || saved === "women" || saved === "unisex") { currentFilter = saved; fltGenders = [saved]; }
+  else if (saved === "men" || saved === "women" || saved === "unisex") { currentSection = "full"; currentFilter = saved; fltGenders = [saved]; }
+  else { currentSection = "full"; }
   syncSectionUI();
 })();
 
@@ -3689,6 +3748,29 @@ document.querySelectorAll(".tab[data-filter]").forEach(function (tab) {
 document.querySelectorAll(".ed-link[data-section]").forEach(function (b) {
   b.addEventListener("click", function () { setSection(b.dataset.section); });
 });
+(function () {
+  var logo = document.getElementById("logo-home");
+  if (!logo) return;
+  function goHome() {
+    var input = document.getElementById("search");
+    if (input && input.value) {
+      input.value = "";
+      if (typeof syncSearchClear === "function") syncSearchClear();
+    }
+    if (typeof closeUtilSearch === "function") closeUtilSearch(true);
+    var flt = document.getElementById("flt-drawer");
+    if (flt && flt.classList.contains("open") && typeof closeFilterDrawer === "function") closeFilterDrawer();
+    setSection("travel");
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }
+  logo.addEventListener("click", goHome);
+  logo.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); }
+  });
+})();
+
 
 // ===== Preview v3: By Brands (desktop mega-dropdown + mobile drawer accordion) =====
 function catalogBrands() {
@@ -3901,6 +3983,14 @@ document.querySelectorAll(".tab").forEach(tab => {
   const a2 = document.getElementById("a2hs-btn");
   if (a2) a2.addEventListener("click", function () { openAddToHome(); });
   const ma = document.getElementById("menu-a2hs");
+  const mt = document.getElementById("menu-theme");
+  if (mt) {
+    syncMenuThemeSwitch();
+    mt.addEventListener("click", function (e) {
+      e.preventDefault();
+      toggleTheme();
+    });
+  }
   if (ma) ma.addEventListener("click", function () { if (window.closeMenuDrawer) window.closeMenuDrawer(false); openAddToHome(); });
 })();
 

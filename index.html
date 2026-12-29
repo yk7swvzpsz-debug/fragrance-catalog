@@ -39,9 +39,16 @@
 <title>Ambrette</title>
 <meta property="og:title" content="Ambrette">
 <meta property="og:description" content="Browse available fragrances">
-<meta property="og:image" content="https://n.nordstrommedia.com/it/bcf3509b-2cfc-4422-819b-89a800d0222c.jpeg?w=1500&h=1500&crop=pad">
+<meta property="og:site_name" content="Ambrette">
+<meta property="og:image" content="https://ambrette.store/images/og/ambrette-og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ambrette perfume atomizer logo">
 <meta property="og:url" content="https://ambrette.store/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ambrette">
+<meta name="twitter:image" content="https://ambrette.store/images/og/ambrette-og.jpg">
 <style>
   .spin { display: inline-block; animation: spin 1.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -56,6 +63,9 @@
   /* Title wordmark font (Pirata One) */
   header h1 { font-family: "Pirata One", serif; font-size: 56px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1; }
   header h1 { cursor: pointer; }
+  #logo-home { display: inline-flex; align-items: center; gap: 0.18em; }
+  #logo-home .header-logo { display: block; flex: none; width: 0.7947em; height: 0.78em; color: #A07D2C; transform: translateY(-0.026em); }
+  body.dark #logo-home .header-logo { color: #C9A24E; }
   header h1:focus-visible { outline: 2px solid rgba(0,0,0,0.35); outline-offset: 4px; border-radius: 4px; }
   body.dark header h1:focus-visible { outline-color: rgba(255,255,255,0.55); }
   @media (max-width: 700px) { header h1 { font-size: 33px; } }
@@ -1857,8 +1867,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   .search-dim, .search-dim.is-visible { transition: none; }
 }
 </style>
-<link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
-<meta name="apple-mobile-web-app-title" content="Ambrette">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ambrette</title>
 
@@ -1914,6 +1922,13 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   </div>
   <div class="rail-list" id="rail-list"></div>
 </aside>
+<link rel="icon" href="./favicon.ico?v=7f2ad3647e" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=7f2ad3647e">
+<link rel="icon" type="image/png" sizes="512x512" href="./favicon-512x512.png?v=7f2ad3647e">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7f2ad3647e">
+<link rel="manifest" href="./site.webmanifest">
+<meta name="application-name" content="Ambrette">
+<meta name="apple-mobile-web-app-title" content="Ambrette">
 </head>
 <body>
 <script>
@@ -1975,7 +1990,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 })();
 </script>
 <header>
-  <h1 id="logo-home" role="button" tabindex="0" aria-label="Ambrette, back to 10ml Travel">Ambrette</h1>
+  <h1 id="logo-home" role="button" tabindex="0" aria-label="Ambrette, back to 10ml Travel"><svg class="header-logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="38 43 218 214" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="ambrette-logo-bulb"><path d="M194.6 156 C183 162 171.5 173 171.5 189 C171.5 207 181 223.5 194.6 223.5 C208 223.5 217.8 207 217.8 189 C217.8 173 206 162 194.6 156 Z"/></clipPath></defs><g stroke-width="6.4"><path d="M76 113.5 C64 116 52 126 46.5 142 C43.2 152 42.6 164 43.5 174 C45 190 50 208 56 222 C60 232 64 239 68 242 C70.5 243.8 73.5 244 78 244 L130 244 C134.5 244 137.5 243.8 140 242 C144 239 148 232 152 222 C158 208 163 190 164.5 174 C165.4 164 164.8 152 161.5 142 C156 126 144 116 132 113.5"/><path d="M79 112 L79 106 Q79 103 82 103 L126 103 Q129 103 129 106 L129 112 Z"/><path d="M88.5 103 L88.5 78 L121.5 78 L121.5 103"/><path d="M96 78 L96 56 C96 46 112 46 112 56 L112 78"/><path d="M112 60.5 L126 60.5 L126 70 L112 70"/><path d="M126 65 C146 66 160 72 170 84 C182 98 188 116 192.5 137"/><path d="M186.5 137 L199 137 L199 154 L186.5 154 Z"/><path d="M194.6 154 C182 160 169.5 172 169.5 189 C169.5 208 180 225.5 194.6 225.5 C209 225.5 219.8 208 219.8 189 C219.8 172 207 160 194.6 154 Z"/><path d="M190.2 226 L199 226 L201 232 L188 232 Z"/></g><g stroke-width="2.4"><path d="M88.5 83 L121.5 83"/><path d="M88.5 98 L121.5 98"/><path d="M81 107.5 L127 107.5"/></g><g stroke-width="3.6"><path d="M104 130 L72 168 L104 214 L136 168 Z"/><path d="M92 114.5 L84 146 L72 168"/><path d="M116 114.5 L124 146 L136 168"/><path d="M104 114 L104 130"/><path d="M72 168 L88 206 L104 214"/><path d="M136 168 L120 206 L104 214"/><path d="M88 206 L80 243"/><path d="M120 206 L128 243"/><path d="M104 214 L104 243"/></g><g stroke-width="2.7" clip-path="url(#ambrette-logo-bulb)"><path d="M146 150 L206 230"/><path d="M158 150 L218 230"/><path d="M170 150 L230 230"/><path d="M182 150 L242 230"/><path d="M194 150 L254 230"/><path d="M146 230 L206 150"/><path d="M158 230 L218 150"/><path d="M170 230 L230 150"/><path d="M182 230 L242 150"/><path d="M194 230 L254 150"/></g><g stroke-width="3.8"><path d="M190.2 232.2 C186 237.2 186.6 243.8 193 246.4 C205 250.8 224 249.6 244 245.4"/><path d="M194.4 232.2 C192.2 237 194.8 242.2 201.2 244 C214 247.4 230 246.6 246 242.6"/><path d="M197.8 232 C200.8 236.4 206.6 240.2 216 241.2 C227 242.2 238 241.2 248.6 238.6"/></g></svg><span class="header-wordmark">Ambrette</span></h1>
   <div class="header-actions">
     <div class="view-toggle">
     <button id="view-1" type="button" onclick="setView(1)" title="1 column" aria-label="1 column">
@@ -2323,7 +2338,10 @@ function applySettings(settings) {
   const title = safe.siteTitle || DEFAULT_SETTINGS.siteTitle;
   document.title = title;
   const heading = document.querySelector('header h1');
-  if (heading) heading.textContent = title;
+  if (heading) {
+    const wordmark = heading.querySelector('.header-wordmark');
+    (wordmark || heading).textContent = title;
+  }
   const og = document.querySelector('meta[property="og:title"]');
   if (og) og.setAttribute('content', title);
   document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {

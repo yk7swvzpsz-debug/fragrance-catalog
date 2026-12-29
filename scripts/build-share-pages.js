@@ -157,6 +157,7 @@ function pageHtml(item, slug, siteTitle) {
     + '<head>\n'
     + '<meta charset="UTF-8">\n'
     + '<title>' + esc(title) + '</title>\n'
+    + '<meta property="og:site_name" content="Ambrette">\n'
     + '<meta property="og:title" content="' + esc(title) + '">\n'
     + '<meta property="og:description" content="Browse available fragrances">\n'
     + '<meta property="og:image" content="' + esc(image) + '">\n'
@@ -165,6 +166,13 @@ function pageHtml(item, slug, siteTitle) {
     + '<meta name="twitter:card" content="summary_large_image">\n'
     + '<meta http-equiv="refresh" content="0;url=' + esc(back) + '">\n'
     + '<script>location.replace(' + JSON.stringify(back) + ');</script>\n'
+    + '<link rel="icon" href="../favicon.ico?v=7f2ad3647e" sizes="16x16 32x32 48x48">\n'
+    + '<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=7f2ad3647e">\n'
+    + '<link rel="icon" type="image/png" sizes="512x512" href="../favicon-512x512.png?v=7f2ad3647e">\n'
+    + '<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=7f2ad3647e">\n'
+    + '<link rel="manifest" href="../site.webmanifest">\n'
+    + '<meta name="application-name" content="Ambrette">\n'
+    + '<meta name="apple-mobile-web-app-title" content="Ambrette">\n'
     + '</head>\n'
     + '<body>\n'
     + '<p><a href="' + esc(back) + '">' + esc(itemTitle(item)) + '</a></p>\n'
@@ -232,7 +240,7 @@ async function main() {
   }
   let removedImages = 0;
   for (const name of fs.readdirSync(OG_DIR)) {
-    if (!name.endsWith('.jpg') || keepImages.has(name)) continue;
+    if (!name.endsWith('.jpg') || name === 'ambrette-og.jpg' || name === 'ambrette-og-square.jpg' || keepImages.has(name)) continue;
     fs.unlinkSync(path.join(OG_DIR, name));
     removedImages += 1;
   }

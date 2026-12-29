@@ -1647,8 +1647,25 @@ body.dark .pc-trust-line { color: #f1e6cc; }
 
 /* The New Year Event announcement bar */
 .promo-bar { display: none; width: 100%; box-sizing: border-box; margin: 0; padding: 8px 16px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.12); background: #c00; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 12.5px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.35; text-align: center; cursor: pointer; }
-html.promo-on .promo-bar { display: block; }
-html.promo-off .promo-bar, .promo-bar[hidden] { display: none !important; }
+html.promo-on .promo-bar, html.promo-off .promo-bar { display: block; }
+.promo-bar[hidden] { display: none !important; }
+.promo-bar-stack { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.promo-bar-msg { grid-area: 1 / 1; display: block; opacity: 1; transition: opacity .5s ease; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
+.promo-bar-msg.is-inactive { opacity: 0; pointer-events: none; }
+html.promo-off #promo-bar-sale { display: none; }
+html.promo-off #promo-bar-ship { opacity: 1; transition: none; }
+@media (prefers-reduced-motion: reduce) { .promo-bar-msg, html.promo-off #promo-bar-ship { transition: none !important; animation: none !important; } }
+.bag-ship-progress { margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid rgba(0,0,0,.08); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; line-height: 1.35; color: #6e6e73; font-variant-numeric: tabular-nums; }
+.bag-ship-progress-text { display: flex; align-items: center; gap: 6px; }
+.bag-ship-check { display: inline-flex; flex: none; color: #248a3d; }
+.bag-ship-check[hidden] { display: none; }
+.bag-ship-track { height: 3px; margin-top: 8px; border-radius: 999px; background: rgba(0,0,0,.07); overflow: hidden; }
+.bag-ship-fill { height: 100%; width: 0; border-radius: inherit; background: #1d1d1f; transition: width .35s ease; }
+body.dark .bag-ship-progress { color: #a1a1a6; border-bottom-color: rgba(255,255,255,.1); }
+body.dark .bag-ship-track { background: rgba(255,255,255,.12); }
+body.dark .bag-ship-fill { background: #e5e5ea; }
+body.dark .bag-ship-check { color: #30d158; }
+@media (prefers-reduced-motion: reduce) { .bag-ship-fill { transition: none; } }
 body.dark .promo-bar { background: #b80000; color: #fff; border-bottom-color: rgba(255,255,255,0.16); }
 @media (min-width: 769px) { .promo-bar { font-size: 15px; padding: 10px 16px; line-height: 1.4; } }
 @media (max-width: 768px) { .promo-bar { font-size: 12px; padding: 7px 14px; letter-spacing: 0.01em; } }
@@ -1862,6 +1879,10 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   </div>
   <div class="bag-body" id="bag-body"></div>
   <div class="bag-foot" id="bag-foot">
+    <div class="bag-ship-progress" id="bag-ship-progress" aria-live="polite">
+      <div class="bag-ship-progress-text"><span class="bag-ship-check" id="bag-ship-check" aria-hidden="true" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="bag-ship-progress-text"></span></div>
+      <div class="bag-ship-track" aria-hidden="true"><div class="bag-ship-fill" id="bag-ship-fill"></div></div>
+    </div>
     <div class="bag-line"><span>Subtotal</span><span id="bag-subtotal">$0.00</span></div>
     <div class="bag-line promo-line" id="bag-promo-line" hidden><span>The New Year Event (−15%)</span><span id="bag-promo">−$0.00</span></div>
     <div class="bag-line"><span id="bag-ship-label">Shipping (US Ground)</span><span id="bag-shipping">$5.00</span></div>
@@ -1950,7 +1971,18 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   else done();
 })();
 </script>
-<button type="button" class="promo-bar" id="promo-bar">The New Year Event! · 15% off 10ml decants through Jan&nbsp;7!</button>
+<button type="button" class="promo-bar" id="promo-bar"><span class="promo-bar-stack"><span class="promo-bar-msg" id="promo-bar-sale">The New Year Event! · 15% off 10ml decants through Jan&nbsp;7!</span><span class="promo-bar-msg is-inactive" id="promo-bar-ship" aria-hidden="true">Free shipping on orders over $49</span></span></button>
+<script>
+(function () {
+  if (document.documentElement.classList.contains("promo-off")) {
+    document.getElementById("promo-bar-sale").style.display = "none";
+    document.getElementById("promo-bar-sale").setAttribute("aria-hidden", "true");
+    var ship = document.getElementById("promo-bar-ship");
+    ship.classList.remove("is-inactive");
+    ship.removeAttribute("aria-hidden");
+  }
+})();
+</script>
 <header>
   <h1 id="logo-home" role="button" tabindex="0" aria-label="Fragrance Catalog, back to 10ml Travel">Fragrance Catalog</h1>
   <div class="header-actions">
@@ -5822,7 +5854,7 @@ function closeAddToHome() {
 <script>
 (function () {
   var CHECKOUT_API = "https://ambrette-checkout.5csw8mhymb.workers.dev";
-  var BAG_KEY = "fc-bag-10ml", MAX_PER = 10, MAX_TOTAL = 20, SHIP_CENTS = 500;
+  var BAG_KEY = "fc-bag-10ml", MAX_PER = 10, MAX_TOTAL = 20, SHIP_CENTS = 500, FREE_SHIP_CENTS = 4900;
   var bag = [];
   function keyOf(brand, name) { return (String(brand || "") + "||" + String(name || "")).toLowerCase(); }
   function loadBag() {
@@ -5849,12 +5881,12 @@ function closeAddToHome() {
   function payableSubtotalCents() {
     var sub = subtotalCents();
     if (!isPromoActive()) return sub;
-    return Math.round(sub * (100 - promoPercent()) / 100);
+    return sub - Math.round(sub * promoPercent() / 100);
   }
   function promoDiscountCents() {
     var sub = subtotalCents();
     if (!isPromoActive()) return 0;
-    return sub - Math.round(sub * (100 - promoPercent()) / 100);
+    return Math.round(sub * promoPercent() / 100);
   }
 
   var btn = document.getElementById("bag-btn"), badge = document.getElementById("bag-badge");
@@ -5942,8 +5974,18 @@ function closeAddToHome() {
     if (shipLabel) shipLabel.textContent = promoOn ? "US Ground Shipping" : "Shipping (US Ground)";
     var totalLabel = document.getElementById("bag-total-label");
     if (totalLabel) totalLabel.textContent = promoOn ? "Estimated Total" : "Total";
-    document.getElementById("bag-shipping").textContent = money(SHIP_CENTS);
-    document.getElementById("bag-total").textContent = money(pay + SHIP_CENTS);
+    var freeShip = pay >= FREE_SHIP_CENTS;
+    var shipping = freeShip ? 0 : SHIP_CENTS;
+    document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
+    document.getElementById("bag-total").textContent = money(pay + shipping);
+    var progressText = document.getElementById("bag-ship-progress-text");
+    if (progressText) {
+      var remaining = Math.max(0, FREE_SHIP_CENTS - pay);
+      var remainingText = remaining % 100 === 0 ? "$" + String(remaining / 100) : money(remaining);
+      progressText.textContent = freeShip ? "You've got free shipping" : remainingText + " away from free shipping";
+      document.getElementById("bag-ship-check").toggleAttribute("hidden", !freeShip);
+      document.getElementById("bag-ship-fill").style.width = Math.min(100, Math.max(0, pay / FREE_SHIP_CENTS * 100)) + "%";
+    }
   }
   var lastBagCount = count();
   function changed() {
@@ -6176,7 +6218,8 @@ function closeAddToHome() {
       body: JSON.stringify({
         items: bag.map(function (x) { return { name: x.brand + " " + x.name, qty: x.qty }; }),
         success_url: baseUrl + "?checkout=success&session_id={CHECKOUT_SESSION_ID}",
-        cancel_url: baseUrl + "?checkout=canceled"
+        cancel_url: baseUrl + "?checkout=canceled",
+        free_ship_v: 1
       })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; });
@@ -6223,7 +6266,7 @@ function closeAddToHome() {
     var total = d.amount_total != null ? Number(d.amount_total) : null;
     var sub = d.amount_subtotal != null ? Number(d.amount_subtotal) : (total != null ? total - ship : null);
     document.getElementById("order-subtotal").textContent = sub != null ? money(sub) : "";
-    document.getElementById("order-shipping").textContent = money(ship);
+    document.getElementById("order-shipping").textContent = ship === 0 ? "Free" : money(ship);
     document.getElementById("order-total").textContent = total != null ? money(total) : "";
     orderModal.hidden = false;
   }
@@ -6256,6 +6299,7 @@ function closeAddToHome() {
     }
   })();
 
+  window.fcBagRefreshPromo = function () { if (drawer.classList.contains("open")) renderDrawer(); };
   syncBtn();
   renderRail();
   if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
@@ -6276,12 +6320,14 @@ requestAnimationFrame(function () {
     document.documentElement.classList.toggle("promo-on", on);
     document.documentElement.classList.toggle("promo-off", !on);
     var bar = document.getElementById("promo-bar");
-    if (bar) bar.hidden = !on;
+    if (bar) bar.hidden = false;
+    if (typeof syncPromoBar === "function") syncPromoBar(on);
   }
   function refreshPromoUI() {
     syncPromoClass();
     if (typeof render === "function") render();
     if (typeof window.fcBagSync === "function") window.fcBagSync();
+    if (typeof window.fcBagRefreshPromo === "function") window.fcBagRefreshPromo();
   }
   function applyPromoMeta(promo) {
     if (!promo || typeof promo !== "object") return;
@@ -6305,10 +6351,71 @@ requestAnimationFrame(function () {
   }
   var bar = document.getElementById("promo-bar");
   if (bar) bar.addEventListener("click", function () {
-    if (!isPromoActive()) return;
     var pill = document.querySelector('.mode-pill[data-mode="travel"]');
     if (pill && !document.body.classList.contains("section-travel")) pill.click();
   });
+
+  var showShipping = !isPromoActive();
+  var rotationTimer = null;
+  var hovered = false, touching = false;
+  function renderPromoMessages() {
+    var sale = document.getElementById("promo-bar-sale");
+    var ship = document.getElementById("promo-bar-ship");
+    if (!sale || !ship) return;
+    var on = isPromoActive();
+    if (!on) showShipping = true;
+    sale.style.display = on ? "" : "none";
+    sale.classList.toggle("is-inactive", showShipping);
+    ship.classList.toggle("is-inactive", !showShipping);
+    sale.setAttribute("aria-hidden", String(showShipping));
+    ship.setAttribute("aria-hidden", String(!showShipping));
+  }
+  function scheduleRotation() {
+    if (rotationTimer) clearTimeout(rotationTimer);
+    rotationTimer = null;
+    if (!bar || !isPromoActive() || hovered || touching) return;
+    rotationTimer = setTimeout(function () {
+      rotationTimer = null;
+      if (!isPromoActive()) { refreshPromoUI(); return; }
+      showShipping = !showShipping;
+      renderPromoMessages();
+      scheduleRotation();
+    }, 5000);
+  }
+  var lastPromoOn = null;
+  function syncPromoBar(on) {
+    if (lastPromoOn === on) { renderPromoMessages(); return; }
+    lastPromoOn = on;
+    showShipping = !on;
+    renderPromoMessages();
+    scheduleRotation();
+  }
+  if (bar) {
+    bar.addEventListener("pointerenter", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      hovered = true; scheduleRotation();
+    });
+    bar.addEventListener("pointerleave", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      hovered = false; scheduleRotation();
+    });
+    bar.addEventListener("touchstart", function () {
+      touching = true; scheduleRotation();
+    }, { passive: true });
+    var endTouch = function (e) {
+      if (!touching) return;
+      if (e.touches && e.touches.length) return;
+      touching = false; scheduleRotation();
+    };
+    bar.addEventListener("touchend", endTouch, { passive: true });
+    bar.addEventListener("touchcancel", endTouch, { passive: true });
+    window.addEventListener("touchend", endTouch, { passive: true });
+    window.addEventListener("touchcancel", endTouch, { passive: true });
+    setInterval(function () {
+      var on = isPromoActive();
+      if (lastPromoOn !== null && lastPromoOn !== on) refreshPromoUI();
+    }, 1000);
+  }
   syncPromoClass();
   armExpiry();
   fetch("https://ambrette-checkout.5csw8mhymb.workers.dev/catalog", { mode: "cors" })

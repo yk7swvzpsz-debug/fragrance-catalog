@@ -1457,19 +1457,21 @@ body.dark .bag-checkout { background: #f5f5f7; color: #111; }
 
 /* BEGIN LOCAL DELIVERY (friends-only) */
 .bag-local { margin: 10px 0 4px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; color: #3a3a3c; }
-.bag-local-toggle { appearance: none; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; color: #6e6e73; text-decoration: underline; cursor: pointer; }
+.bag-local { text-align: center; }
+.bag-local-toggle { appearance: none; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12.5px; color: #86868b; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.bag-local-panel { text-align: left; }
 .bag-local-panel { margin-top: 6px; display: grid; gap: 8px; }
-.bag-local-panel[hidden], .bag-local-code[hidden], .bag-local-opts[hidden], .bag-local-msg[hidden] { display: none; }
+.bag-local-panel[hidden], .bag-local-zipwrap[hidden], .bag-local-opts[hidden], .bag-local-msg[hidden] { display: none; }
 .bag-local label { display: block; font-size: 12.5px; color: #6e6e73; margin-bottom: 4px; }
 .bag-local-row { display: flex; gap: 6px; }
 .bag-local input[type=text], .bag-local input[type=email] { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(0,0,0,.15); background: #fff; color: #111; }
 .bag-local-btn { appearance: none; border: 1px solid rgba(0,0,0,.15); background: #f5f5f7; color: #111; font: inherit; font-size: 13px; font-weight: 600; padding: 0 14px; border-radius: 10px; cursor: pointer; }
-.bag-local-link { appearance: none; border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: #6e6e73; text-decoration: underline; cursor: pointer; justify-self: start; }
-.bag-local-code { display: grid; gap: 8px; }
+.bag-local-zipwrap { display: block; }
 .bag-local-msg { margin: 0; font-size: 12.5px; color: #6e6e73; }
 .bag-local-opts { display: grid; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.035); }
 .bag-local-opt { display: flex !important; align-items: center; gap: 8px; font-size: 13.5px !important; color: #1d1d1f !important; margin: 0 !important; cursor: pointer; }
 body.dark .bag-local { color: #d1d1d6; }
+body.dark .bag-local-toggle { color: #98989d; }
 body.dark .bag-local input[type=text] { background: #1c1c1e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
 body.dark .bag-local-btn { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
 body.dark .bag-local-opts { background: rgba(255,255,255,.06); }
@@ -1933,22 +1935,15 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <p class="bag-disclaimer">Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
     <!-- BEGIN LOCAL DELIVERY (friends-only) -->
     <div class="bag-local" id="bag-local">
-      <button type="button" class="bag-local-toggle" id="bag-local-toggle" aria-expanded="false" aria-controls="bag-local-panel">Local friend? Enter your email or phone</button>
+      <button type="button" class="bag-local-toggle" id="bag-local-toggle" aria-expanded="false" aria-controls="bag-local-panel">Local delivery?</button>
       <div class="bag-local-panel" id="bag-local-panel" hidden>
         <div>
-          <label for="bag-local-friend">Email or phone</label>
-          <div class="bag-local-row"><input type="text" id="bag-local-friend" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email"><button type="button" class="bag-local-btn" id="bag-local-friend-btn">Check</button></div>
+          <label for="bag-local-entry">Email, phone, or access code</label>
+          <div class="bag-local-row"><input type="text" id="bag-local-entry" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="bag-local-btn" id="bag-local-apply">Apply</button></div>
         </div>
-        <button type="button" class="bag-local-link" id="bag-local-code-link" aria-expanded="false" aria-controls="bag-local-code">Have an access code?</button>
-        <div class="bag-local-code" id="bag-local-code" hidden>
-          <div>
-            <label for="bag-local-code-input">Access code</label>
-            <div class="bag-local-row"><input type="text" id="bag-local-code-input" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-          </div>
-          <div>
-            <label for="bag-local-zip">Delivery ZIP code</label>
-            <div class="bag-local-row"><input type="text" id="bag-local-zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"><button type="button" class="bag-local-btn" id="bag-local-code-btn">Check</button></div>
-          </div>
+        <div class="bag-local-zipwrap" id="bag-local-zipwrap" hidden>
+          <label for="bag-local-zip">Delivery ZIP code</label>
+          <div class="bag-local-row"><input type="text" id="bag-local-zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></div>
         </div>
         <p class="bag-local-msg" id="bag-local-msg" role="status" hidden></p>
         <div class="bag-local-opts" id="bag-local-opts" hidden role="radiogroup" aria-label="Delivery method">
@@ -6455,18 +6450,36 @@ function closeAddToHome() {
       .catch(function () { ldShowMsg("Couldn't check right now. Please try again."); })
       .then(function () { if (btn) btn.disabled = false; });
   }
+  // One entry field: an email or phone is checked as a friend; anything else is treated as an access code,
+  // which also needs the delivery ZIP. The worker still makes the unlock decision.
+  function ldLooksLikeContact(v) {
+    var s = String(v || "").trim();
+    if (!s) return true;
+    if (s.indexOf("@") >= 0) return true;
+    return /^[+]?[\d\s().-]+$/.test(s);
+  }
   (function ldInit() {
     var toggle = document.getElementById("bag-local-toggle"), panel = document.getElementById("bag-local-panel");
     if (!toggle || !panel) return;
-    toggle.addEventListener("click", function () { panel.hidden = !panel.hidden; toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true"); });
-    var codeLink = document.getElementById("bag-local-code-link"), codeBox = document.getElementById("bag-local-code");
-    codeLink.addEventListener("click", function () { codeBox.hidden = !codeBox.hidden; codeLink.setAttribute("aria-expanded", codeBox.hidden ? "false" : "true"); });
-    var friendBtn = document.getElementById("bag-local-friend-btn"), friendInp = document.getElementById("bag-local-friend");
-    friendBtn.addEventListener("click", function () { var v = friendInp.value.trim(); if (v) ldCheck({ local_friend: v }, friendBtn); });
-    friendInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); friendBtn.click(); } });
-    var codeBtn = document.getElementById("bag-local-code-btn"), codeInp = document.getElementById("bag-local-code-input"), zipInp = document.getElementById("bag-local-zip");
-    codeBtn.addEventListener("click", function () { var c = codeInp.value.trim(); if (c) ldCheck({ local_code: c, local_zip: zipInp.value.trim() }, codeBtn); });
-    zipInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); codeBtn.click(); } });
+    var entry = document.getElementById("bag-local-entry"), applyBtn = document.getElementById("bag-local-apply");
+    var zipWrap = document.getElementById("bag-local-zipwrap"), zipInp = document.getElementById("bag-local-zip");
+    toggle.addEventListener("click", function () {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+      if (!panel.hidden && entry) entry.focus({ preventScroll: true });
+    });
+    function syncZip() { if (zipWrap) zipWrap.hidden = ldLooksLikeContact(entry.value); }
+    function apply() {
+      var v = entry.value.trim();
+      if (!v) return;
+      if (ldLooksLikeContact(v)) ldCheck({ local_friend: v }, applyBtn);
+      else ldCheck({ local_code: v, local_zip: zipInp.value.trim() }, applyBtn);
+    }
+    entry.addEventListener("input", syncZip);
+    applyBtn.addEventListener("click", apply);
+    entry.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (ldLooksLikeContact(entry.value) || zipInp.value.trim()) apply(); else zipInp.focus(); } });
+    zipInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); apply(); } });
+    syncZip();
     document.getElementById("bag-local-opts").addEventListener("change", function (e) {
       if (e.target && e.target.name === "bag-delivery") { ld.chosen = e.target.value === "local"; renderDrawer(); }
     });

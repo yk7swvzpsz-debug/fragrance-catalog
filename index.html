@@ -1497,12 +1497,23 @@ body.dark .bag-code-applied { color: #f5f5f7; }
 /* END DISCOUNT CODES (website codes) */
 /* BEGIN BAG SCROLL FIX */
 /* The whole drawer scrolls as one panel, so the items, totals, code box and Checkout can all be reached. */
-#bag-drawer { height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overscroll-behavior-y: contain; touch-action: pan-x pan-y pinch-zoom; }
+#bag-drawer { position: fixed; top: 0; right: 0; bottom: 0; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overscroll-behavior-y: contain; touch-action: pan-x pan-y pinch-zoom; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.dark #bag-drawer { background: #1c1c1e; }
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  #bag-drawer { inset: 0; width: 100%; max-width: 100%; border-left: 0; }
+  #bag-drawer.open { transform: none; translate: none; }
+  #bag-backdrop { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.dark #bag-backdrop { background: #1c1c1e; }
+}
+html.bag-page-lock { overflow: hidden !important; overscroll-behavior: none; }
+body.bag-page-lock { overflow: hidden !important; overscroll-behavior: none; }
 #bag-drawer .bag-head { flex: none; position: sticky; top: 0; z-index: 2; background: #fff; }
 body.dark #bag-drawer .bag-head { background: #1c1c1e; }
 #bag-drawer .bag-body { flex: 1 0 auto; min-height: 0; overflow: visible; }
 #bag-drawer .bag-foot { flex: none; }
-#bag-drawer input[type=text], #bag-drawer input[type=email], #bag-drawer input[type=tel], #bag-drawer input[type=search], #bag-drawer textarea, #bag-drawer select { font-size: 16px; }
+#bag-drawer { overflow-anchor: none; transition-timing-function: cubic-bezier(.22, .8, .3, 1); }
+#bag-drawer .bag-keyboard-space { display: block; flex: none; height: 0; pointer-events: none; }
+#bag-drawer input[type=text], #bag-drawer input[type=email], #bag-drawer input[type=tel], #bag-drawer input[type=search], #bag-drawer textarea, #bag-drawer select { font-size: 16px; scroll-margin-top: 80px; }
 /* END BAG SCROLL FIX */
 /* END LOCAL DELIVERY (friends-only) */
 
@@ -6506,7 +6517,7 @@ function closeAddToHome() {
     var entry = document.getElementById("bag-local-entry"), applyBtn = document.getElementById("bag-local-apply");
     var zipWrap = document.getElementById("bag-local-zipwrap"), zipInp = document.getElementById("bag-local-zip");
     toggle.addEventListener("click", function () {
-      panel.hidden = !panel.hidden;
+      panel.hidden = toggle.getAttribute("aria-expanded") === "true";
       toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
       if (!panel.hidden && entry) entry.focus({ preventScroll: true });
     });
@@ -6634,7 +6645,7 @@ function closeAddToHome() {
     var removeBtn = document.getElementById("bag-code-remove");
     if (!toggle || !panel || !entry || !applyBtn) return;
     toggle.addEventListener("click", function () {
-      panel.hidden = !panel.hidden;
+      panel.hidden = toggle.getAttribute("aria-expanded") === "true";
       toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
       if (!panel.hidden) entry.focus({ preventScroll: true });
     });
@@ -6658,47 +6669,276 @@ function closeAddToHome() {
     if (!d) return;
     var vv = window.visualViewport;
     var timers = [];
+    var blurTimer = null;
+    var locked = false, savedX = 0, savedY = 0;
+    var lastKeyboard = 0, lastOffset = 0;
+    var spacer = document.createElement("div");
+    spacer.className = "bag-keyboard-space";
+    spacer.setAttribute("aria-hidden", "true");
+    d.appendChild(spacer);
+
     function isField(e) { return !!e && d.contains(e) && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && !/^(radio|checkbox|button|submit|file|range)$/i.test(e.type || ""); }
-    function syncViewport() {
-      // iOS keeps the page layout height when the keyboard opens; the visual viewport shrinks.
-      if (vv && d.classList.contains("open") && isField(document.activeElement) && Math.abs((vv.scale || 1) - 1) < 0.05 && vv.height < window.innerHeight - 1) {
-        d.style.height = Math.round(vv.height) + "px";
-        d.style.maxHeight = Math.round(vv.height) + "px";
-        d.style.top = Math.max(0, Math.round(vv.offsetTop || 0)) + "px";
-        d.style.bottom = "auto";
-      } else {
-        d.style.height = ""; d.style.maxHeight = ""; d.style.top = ""; d.style.bottom = "";
+    var userScrolled = false;
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+    function restorePage() {
+      if (!locked) return;
+      if (Math.abs(window.scrollY - savedY) > 1 || Math.abs(window.scrollX - savedX) > 1) {
+        var inner = d.scrollTop;
+        window.scrollTo(savedX, savedY);
+        d.scrollTop = inner;
       }
+      if (document.body.scrollTop) document.body.scrollTop = 0;
     }
-    function reveal() {
-      syncViewport();
-      var e = document.activeElement;
-      if (!d.classList.contains("open") || !isField(e)) return;
+    function resetPanel() {
+      ["height", "maxHeight", "top", "right", "bottom", "left", "inset", "width", "transform", "translate"].forEach(function (k) { d.style[k] = ""; });
+    }
+    function keyboardSpace() {
+      if (!vv || !d.classList.contains("open") || !isField(document.activeElement) || Math.abs((vv.scale || 1) - 1) >= 0.05) return 0;
+      var layout = Math.max(d.clientHeight, window.innerHeight);
+      if (layout - vv.height < 100) return 0;
+      var dr = d.getBoundingClientRect();
+      return Math.max(0, Math.round(dr.bottom - ((vv.offsetTop || 0) + vv.height)));
+    }
+    function syncKeyboard() {
+      var kb = keyboardSpace();
+      spacer.style.height = kb + "px";
+      lastKeyboard = kb;
+      lastOffset = vv ? (vv.offsetTop || 0) : 0;
+      return kb;
+    }
+    var glideFrame = 0, releaseFrame = 0, focusDelay = null;
+    var motion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    function reduced() { return !!(motion && motion.matches); }
+    function ease(t) { return 1 - Math.pow(1 - t, 3); }
+    function stopGlide() {
+      if (glideFrame) cancelAnimationFrame(glideFrame);
+      glideFrame = 0;
+    }
+    function stopRelease() {
+      if (releaseFrame) cancelAnimationFrame(releaseFrame);
+      releaseFrame = 0;
+    }
+    function maxScroll() { return Math.max(0, d.scrollHeight - d.clientHeight); }
+    function focusTarget(e) {
       var dr = d.getBoundingClientRect();
       var head = d.querySelector(".bag-head");
       var top = dr.top + (head ? head.offsetHeight : 0);
       var bottom = dr.bottom;
-      if (vv) {
-        top = Math.max(top, vv.offsetTop || 0);
-        bottom = Math.min(bottom, (vv.offsetTop || 0) + vv.height);
+      if (vv && Math.abs((vv.scale || 1) - 1) < 0.05) {
+        var vt = vv.offsetTop || 0;
+        top = Math.max(top, vt + (vt > dr.top + 1 && head ? head.offsetHeight : 0));
+        bottom = Math.min(bottom, vt + vv.height);
       }
       var r = e.getBoundingClientRect();
       var target = top + Math.max(12, (bottom - top - r.height) / 2);
-      d.scrollTop += Math.round(r.top - target);
+      // Aim at the final layout even while the code or delivery section is expanding.
+      var correction = 0;
+      disclosures.forEach(function (x) {
+        if (x.anim && x.opening && x.panel.contains(e)) return;
+        if (x.anim && (x.panel.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+          correction += (x.opening ? x.full : 0) - x.panel.getBoundingClientRect().height;
+        }
+      });
+      return Math.max(0, Math.min(d.scrollTop + r.top + correction - target, maxScroll() + Math.max(0, correction)));
     }
+    var glideGoal = null, glideField = null;
+    function reveal(force) {
+      restorePage();
+      if (!d.classList.contains("open") || !isField(document.activeElement)) return;
+      var e = document.activeElement;
+      var kbNow = syncKeyboard();
+      if (focusDelay) {
+        if (!kbNow) return;
+        clearTimeout(focusDelay); focusDelay = null;
+      }
+      var target = focusTarget(e);
+      if (!force && glideFrame && glideField === e && glideGoal !== null && Math.abs(target - glideGoal) < 3) return;
+      if (userScrolled && !force) { stopGlide(); return; }
+      if (!glideFrame && Math.abs(target - d.scrollTop) < 2) return;
+      stopGlide();
+      glideGoal = target;
+      glideField = e;
+      if (reduced()) { d.scrollTop = target; glideGoal = null; return; }
+      var start = d.scrollTop, started = null;
+      function frame(now) {
+        if (!d.classList.contains("open") || document.activeElement !== e) { glideFrame = 0; glideGoal = null; return; }
+        if (started === null) started = now;
+        var t = Math.min(1, (now - started) / 360);
+        // Follow the expanding section smoothly toward the input's final position.
+        var end = focusTarget(e);
+        var value = start + (end - start) * ease(t);
+        d.scrollTop = Math.max(0, Math.min(value, maxScroll()));
+        if (t < 1) glideFrame = requestAnimationFrame(frame);
+        else {
+          glideFrame = 0; glideGoal = null;
+          d.scrollTop = focusTarget(e);
+        }
+      }
+      glideFrame = requestAnimationFrame(frame);
+    }
+    function release(immediate) {
+      clearTimers();
+      clearTimeout(focusDelay); focusDelay = null;
+      stopGlide();
+      lastKeyboard = 0;
+      lastOffset = 0;
+      resetPanel();
+      d.scrollLeft = 0;
+      restorePage();
+      var current = parseFloat(spacer.style.height) || 0;
+      if (releaseFrame) {
+        // Continue an already running collapse unless the bag itself is closing.
+        if (!immediate) return;
+        stopRelease();
+      }
+      if (!current) return;
+      if (immediate || reduced() || !d.classList.contains("open")) {
+        spacer.style.height = "0px";
+        return;
+      }
+      var startScroll = d.scrollTop;
+      var endScroll = Math.min(startScroll, Math.max(0, maxScroll() - current));
+      var started = null;
+      function collapse(now) {
+        if (started === null) started = now;
+        var t = Math.min(1, (now - started) / 280);
+        var p = ease(t);
+        spacer.style.height = (current * (1 - p)) + "px";
+        d.scrollTop = startScroll + (endScroll - startScroll) * p;
+        if (t < 1) releaseFrame = requestAnimationFrame(collapse);
+        else {
+          releaseFrame = 0;
+          spacer.style.height = "0px";
+        }
+      }
+      releaseFrame = requestAnimationFrame(collapse);
+    }
+
+    var disclosures = [];
+    ["bag-code-panel", "bag-local-panel"].forEach(function (id) {
+      var panel = document.getElementById(id);
+      if (!panel) return;
+      var state = { panel: panel, anim: null, opening: false, full: 0, hidden: panel.hidden, synthetic: false };
+      disclosures.push(state);
+      new MutationObserver(function () {
+        if (state.synthetic) { state.synthetic = false; return; }
+        if (panel.hidden === state.hidden) return;
+        var opening = !panel.hidden;
+        var wasAnimating = !!state.anim;
+        var from = wasAnimating ? panel.getBoundingClientRect().height : 0;
+        var fromOpacity = wasAnimating ? parseFloat(getComputedStyle(panel).opacity) : (opening ? 0 : 1);
+        if (state.anim) { state.anim.onfinish = null; state.anim.cancel(); state.anim = null; }
+        state.hidden = panel.hidden;
+        // Close immediately so the panel's hidden state always matches its toggle.
+        if (!opening || reduced() || !panel.animate || !d.classList.contains("open")) return;
+        if (!opening) {
+          // Measure and keep the closing section rendered until its collapse finishes.
+          state.synthetic = true;
+          panel.hidden = false;
+        }
+        var full = panel.getBoundingClientRect().height;
+        if (!opening && !wasAnimating) from = full;
+        state.opening = opening;
+        state.full = full;
+        var anim = panel.animate([
+          { height: from + "px", opacity: fromOpacity, marginTop: opening && from < 1 ? "0px" : "6px", overflow: "hidden" },
+          { height: (opening ? full : 0) + "px", opacity: opening ? 1 : 0, marginTop: opening ? "6px" : "0px", overflow: "hidden" }
+        ], { duration: opening ? 300 : 220, easing: "cubic-bezier(.22, .8, .3, 1)" });
+        state.anim = anim;
+        anim.onfinish = function () {
+          if (state.anim !== anim) return;
+          state.anim = null;
+          if (!opening) {
+            state.synthetic = true;
+            panel.hidden = true;
+          }
+        };
+      }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    });
+
     function schedule() {
-      timers.forEach(clearTimeout); timers = [];
-      reveal();
-      [120, 350, 700].forEach(function (ms) { timers.push(setTimeout(reveal, ms)); });
+      clearTimeout(blurTimer);
+      clearTimers();
+      clearTimeout(focusDelay); focusDelay = null;
+      stopRelease();
+      var touch = window.matchMedia && window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+      if (touch && !reduced() && !keyboardSpace()) {
+        // Give the keyboard a moment to appear, then make one continuous glide.
+        focusDelay = setTimeout(function () { focusDelay = null; reveal(true); }, 180);
+      } else reveal(true);
+      [350, 700].forEach(function (ms) {
+        timers.push(setTimeout(function () {
+          if (!d.classList.contains("open") || !isField(document.activeElement) || userScrolled) return;
+          if (!glideFrame && !focusDelay && Math.abs(focusTarget(document.activeElement) - d.scrollTop) > 3) reveal(false);
+        }, ms));
+      });
     }
-    d.addEventListener("focusin", function (e) { if (isField(e.target)) schedule(); });
-    d.addEventListener("focusout", function () { setTimeout(syncViewport, 80); });
+    function syncLock() {
+      var open = d.classList.contains("open");
+      if (open && !locked) {
+        savedX = window.scrollX || 0;
+        savedY = window.scrollY || 0;
+        locked = true;
+        document.documentElement.classList.add("bag-page-lock");
+        document.body.classList.add("bag-page-lock");
+      } else if (!open && locked) {
+        restorePage();
+        clearTimers();
+        clearTimeout(blurTimer);
+        release(true);
+        locked = false;
+        document.documentElement.classList.remove("bag-page-lock");
+        document.body.classList.remove("bag-page-lock");
+        if (Math.abs(window.scrollY - savedY) > 1 || Math.abs(window.scrollX - savedX) > 1) window.scrollTo(savedX, savedY);
+      }
+    }
+    d.addEventListener("focusin", function (e) { if (isField(e.target)) { userScrolled = false; schedule(); } });
+    function interruptGlide() {
+      userScrolled = true;
+      clearTimeout(focusDelay); focusDelay = null;
+      stopGlide();
+    }
+    d.addEventListener("touchstart", interruptGlide, { passive: true });
+    d.addEventListener("wheel", interruptGlide, { passive: true });
+    d.addEventListener("focusout", function () {
+      clearTimers();
+      clearTimeout(focusDelay); focusDelay = null;
+      clearTimeout(blurTimer);
+      // Let a tap on Apply or Checkout finish before removing the keyboard space.
+      blurTimer = setTimeout(function () {
+        blurTimer = null;
+        if (d.classList.contains("open") && isField(document.activeElement)) return;
+        release();
+      }, 180);
+    });
     if (vv) {
-      vv.addEventListener("resize", function () { if (isField(document.activeElement)) reveal(); else syncViewport(); });
-      vv.addEventListener("scroll", function () { syncViewport(); });
+      vv.addEventListener("resize", function () {
+        restorePage();
+        if (d.classList.contains("open") && isField(document.activeElement)) {
+          if (!keyboardSpace() && lastKeyboard) {
+            // The keyboard was dismissed while the input may still have focus.
+            release();
+          } else reveal();
+        } else {
+          // The focusout handler releases the space after the current tap finishes.
+          if (!blurTimer || !d.classList.contains("open")) release(!d.classList.contains("open"));
+        }
+      });
+      vv.addEventListener("scroll", function () {
+        restorePage();
+        if (!d.classList.contains("open") || !isField(document.activeElement)) return;
+        var kb = keyboardSpace();
+        if (Math.abs(kb - lastKeyboard) > 1 || Math.abs((vv.offsetTop || 0) - lastOffset) > 1) reveal();
+      });
     }
-    window.addEventListener("resize", function () { if (isField(document.activeElement)) reveal(); else syncViewport(); });
-    new MutationObserver(function () { if (!d.classList.contains("open")) syncViewport(); }).observe(d, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", function () {
+      restorePage();
+      if (d.classList.contains("open") && isField(document.activeElement)) reveal();
+      else if (d.classList.contains("open") && !blurTimer) release();
+    });
+    window.addEventListener("scroll", function () { if (locked) restorePage(); }, { passive: true });
+    new MutationObserver(syncLock).observe(d, { attributes: true, attributeFilter: ["class"] });
+    syncLock();
   })();
   // END BAG SCROLL FIX
 

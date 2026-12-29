@@ -79,8 +79,8 @@
   /* Title wordmark font (Pirata One) */
   header h1 { font-family: "Pirata One", serif; font-size: 56px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1; }
   header h1 { cursor: pointer; }
-  #logo-home { display: inline-flex; align-items: center; gap: 0.18em; }
-  #logo-home .header-logo { display: block; flex: none; width: 0.7947em; height: 0.78em; color: #A07D2C; transform: translateY(-0.026em); }
+  #logo-home { display: inline-flex; align-items: center; gap: 0.16em; }
+  #logo-home .header-logo { display: block; flex: none; width: 0.9067em; height: 0.89em; color: #A07D2C; transform: translateY(-0.05em); }
   body.dark #logo-home .header-logo { color: #C9A24E; }
   header h1:focus-visible { outline: 2px solid rgba(0,0,0,0.35); outline-offset: 4px; border-radius: 4px; }
   body.dark header h1:focus-visible { outline-color: rgba(255,255,255,0.55); }
@@ -1885,6 +1885,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ambrette</title>
+<link rel="canonical" href="https://ambrette.store/">
 
 <div class="bag-backdrop" id="bag-backdrop"></div>
 <aside class="bag-drawer" id="bag-drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title" aria-hidden="true">
@@ -2006,7 +2007,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 })();
 </script>
 <header>
-  <h1 id="logo-home" role="button" tabindex="0" aria-label="Ambrette, back to 10ml Travel"><svg class="header-logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="38 43 218 214" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="ambrette-logo-bulb"><path d="M194.6 156 C183 162 171.5 173 171.5 189 C171.5 207 181 223.5 194.6 223.5 C208 223.5 217.8 207 217.8 189 C217.8 173 206 162 194.6 156 Z"/></clipPath></defs><g stroke-width="6.4"><path d="M76 113.5 C64 116 52 126 46.5 142 C43.2 152 42.6 164 43.5 174 C45 190 50 208 56 222 C60 232 64 239 68 242 C70.5 243.8 73.5 244 78 244 L130 244 C134.5 244 137.5 243.8 140 242 C144 239 148 232 152 222 C158 208 163 190 164.5 174 C165.4 164 164.8 152 161.5 142 C156 126 144 116 132 113.5"/><path d="M79 112 L79 106 Q79 103 82 103 L126 103 Q129 103 129 106 L129 112 Z"/><path d="M88.5 103 L88.5 78 L121.5 78 L121.5 103"/><path d="M96 78 L96 56 C96 46 112 46 112 56 L112 78"/><path d="M112 60.5 L126 60.5 L126 70 L112 70"/><path d="M126 65 C146 66 160 72 170 84 C182 98 188 116 192.5 137"/><path d="M186.5 137 L199 137 L199 154 L186.5 154 Z"/><path d="M194.6 154 C182 160 169.5 172 169.5 189 C169.5 208 180 225.5 194.6 225.5 C209 225.5 219.8 208 219.8 189 C219.8 172 207 160 194.6 154 Z"/><path d="M190.2 226 L199 226 L201 232 L188 232 Z"/></g><g stroke-width="2.4"><path d="M88.5 83 L121.5 83"/><path d="M88.5 98 L121.5 98"/><path d="M81 107.5 L127 107.5"/></g><g stroke-width="3.6"><path d="M104 130 L72 168 L104 214 L136 168 Z"/><path d="M92 114.5 L84 146 L72 168"/><path d="M116 114.5 L124 146 L136 168"/><path d="M104 114 L104 130"/><path d="M72 168 L88 206 L104 214"/><path d="M136 168 L120 206 L104 214"/><path d="M88 206 L80 243"/><path d="M120 206 L128 243"/><path d="M104 214 L104 243"/></g><g stroke-width="2.7" clip-path="url(#ambrette-logo-bulb)"><path d="M146 150 L206 230"/><path d="M158 150 L218 230"/><path d="M170 150 L230 230"/><path d="M182 150 L242 230"/><path d="M194 150 L254 230"/><path d="M146 230 L206 150"/><path d="M158 230 L218 150"/><path d="M170 230 L230 150"/><path d="M182 230 L242 150"/><path d="M194 230 L254 150"/></g><g stroke-width="3.8"><path d="M190.2 232.2 C186 237.2 186.6 243.8 193 246.4 C205 250.8 224 249.6 244 245.4"/><path d="M194.4 232.2 C192.2 237 194.8 242.2 201.2 244 C214 247.4 230 246.6 246 242.6"/><path d="M197.8 232 C200.8 236.4 206.6 240.2 216 241.2 C227 242.2 238 241.2 248.6 238.6"/></g></svg><span class="header-wordmark">Ambrette</span></h1>
+  <h1 id="logo-home" role="button" tabindex="0" aria-label="Ambrette, back to 10ml Travel"><span class="header-wordmark">Ambrette</span><svg class="header-logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="38 43 218 214" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="ambrette-logo-bulb"><path d="M194.6 156 C183 162 171.5 173 171.5 189 C171.5 207 181 223.5 194.6 223.5 C208 223.5 217.8 207 217.8 189 C217.8 173 206 162 194.6 156 Z"/></clipPath></defs><g stroke-width="6.4"><path d="M76 113.5 C64 116 52 126 46.5 142 C43.2 152 42.6 164 43.5 174 C45 190 50 208 56 222 C60 232 64 239 68 242 C70.5 243.8 73.5 244 78 244 L130 244 C134.5 244 137.5 243.8 140 242 C144 239 148 232 152 222 C158 208 163 190 164.5 174 C165.4 164 164.8 152 161.5 142 C156 126 144 116 132 113.5"/><path d="M79 112 L79 106 Q79 103 82 103 L126 103 Q129 103 129 106 L129 112 Z"/><path d="M88.5 103 L88.5 78 L121.5 78 L121.5 103"/><path d="M96 78 L96 56 C96 46 112 46 112 56 L112 78"/><path d="M112 60.5 L126 60.5 L126 70 L112 70"/><path d="M126 65 C146 66 160 72 170 84 C182 98 188 116 192.5 137"/><path d="M186.5 137 L199 137 L199 154 L186.5 154 Z"/><path d="M194.6 154 C182 160 169.5 172 169.5 189 C169.5 208 180 225.5 194.6 225.5 C209 225.5 219.8 208 219.8 189 C219.8 172 207 160 194.6 154 Z"/><path d="M190.2 226 L199 226 L201 232 L188 232 Z"/></g><g stroke-width="2.4"><path d="M88.5 83 L121.5 83"/><path d="M88.5 98 L121.5 98"/><path d="M81 107.5 L127 107.5"/></g><g stroke-width="3.6"><path d="M104 130 L72 168 L104 214 L136 168 Z"/><path d="M92 114.5 L84 146 L72 168"/><path d="M116 114.5 L124 146 L136 168"/><path d="M104 114 L104 130"/><path d="M72 168 L88 206 L104 214"/><path d="M136 168 L120 206 L104 214"/><path d="M88 206 L80 243"/><path d="M120 206 L128 243"/><path d="M104 214 L104 243"/></g><g stroke-width="2.7" clip-path="url(#ambrette-logo-bulb)"><path d="M146 150 L206 230"/><path d="M158 150 L218 230"/><path d="M170 150 L230 230"/><path d="M182 150 L242 230"/><path d="M194 150 L254 230"/><path d="M146 230 L206 150"/><path d="M158 230 L218 150"/><path d="M170 230 L230 150"/><path d="M182 230 L242 150"/><path d="M194 230 L254 150"/></g><g stroke-width="3.8"><path d="M190.2 232.2 C186 237.2 186.6 243.8 193 246.4 C205 250.8 224 249.6 244 245.4"/><path d="M194.4 232.2 C192.2 237 194.8 242.2 201.2 244 C214 247.4 230 246.6 246 242.6"/><path d="M197.8 232 C200.8 236.4 206.6 240.2 216 241.2 C227 242.2 238 241.2 248.6 238.6"/></g></svg></h1>
   <div class="header-actions">
     <div class="view-toggle">
     <button id="view-1" type="button" onclick="setView(1)" title="1 column" aria-label="1 column">
@@ -2108,9 +2109,15 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   <p>Don't see your scent?</p>
   <button type="button" class="req10-btn" data-req10-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Request a 10ml</button>
 </div>
+<style>
+/* Crawlable link to the static decant pages; kept out of the visible layout. */
+.site-footer .seo-decants-link { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.card .name a.decant-link { color: inherit; text-decoration: none; font: inherit; letter-spacing: inherit; }
+</style>
 <footer class="site-footer">
   <p>Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
   <nav aria-label="Legal">
+    <a href="./decants/" class="seo-decants-link" tabindex="-1">All 10ml decants</a>
     <a href="/terms/">Terms</a>
     <span aria-hidden="true">·</span>
     <a href="/privacy/">Privacy</a>
@@ -5920,6 +5927,8 @@ function closeAddToHome() {
     }
   }
   window.fcBagSync = syncBtn;
+  window.fcBagAddTravel = function (item) { return addItem(item); };
+  window.fcBagOpen = function () { openBag(); };
 
   function thumbSrc(img) {
     try { return typeof cardImageUrl === "function" ? cardImageUrl(img) : img; } catch (e) { return img; }
@@ -6602,6 +6611,87 @@ requestAnimationFrame(function () {
     if (el) mo.observe(el, { attributes: true, attributeFilter: ["class", "hidden"] });
   });
   sync();
+})();
+</script>
+<script>
+/* SEO: crawlable links from each 10ml card to its static decant page, plus arrivals from those pages.
+   Clicks on the card name still open the product pop-up exactly as before. */
+(function () {
+  function slugify(v) { return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function concentrationOf(item) {
+    var c = String(item.concentration || "").trim();
+    if (c) return c;
+    if (/\bextrait$/i.test(String(item.name || "").trim())) return "Extrait de Parfum";
+    return "";
+  }
+  function productName(item) {
+    var c = concentrationOf(item), name = String(item.name || "").trim();
+    if (!c) return name;
+    var nl = name.toLowerCase(), cl = c.toLowerCase();
+    if (nl.indexOf(cl) >= 0) return name;
+    var lastWord = nl.split(/\s+/).pop();
+    if (lastWord && cl.split(/\s+/)[0] === lastWord) return name + c.slice(lastWord.length);
+    return name + " " + c;
+  }
+  function decantPageSlug(item) { return slugify(productName(item)) + "-10ml"; }
+  window.decantPageSlug = decantPageSlug;
+
+  function linkCards() {
+    var cards = document.querySelectorAll("#grid .card");
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i], item = card._item;
+      if (!item || !item.travel) continue;
+      var name = card.querySelector(".card-info .name");
+      if (!name || name.querySelector("a.decant-link")) continue;
+      var a = document.createElement("a");
+      a.className = "decant-link";
+      a.href = "decants/" + decantPageSlug(item) + "/";
+      a.tabIndex = -1;
+      while (name.firstChild) a.appendChild(name.firstChild);
+      name.appendChild(a);
+      a.addEventListener("click", function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+      });
+    }
+  }
+  var grid = document.getElementById("grid");
+  if (grid && window.MutationObserver) new MutationObserver(linkCards).observe(grid, { childList: true, subtree: true });
+  linkCards();
+
+  // Arriving from a decant page: ?decant=<slug> opens that decant, &add=1 puts it in the bag and opens the bag,
+  // ?bag=open just opens the bag. Parameters are removed afterwards so a refresh does not repeat the action.
+  var ps;
+  try { ps = new URLSearchParams(window.location.search); } catch (e) { return; }
+  var want = ps.get("decant"), add = ps.get("add") === "1", bagOpen = ps.get("bag") === "open";
+  if (!want && !bagOpen) return;
+  var tries = 0;
+  function clean() {
+    try {
+      var u = new URL(window.location.href);
+      ["decant", "add", "bag"].forEach(function (k) { u.searchParams.delete(k); });
+      history.replaceState(history.state, "", u.pathname + (u.search || "") + u.hash);
+    } catch (e) {}
+  }
+  function attempt() {
+    tries++;
+    var ready = (typeof travelLoaded !== "undefined" && travelLoaded) && (typeof inventoryLoaded === "undefined" || inventoryLoaded);
+    if (!ready && tries < 150) { setTimeout(attempt, 100); return; }
+    try {
+      if (want) {
+        if (typeof currentSection !== "undefined" && currentSection !== "travel" && typeof setSection === "function") setSection("travel", { scrollTop: false });
+        var item = null;
+        (travelItems || []).forEach(function (it) { if (!item && decantPageSlug(it) === want) item = it; });
+        if (item) {
+          if (add) { if (typeof window.fcBagAddTravel === "function") window.fcBagAddTravel(item); }
+          else if (typeof openModal === "function") openModal(item);
+        }
+      }
+      if ((add || bagOpen) && typeof window.fcBagOpen === "function") setTimeout(window.fcBagOpen, 60);
+    } catch (e) {}
+    clean();
+  }
+  attempt();
 })();
 </script>
 </body>

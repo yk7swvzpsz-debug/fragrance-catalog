@@ -3,7 +3,8 @@
   "private": true,
   "description": "Build scripts for fragrance catalog share previews",
   "scripts": {
-    "build-share-pages": "node scripts/build-share-pages.js"
+    "build-share-pages": "node scripts/build-share-pages.js",
+    "build-decant-pages": "node scripts/build-decant-pages.js"
   },
   "dependencies": {
     "sharp": "^0.34.5"

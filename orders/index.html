@@ -62,7 +62,7 @@ html.dark .gate-card { box-shadow: none; }
 .req-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .frag { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .time { flex: none; font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
-.contact { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--text); }
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--text); }
 .contact span { overflow-wrap: anywhere; min-width: 0; }
 .copy { appearance: none; border: 1px solid var(--line); background: var(--soft); color: var(--text); border-radius: 999px; font-size: 12px; font-weight: 500; padding: 3px 9px; cursor: pointer; flex: none; }
 .status { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
@@ -643,11 +643,20 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
         card.appendChild(meta);
 
         var contact = el("div", "contact");
-        contact.appendChild(el("span", "", r.email || ""));
-        if (r.email) contact.appendChild(copyBtn(r.email));
+        if (r.customer_name) contact.appendChild(el("span", "", r.customer_name + " ·"));
+        if (r.email) {
+          contact.appendChild(el("span", "", r.email));
+          contact.appendChild(copyBtn(r.email));
+        } else if (r.additional_email) {
+          contact.appendChild(el("span", "", r.additional_email));
+          contact.appendChild(copyBtn(r.additional_email));
+        }
         if (r.phone) {
-          contact.appendChild(el("span", "", "· " + r.phone));
+          contact.appendChild(el("span", "", (r.email || r.additional_email ? "· " : "") + r.phone));
           contact.appendChild(copyBtn(r.phone));
+        }
+        if (r.contact_method === "text" || r.contact_method === "email") {
+          meta.appendChild(el("span", "p-badge", r.contact_method === "text" ? "Prefers Text" : "Prefers Email"));
         }
         card.appendChild(contact);
         if (r.notes) card.appendChild(el("div", "p-notes", r.notes));
@@ -682,7 +691,27 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
         var updBtn = el("button", "btn", "Update Status"); updBtn.type = "button";
         var replyBtn = el("button", "btn primary", "Send Message"); replyBtn.type = "button";
         var notifyBtn = el("button", "btn", "Mark Available & Email"); notifyBtn.type = "button";
-        btnRow.appendChild(updBtn); btnRow.appendChild(replyBtn); btnRow.appendChild(notifyBtn);
+        btnRow.appendChild(updBtn);
+        if (r.email) {
+          btnRow.appendChild(replyBtn); btnRow.appendChild(notifyBtn);
+        } else if (r.phone) {
+          var digits = String(r.phone).replace(/[^0-9]/g, "");
+          var dial = String(r.phone).trim().charAt(0) === "+" ? "+" + digits
+            : (digits.length === 10 ? "+1" + digits
+            : (String(r.phone).trim().slice(0, 2) === "00" ? "+" + digits.slice(2)
+            : (digits.length === 11 && digits.charAt(0) === "1" ? "+" + digits : digits)));
+          var textLink = el("a", "btn primary", "Text Customer");
+          textLink.href = "sms:" + dial;
+          textLink.style.textDecoration = "none";
+          textLink.addEventListener("click", function () {
+            var message = msgIn.value.trim();
+            textLink.href = "sms:" + dial + (message ? "?&body=" + encodeURIComponent(message) : "");
+          });
+          var callLink = el("a", "btn", "Call");
+          callLink.href = "tel:" + dial;
+          callLink.style.textDecoration = "none";
+          btnRow.appendChild(textLink); btnRow.appendChild(callLink);
+        }
         ctrls.appendChild(btnRow);
 
         var fb = el("div", "saved");
@@ -756,10 +785,10 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
       pProfiles.forEach(function (p) {
         var row = el("div", "prof-row");
         var left = el("div");
-        left.appendChild(el("div", "prof-email", p.email || ""));
+        left.appendChild(el("div", "prof-email", p.email || p.phone || ""));
         var subParts = [];
         if (p.name) subParts.push(p.name);
-        if (p.phone) subParts.push(p.phone);
+        if (p.phone && p.email) subParts.push(p.phone);
         if (p.created_at) subParts.push("Joined " + fmtTime(p.created_at));
         left.appendChild(el("div", "prof-sub", subParts.join(" · ") || "Customer"));
         row.appendChild(left);

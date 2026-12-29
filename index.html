@@ -1101,6 +1101,50 @@ body.dark .mode-switch::before {
 .mode-pill:focus-visible { outline: 2px solid rgba(0, 0, 0, 0.45) !important; outline-offset: 2px; }
 body.dark .mode-pill:focus-visible { outline-color: rgba(255, 255, 255, 0.6) !important; }
 
+
+.req10-contact { margin: 14px 0 10px; }
+.req10-contact-label { display: block; font-size: 12.5px; font-weight: 500; margin: 0 0 6px 2px; color: #3a3a3c; }
+body.dark .req10-contact-label { color: #d1d1d6; }
+.req10-contact-switch { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 14px;
+  background: rgba(17, 17, 17, 0.06); border: 1px solid rgba(0, 0, 0, 0.06); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.req10-contact-switch::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 11px) / 2);
+  border-radius: 10px; background: linear-gradient(180deg, #1c1c1e 0%, #111111 55%, #0d0d0d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.18), 0 3px 8px rgba(0, 0, 0, 0.12);
+  transition: transform .24s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.req10-contact-switch[data-contact="email"]::before { transform: translateX(calc(100% + 3px)); }
+.req10-contact-switch button { position: relative; z-index: 1; appearance: none; -webkit-appearance: none; border: 0; background: transparent;
+  min-height: 40px; padding: 8px 10px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 14px; font-weight: 600;
+  color: #3a3a3c; cursor: pointer; transition: color .18s ease; -webkit-tap-highlight-color: transparent; }
+.req10-contact-switch button svg { width: 16px; height: 16px; flex: none; }
+.req10-contact-switch button[aria-pressed="true"] { color: #fff; }
+.req10-contact-switch button:focus-visible { outline: 2px solid #111; outline-offset: 1px; }
+.req10-contact-switch button:disabled { cursor: default; opacity: .7; }
+body.dark .req10-contact-switch { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.10); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
+body.dark .req10-contact-switch::before { background: #f5f5f7; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+body.dark .req10-contact-switch button { color: #c7c7cc; }
+body.dark .req10-contact-switch button[aria-pressed="true"] { color: #111; }
+body.dark .req10-contact-switch button:focus-visible { outline-color: #f5f5f7; }
+.req10-contact-field.req10-reveal { animation: req10-contact-reveal .2s ease both; }
+@keyframes req10-contact-reveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+#req10-modal .req10-check-row[hidden] { display: none !important; }
+body.dark .req10-msg { color: #ff6961; }
+@media (max-width: 700px) {
+  #req10-modal { padding: 12px; }
+  #req10-modal .req10-dialog { max-height: calc(100dvh - 24px); max-height: min(calc(100dvh - 24px), 740px); padding: 20px 18px 16px; }
+  #req10-modal .req10-sub { margin-bottom: 12px; }
+  #req10-modal .req10-field { margin-bottom: 9px; }
+  #req10-modal .req10-field span { margin-bottom: 4px; }
+  #req10-modal .req10-field input { padding-top: 9px; padding-bottom: 9px; }
+  #req10-modal .req10-field textarea { min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+  #req10-modal .req10-contact { margin-top: 11px; margin-bottom: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .req10-contact-switch::before, .req10-contact-switch button { transition: none; }
+  .req10-contact-field.req10-reveal { animation: none; }
+}
+
 /* ===== Preview: Request a 10ml ===== */
 
 /* Relocated Request a 10ml: desktop toolbar center, mobile menu + bottom prompt. */
@@ -5034,15 +5078,26 @@ function closeAddToHome() {
         <label class="req10-field"><span>Fragrance</span><input type="text" id="req10-fragrance" name="fragrance" maxlength="120" placeholder="e.g. Aventus" required autocomplete="off"></label>
         <input type="hidden" id="req10-size" name="size" value="10ml">
         <label class="req10-field" id="req10-name-wrap"><span>Name (optional)</span><input type="text" id="req10-name" name="name" maxlength="80" placeholder="Your name" autocomplete="name"></label>
-        <label class="req10-field" id="req10-email-wrap"><span>Email</span><input type="email" id="req10-email" name="email" maxlength="160" placeholder="you@example.com" required autocomplete="email"></label>
-        <label class="req10-field" id="req10-phone-wrap"><span>Phone (optional)</span><input type="tel" id="req10-phone" name="phone" maxlength="30" placeholder="(555) 123-4567" autocomplete="tel"></label>
+        <div class="req10-contact">
+          <div class="req10-contact-label" id="req10-contact-label">Contact Method</div>
+          <div class="req10-contact-switch" id="req10-contact-switch" role="group" aria-labelledby="req10-contact-label" data-contact="text">
+            <button type="button" data-contact-method="text" aria-pressed="true" aria-controls="req10-phone-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"></path></svg>Text
+            </button>
+            <button type="button" data-contact-method="email" aria-pressed="false" aria-controls="req10-email-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email
+            </button>
+          </div>
+        </div>
+        <label class="req10-field req10-contact-field" id="req10-phone-wrap"><span>Phone number</span><input type="tel" id="req10-phone" name="phone" maxlength="30" placeholder="(555) 123-4567" inputmode="tel" autocomplete="tel" required></label>
+        <label class="req10-field req10-contact-field" id="req10-email-wrap" hidden><span>Email</span><input type="email" id="req10-email" name="email" maxlength="160" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" disabled></label>
         <label class="req10-field"><span>Notes (optional)</span><textarea id="req10-notes" name="notes" maxlength="500" rows="2"></textarea></label>
-        <label class="req10-check-row">
-          <input type="checkbox" id="req10-drop-alerts" name="drop_alerts">
+        <label class="req10-check-row" id="req10-drop-alerts-wrap" hidden>
+          <input type="checkbox" id="req10-drop-alerts" name="drop_alerts" disabled>
           <span>Email me when new scents drop</span>
           <span class="req10-alerts-status" id="req10-alerts-status"></span>
         </label>
-        <button type="submit" class="req10-send" id="req10-send">Continue</button>
+        <button type="submit" class="req10-send" id="req10-send">Submit Request</button>
         <p class="req10-msg" id="req10-msg" role="alert"></p>
       </form>
       <div class="req10-saved" id="req10-saved" hidden>
@@ -5064,7 +5119,7 @@ function closeAddToHome() {
       </form>
       <div class="req10-otp-meta">
         <button type="button" class="req10-text-btn" id="req10-resend" disabled>Resend code in 45s</button>
-        <button type="button" class="req10-text-btn" id="req10-change-email">Change email</button>
+        <button type="button" class="req10-text-btn" id="req10-change-email">Back</button>
       </div>
     </div>
 
@@ -5124,6 +5179,13 @@ function closeAddToHome() {
 
   var successSaved = document.getElementById("req10-success-saved");
   var successSavedList = document.getElementById("req10-success-saved-list");
+
+  var phoneWrap = document.getElementById("req10-phone-wrap");
+  var contactSwitch = document.getElementById("req10-contact-switch");
+  var contactButtons = contactSwitch.querySelectorAll("[data-contact-method]");
+  var dropAlertsWrap = document.getElementById("req10-drop-alerts-wrap");
+  var contactMethod = "text";
+  var currentUponRequest = false;
 
   var lastFocus = null;
   var currentType = "decant_10ml";
@@ -5190,30 +5252,104 @@ function closeAddToHome() {
     });
     containerWrap.hidden = false;
   }
+  function contactButtonLabel() {
+    return contactMethod === "text" || signedInProfile ? "Submit Request" : "Continue";
+  }
+  function activeContactInput() {
+    if (contactMethod === "text") return phoneIn;
+    return signedInProfile ? notesIn : emailIn;
+  }
+  function setContactMethod(method, animate) {
+    contactMethod = method === "email" ? "email" : "text";
+    var isText = contactMethod === "text";
+    contactSwitch.setAttribute("data-contact", contactMethod);
+    contactButtons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-contact-method") === contactMethod ? "true" : "false");
+    });
+    phoneWrap.hidden = !isText;
+    phoneIn.disabled = !isText;
+    phoneIn.required = isText;
+    var showEmail = !isText && !signedInProfile;
+    emailWrap.hidden = !showEmail;
+    emailIn.disabled = !showEmail;
+    emailIn.required = showEmail;
+    dropAlertsWrap.hidden = isText;
+    dropAlertsIn.disabled = isText;
+    signedBar.hidden = !signedInProfile;
+    nameWrap.hidden = !!signedInProfile;
+    phoneWrap.classList.remove("req10-reveal");
+    emailWrap.classList.remove("req10-reveal");
+    if (animate) {
+      var shown = isText ? phoneWrap : emailWrap;
+      if (!shown.hidden) {
+        void shown.offsetWidth;
+        shown.classList.add("req10-reveal");
+      }
+    }
+    msg.textContent = "";
+    sendBtn.textContent = contactButtonLabel();
+    updateSuccessMessage();
+  }
+  function updateSuccessMessage() {
+    var el = document.getElementById("req10-success-sub");
+    if (currentType === "special_request") {
+      el.textContent = currentUponRequest
+        ? "We'll follow up by " + contactMethod + " about your Special Order."
+        : "We'll follow up by " + contactMethod + " to arrange your order.";
+    } else {
+      el.textContent = contactMethod === "text"
+        ? "We'll text you if we're able to source it for you."
+        : "We'll email you if we're able to source it for you.";
+    }
+  }
+  function validPhone(value) {
+    var v = value.trim();
+    if (!v || v.length > 30 || !/^\+?[0-9().\-\s]+$/.test(v)) return false;
+    var digits = v.replace(/[^0-9]/g, "");
+    if (v.charAt(0) === "+") return /^[1-9][0-9]{7,14}$/.test(digits);
+    if (digits.length === 10) return true;
+    if (digits.length === 11 && digits.charAt(0) === "1") return true;
+    return v.slice(0, 2) === "00" && /^[1-9][0-9]{7,14}$/.test(digits.slice(2));
+  }
+  [phoneIn, emailIn].forEach(function (input) {
+    input.addEventListener("input", function () {
+      if (!sendBtn.disabled) msg.textContent = "";
+    });
+  });
+  function lockContactMethod(locked) {
+    contactButtons.forEach(function (btn) { btn.disabled = locked; });
+  }
+  contactButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var next = btn.getAttribute("data-contact-method");
+      if (sendBtn.disabled || next === contactMethod) return;
+      setContactMethod(next, true);
+    });
+    btn.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      var other = contactButtons[btn === contactButtons[0] ? 1 : 0];
+      other.click();
+      other.focus({ preventScroll: true });
+    });
+  });
+
   function applySignedInUI(profile, reqs) {
     signedInProfile = profile;
     savedRequests = Array.isArray(reqs) ? reqs : [];
     signedEmail.textContent = "Signed in as " + (profile.email || "");
-    signedBar.hidden = false;
-    emailWrap.hidden = true;
-    nameWrap.hidden = true;
-    emailIn.required = false;
     if (phoneIn) phoneIn.value = profile.phone || "";
     dropAlertsIn.checked = !!profile.drop_alerts;
     alertsStatus.textContent = "";
-    sendBtn.textContent = "Submit Request";
+    setContactMethod(contactMethod, false);
     renderSavedRequests(savedWrap, savedList, savedRequests);
   }
   function applySignedOutUI() {
     signedInProfile = null;
     savedRequests = [];
-    signedBar.hidden = true;
-    emailWrap.hidden = false;
-    nameWrap.hidden = false;
-    emailIn.required = true;
     dropAlertsIn.checked = false;
     alertsStatus.textContent = "";
-    sendBtn.textContent = "Continue";
+    setContactMethod(contactMethod, false);
     savedWrap.hidden = true;
     savedList.innerHTML = "";
   }
@@ -5227,6 +5363,10 @@ function closeAddToHome() {
     stopResendTimer();
     form.reset();
     otpForm.reset();
+    signedInProfile = null;
+    savedRequests = [];
+    currentUponRequest = !!o.uponRequest;
+    setContactMethod("text", false);
     msg.textContent = "";
     otpMsg.textContent = "";
     alertsStatus.textContent = "";
@@ -5240,14 +5380,11 @@ function closeAddToHome() {
       } else {
         subEl.textContent = "Send a request and we'll follow up to arrange your order.";
       }
-      document.getElementById("req10-success-sub").textContent = o.uponRequest
-        ? "We'll follow up by email about your Special Order."
-        : "We'll follow up by email to arrange your order.";
     } else {
       titleEl.textContent = "Request a 10ml";
       subEl.textContent = "Looking for a scent not listed yet? Drop it below.";
-      document.getElementById("req10-success-sub").textContent = "We'll email you if we're able to source it for you.";
     }
+    updateSuccessMessage();
     if (o.brand) brandIn.value = o.brand;
     if (o.fragrance) fragIn.value = o.fragrance;
     sizeIn.value = o.size || (currentType === "decant_10ml" ? "10ml" : "");
@@ -5275,7 +5412,7 @@ function closeAddToHome() {
             applySignedOutUI();
           }
           showView("step1");
-          setTimeout(function () { (brandIn.value ? (signedInProfile ? notesIn : emailIn) : brandIn).focus({ preventScroll: true }); }, 60);
+          setTimeout(function () { (brandIn.value ? activeContactInput() : brandIn).focus({ preventScroll: true }); }, 60);
         })
         .catch(function () {
           applySignedOutUI();
@@ -5284,7 +5421,7 @@ function closeAddToHome() {
     } else {
       applySignedOutUI();
       showView("step1");
-      setTimeout(function () { (brandIn.value ? emailIn : brandIn).focus({ preventScroll: true }); }, 60);
+      setTimeout(function () { (brandIn.value ? activeContactInput() : brandIn).focus({ preventScroll: true }); }, 60);
     }
   }
   function closeReq() {
@@ -5295,19 +5432,26 @@ function closeAddToHome() {
   }
 
   function submitScentRequest(tok) {
+    var isText = contactMethod === "text";
+    var alerts = !isText && !!dropAlertsIn.checked;
     var payload = {
       type: currentType,
       brand: brandIn.value.trim(),
       fragrance: fragIn.value.trim(),
       size: sizeIn.value.trim(),
-      phone: phoneIn ? phoneIn.value.trim() : "",
+      contact_method: contactMethod,
+      phone: isText ? phoneIn.value.trim() : "",
       notes: notesIn.value.trim(),
       image_url: currentImageUrl,
-      drop_alerts: !!dropAlertsIn.checked
+      drop_alerts: alerts,
+      notify_drops: alerts
     };
+    var headers = { "Content-Type": "application/json" };
+    if (tok) headers["Authorization"] = "Bearer " + tok;
+    else payload.name = nameIn.value.trim();
     return fetch(PROFILES_API + "/requests", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+      headers: headers,
       body: JSON.stringify(payload)
     }).then(parseJsonSafe);
   }
@@ -5353,7 +5497,7 @@ function closeAddToHome() {
     setToken("");
     applySignedOutUI();
     msg.textContent = "";
-    emailIn.focus({ preventScroll: true });
+    activeContactInput().focus({ preventScroll: true });
   });
 
   var menuReq = document.getElementById("menu-req10");
@@ -5422,15 +5566,24 @@ function closeAddToHome() {
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (sendBtn.disabled) return;
     var b = brandIn.value.trim(), f = fragIn.value.trim();
     if (!b) { msg.textContent = "Please enter the brand."; brandIn.focus(); return; }
     if (!f) { msg.textContent = "Please enter the fragrance name."; fragIn.focus(); return; }
 
-    if (signedInProfile && getToken()) {
+    if (contactMethod === "text" && !validPhone(phoneIn.value)) {
+      msg.textContent = "Please enter a valid phone number.";
+      phoneIn.focus();
+      return;
+    }
+
+    var textGuest = contactMethod === "text" && !(signedInProfile && getToken());
+    if (textGuest || (signedInProfile && getToken())) {
       msg.textContent = "";
       sendBtn.disabled = true;
+      lockContactMethod(true);
       sendBtn.textContent = "Submitting…";
-      submitScentRequest(getToken())
+      submitScentRequest(textGuest ? "" : getToken())
         .then(function (res) {
           if (res.status === 401) {
             setToken("");
@@ -5451,7 +5604,8 @@ function closeAddToHome() {
         .catch(function () { msg.textContent = "Something went wrong. Please try again."; })
         .then(function () {
           sendBtn.disabled = false;
-          sendBtn.textContent = signedInProfile ? "Submit Request" : "Continue";
+          lockContactMethod(false);
+          sendBtn.textContent = contactButtonLabel();
         });
       return;
     }
@@ -5464,6 +5618,7 @@ function closeAddToHome() {
     }
     msg.textContent = "";
     sendBtn.disabled = true;
+    lockContactMethod(true);
     sendBtn.textContent = "Sending code…";
     fetch(PROFILES_API + "/auth/request-code", {
       method: "POST",
@@ -5491,7 +5646,7 @@ function closeAddToHome() {
         }
       })
       .catch(function () { msg.textContent = "Something went wrong. Please try again."; })
-      .then(function () { sendBtn.disabled = false; sendBtn.textContent = "Continue"; });
+      .then(function () { sendBtn.disabled = false; lockContactMethod(false); sendBtn.textContent = contactButtonLabel(); });
   });
 
   otpForm.addEventListener("submit", function (e) {
@@ -5508,12 +5663,10 @@ function closeAddToHome() {
     var verifyPayload = {
       email: emailIn.value.trim(),
       code: code,
-      drop_alerts: !!dropAlertsIn.checked
+      drop_alerts: contactMethod === "email" && !!dropAlertsIn.checked
     };
     var nm = nameIn.value.trim();
     if (nm) verifyPayload.name = nm;
-    var ph = phoneIn ? phoneIn.value.trim() : "";
-    if (ph) verifyPayload.phone = ph;
 
     fetch(PROFILES_API + "/auth/verify-code", {
       method: "POST",

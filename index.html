@@ -1495,6 +1495,15 @@ body.dark .bag-code input[type=text] { background: #1c1c1e; color: #f5f5f7; bord
 body.dark .bag-code-btn { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
 body.dark .bag-code-applied { color: #f5f5f7; }
 /* END DISCOUNT CODES (website codes) */
+/* BEGIN BAG SCROLL FIX */
+/* The whole drawer scrolls as one panel, so the items, totals, code box and Checkout can all be reached. */
+#bag-drawer { height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overscroll-behavior-y: contain; touch-action: pan-x pan-y pinch-zoom; }
+#bag-drawer .bag-head { flex: none; position: sticky; top: 0; z-index: 2; background: #fff; }
+body.dark #bag-drawer .bag-head { background: #1c1c1e; }
+#bag-drawer .bag-body { flex: 1 0 auto; min-height: 0; overflow: visible; }
+#bag-drawer .bag-foot { flex: none; }
+#bag-drawer input[type=text], #bag-drawer input[type=email], #bag-drawer input[type=tel], #bag-drawer input[type=search], #bag-drawer textarea, #bag-drawer select { font-size: 16px; }
+/* END BAG SCROLL FIX */
 /* END LOCAL DELIVERY (friends-only) */
 
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
@@ -6643,6 +6652,55 @@ function closeAddToHome() {
     });
   })();
   // END DISCOUNT CODES (website codes)
+  // BEGIN BAG SCROLL FIX
+  (function bagScrollFix() {
+    var d = document.getElementById("bag-drawer");
+    if (!d) return;
+    var vv = window.visualViewport;
+    var timers = [];
+    function isField(e) { return !!e && d.contains(e) && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && !/^(radio|checkbox|button|submit|file|range)$/i.test(e.type || ""); }
+    function syncViewport() {
+      // iOS keeps the page layout height when the keyboard opens; the visual viewport shrinks.
+      if (vv && d.classList.contains("open") && isField(document.activeElement) && Math.abs((vv.scale || 1) - 1) < 0.05 && vv.height < window.innerHeight - 1) {
+        d.style.height = Math.round(vv.height) + "px";
+        d.style.maxHeight = Math.round(vv.height) + "px";
+        d.style.top = Math.max(0, Math.round(vv.offsetTop || 0)) + "px";
+        d.style.bottom = "auto";
+      } else {
+        d.style.height = ""; d.style.maxHeight = ""; d.style.top = ""; d.style.bottom = "";
+      }
+    }
+    function reveal() {
+      syncViewport();
+      var e = document.activeElement;
+      if (!d.classList.contains("open") || !isField(e)) return;
+      var dr = d.getBoundingClientRect();
+      var head = d.querySelector(".bag-head");
+      var top = dr.top + (head ? head.offsetHeight : 0);
+      var bottom = dr.bottom;
+      if (vv) {
+        top = Math.max(top, vv.offsetTop || 0);
+        bottom = Math.min(bottom, (vv.offsetTop || 0) + vv.height);
+      }
+      var r = e.getBoundingClientRect();
+      var target = top + Math.max(12, (bottom - top - r.height) / 2);
+      d.scrollTop += Math.round(r.top - target);
+    }
+    function schedule() {
+      timers.forEach(clearTimeout); timers = [];
+      reveal();
+      [120, 350, 700].forEach(function (ms) { timers.push(setTimeout(reveal, ms)); });
+    }
+    d.addEventListener("focusin", function (e) { if (isField(e.target)) schedule(); });
+    d.addEventListener("focusout", function () { setTimeout(syncViewport, 80); });
+    if (vv) {
+      vv.addEventListener("resize", function () { if (isField(document.activeElement)) reveal(); else syncViewport(); });
+      vv.addEventListener("scroll", function () { syncViewport(); });
+    }
+    window.addEventListener("resize", function () { if (isField(document.activeElement)) reveal(); else syncViewport(); });
+    new MutationObserver(function () { if (!d.classList.contains("open")) syncViewport(); }).observe(d, { attributes: true, attributeFilter: ["class"] });
+  })();
+  // END BAG SCROLL FIX
 
   // Checkout
   var checkingOut = false;

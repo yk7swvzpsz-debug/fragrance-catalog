@@ -147,7 +147,7 @@ async function writeOgImage(input, dest) {
 }
 
 function pageHtml(item, slug, siteTitle) {
-  const title = siteTitle || 'Fragrance Catalog';
+  const title = siteTitle || 'Ambrette';
   const image = SITE + '/images/og/' + slug + '.jpg';
   const pageUrl = SITE + '/p/' + slug + '.html';
   const back = '../?item=' + slug;
@@ -179,7 +179,7 @@ async function main() {
   const data = JSON.parse(match[1]);
   if (!data || data.status !== 'ok' || !data.table) throw new Error('Bad sheet response');
   const items = parseInventory(data.table);
-  let siteTitle = 'Fragrance Catalog';
+  let siteTitle = 'Ambrette';
   try {
     const settingsUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Settings&t=${Date.now()}`;
     const settingsRaw = await fetchText(settingsUrl);

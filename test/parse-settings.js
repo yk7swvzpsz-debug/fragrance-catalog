@@ -28,7 +28,7 @@ function table(rows) {
 }
 
 const empty = parseSettings(null);
-check('missing table keeps defaults', empty.siteTitle === 'Fragrance Catalog' && empty.tabs.men === 'Men' && empty.tabs.sold === 'Sold');
+check('missing table keeps defaults', empty.siteTitle === 'Ambrette' && empty.tabs.men === 'Men' && empty.tabs.sold === 'Sold');
 check('missing table shows the Sold tab', empty.showSoldTab === true);
 
 const blanks = parseSettings(table([
@@ -37,7 +37,7 @@ const blanks = parseSettings(table([
   ['Show Sold tab', ''],
   ['How to use', 'ignore me']
 ]));
-check('blank values keep defaults', blanks.siteTitle === 'Fragrance Catalog' && blanks.tabs.men === 'Men');
+check('blank values keep defaults', blanks.siteTitle === 'Ambrette' && blanks.tabs.men === 'Men');
 check('blank Show Sold tab stays visible', blanks.showSoldTab === true);
 check('unknown keys are ignored', blanks.tabs.women === 'Women');
 

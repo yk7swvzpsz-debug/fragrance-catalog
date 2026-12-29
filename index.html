@@ -1395,7 +1395,8 @@ body.dark .bag-drawer { background: rgba(28, 28, 30, 0.9); border-left-color: rg
 body.dark .bag-title .bag-n { color: #a1a1a6; }
 .bag-close { appearance: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(255, 255, 255, 0.6); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; font-size: 20px; line-height: 1; }
 body.dark .bag-close { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
-.bag-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 22px 12px; }
+.bag-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 22px 12px; }
+.bag-drawer, .bag-backdrop, .req10-modal { overscroll-behavior: contain; }
 .bag-empty { text-align: center; color: #6e6e73; padding: 56px 10px; font-size: 14.5px; }
 body.dark .bag-empty { color: #a1a1a6; }
 .bag-item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.08); }
@@ -1650,7 +1651,8 @@ body.dark .pc-trust-line { color: #f1e6cc; }
 html.promo-on .promo-bar, html.promo-off .promo-bar { display: block; }
 .promo-bar[hidden] { display: none !important; }
 .promo-bar-stack { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
-.promo-bar-msg { grid-area: 1 / 1; display: block; opacity: 1; transition: opacity .5s ease; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
+.promo-bar-msg { grid-area: 1 / 1; display: block; opacity: 1; transition: opacity .5s ease; transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: opacity; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
+.promo-bar { contain: layout paint style; }
 .promo-bar-msg.is-inactive { opacity: 0; pointer-events: none; }
 html.promo-off #promo-bar-sale { display: none; }
 html.promo-off #promo-bar-ship { opacity: 1; transition: none; }
@@ -3745,11 +3747,7 @@ function openDeepLink() {
 function closeModal() {
   pcCarousel.closeNow();
 }
-document.addEventListener("touchmove", function(e) {
-  if (document.body.classList.contains("modal-open") && !e.target.closest(".modal-content, .pc-info, .pc-scroll, .pc, .req10-dialog")) {
-    e.preventDefault();
-  }
-}, { passive: false });
+// Global product-popup touch handling is attached only while an overlay is open.
 
 // While searching, jump straight to the top (instant, not smooth, so it never
 // fights the phone keyboard) so the matching cards show right under the search bar.
@@ -3793,9 +3791,10 @@ function updateSearchStick() {
   const slotRect = slot.getBoundingClientRect();
   if (slotRect.top < 8) {
     if (!stuck) slot.style.minHeight = field.offsetHeight + "px";
-    field.style.left = slotRect.left + "px";
-    field.style.width = slotRect.width + "px";
-    field.classList.add("is-stuck");
+    const left = slotRect.left + "px", width = slotRect.width + "px";
+    if (field.style.left !== left) field.style.left = left;
+    if (field.style.width !== width) field.style.width = width;
+    if (!stuck) field.classList.add("is-stuck");
   } else if (stuck) {
     field.classList.remove("is-stuck");
     field.style.left = "";
@@ -4571,15 +4570,15 @@ var __fltScrollY = 0;
 function openFilterDrawer() {
   const d = document.getElementById("flt-drawer"), bd = document.getElementById("flt-backdrop");
   if (!d) return;
+  const alreadyOpen = d.classList.contains("open");
   fltClearSwipeStyles();
   fltRenderDrawer(true);
-  __fltScrollY = window.scrollY || window.pageYOffset || 0;
+  if (!alreadyOpen) __fltScrollY = window.scrollY || window.pageYOffset || 0;
   document.body.style.position = "fixed";
   document.body.style.top = -__fltScrollY + "px";
   document.body.style.left = "0";
   document.body.style.right = "0";
   document.body.style.width = "100%";
-  document.body.style.overflow = "hidden";
   bd.classList.add("open");
   d.classList.add("open");
   d.setAttribute("aria-hidden", "false");
@@ -4601,6 +4600,7 @@ function closeFilterDrawer() {
   document.body.style.width = "";
   document.body.style.overflow = "";
   window.scrollTo(0, __fltScrollY);
+  if (typeof queueSearchStick === "function") queueSearchStick();
 }
 
 // Mobile filter drawer is a left drawer: swipe left to dismiss.
@@ -6099,6 +6099,7 @@ function closeAddToHome() {
 
   function showErr(t) { errEl.textContent = t || ""; errEl.hidden = !t; }
   var lastFocus = null;
+  var bagScrollY = 0, bagScrollLocked = false;
   var checkoutWarmAt = 0;
   function warmCheckout() {
     if (!bag.length) return;
@@ -6108,15 +6109,25 @@ function closeAddToHome() {
     fetch("https://ambrette-checkout.5csw8mhymb.workers.dev/catalog", { mode: "cors" }).catch(function () {});
   }
   function openBag() {
-    lastFocus = document.activeElement;
+    if (!drawer.classList.contains("open")) {
+      lastFocus = document.activeElement;
+      bagScrollY = window.scrollY || window.pageYOffset || 0;
+      bagScrollLocked = document.body.classList.contains("modal-open");
+    }
     renderDrawer(); showErr("");
     drawer.classList.add("open"); backdrop.classList.add("open"); drawer.setAttribute("aria-hidden", "false");
     warmCheckout();
     document.getElementById("bag-close").focus({ preventScroll: true });
   }
   function closeBag() {
+    var wasOpen = drawer.classList.contains("open");
     drawer.classList.remove("open"); backdrop.classList.remove("open"); drawer.setAttribute("aria-hidden", "true");
-    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+    if (lastFocus && lastFocus.isConnected && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+    if (wasOpen && !bagScrollLocked && !document.body.classList.contains("modal-open") &&
+        Math.abs((window.scrollY || window.pageYOffset || 0) - bagScrollY) > 1) {
+      window.scrollTo(0, bagScrollY);
+    }
+    if (typeof window.fcSyncOverlayTouchLock === "function") window.fcSyncOverlayTouchLock();
   }
   btn.addEventListener("click", openBag);
   document.getElementById("cbView").addEventListener("click", openBag);
@@ -6364,23 +6375,32 @@ requestAnimationFrame(function () {
     if (!sale || !ship) return;
     var on = isPromoActive();
     if (!on) showShipping = true;
-    sale.style.display = on ? "" : "none";
-    sale.classList.toggle("is-inactive", showShipping);
-    ship.classList.toggle("is-inactive", !showShipping);
-    sale.setAttribute("aria-hidden", String(showShipping));
-    ship.setAttribute("aria-hidden", String(!showShipping));
+    var saleDisplay = on ? "" : "none";
+    if (sale.style.display !== saleDisplay) sale.style.display = saleDisplay;
+    if (sale.classList.contains("is-inactive") !== showShipping) sale.classList.toggle("is-inactive", showShipping);
+    if (ship.classList.contains("is-inactive") !== !showShipping) ship.classList.toggle("is-inactive", !showShipping);
+    if (sale.getAttribute("aria-hidden") !== String(showShipping)) sale.setAttribute("aria-hidden", String(showShipping));
+    if (ship.getAttribute("aria-hidden") !== String(!showShipping)) ship.setAttribute("aria-hidden", String(!showShipping));
   }
-  function scheduleRotation() {
+  var barVisible = true, lastPageScroll = 0, pageTouching = false;
+  var promoMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function scheduleRotation(delay) {
     if (rotationTimer) clearTimeout(rotationTimer);
     rotationTimer = null;
-    if (!bar || !isPromoActive() || hovered || touching) return;
+    if (!bar || !isPromoActive() || hovered || touching || !barVisible || document.hidden) return;
     rotationTimer = setTimeout(function () {
       rotationTimer = null;
       if (!isPromoActive()) { refreshPromoUI(); return; }
+      if (!barVisible || document.hidden) return;
+      var idle = Date.now() - lastPageScroll;
+      if (pageTouching || idle < 250) {
+        scheduleRotation(Math.max(150, 250 - idle));
+        return;
+      }
       showShipping = !showShipping;
       renderPromoMessages();
       scheduleRotation();
-    }, 5000);
+    }, delay || 5000);
   }
   var lastPromoOn = null;
   function syncPromoBar(on) {
@@ -6411,10 +6431,31 @@ requestAnimationFrame(function () {
     bar.addEventListener("touchcancel", endTouch, { passive: true });
     window.addEventListener("touchend", endTouch, { passive: true });
     window.addEventListener("touchcancel", endTouch, { passive: true });
-    setInterval(function () {
-      var on = isPromoActive();
-      if (lastPromoOn !== null && lastPromoOn !== on) refreshPromoUI();
-    }, 1000);
+    window.addEventListener("scroll", function () { lastPageScroll = Date.now(); }, { passive: true });
+    window.addEventListener("touchstart", function () { pageTouching = true; }, { passive: true });
+    var pageTouchEnd = function (e) {
+      if (e.touches && e.touches.length) return;
+      pageTouching = false;
+    };
+    window.addEventListener("touchend", pageTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", pageTouchEnd, { passive: true });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        var visible = entries[entries.length - 1].isIntersecting;
+        if (visible === barVisible) return;
+        barVisible = visible;
+        var sale = document.getElementById("promo-bar-sale"), ship = document.getElementById("promo-bar-ship");
+        [sale, ship].forEach(function (el) {
+          if (el) el.style.willChange = visible && isPromoActive() && !(promoMotion && promoMotion.matches) ? "" : "auto";
+        });
+        scheduleRotation();
+      }).observe(bar);
+    }
+    document.addEventListener("visibilitychange", function () {
+      pageTouching = false;
+      if (!document.hidden && lastPromoOn !== null && lastPromoOn !== isPromoActive()) refreshPromoUI();
+      else scheduleRotation();
+    });
   }
   syncPromoClass();
   armExpiry();
@@ -6474,6 +6515,93 @@ requestAnimationFrame(function () {
     if (e.key === "Escape" && menu.classList.contains("open")) closeMenu();
   });
   syncMenu();
+})();
+</script>
+<script>
+(function () {
+  // Keep touch scrolling inside open overlays without fixing or moving the page.
+  // The blocking listener is removed as soon as every overlay closes, so normal grid scrolling stays native.
+  var bag = document.getElementById("bag-drawer");
+  var req = document.getElementById("req10-modal");
+  var order = document.getElementById("order-modal");
+  var attached = false, lastX = 0, lastY = 0;
+
+  function overlay() {
+    if (bag && bag.classList.contains("open")) return bag;
+    if (req && !req.hidden && req.classList.contains("open")) return req;
+    if (order && !order.hidden) return order;
+    return null;
+  }
+  function element(t) {
+    if (!t) return null;
+    return t.nodeType === 1 ? t : t.parentElement;
+  }
+  function canScroll(el, dy) {
+    var s = getComputedStyle(el);
+    if (!/(auto|scroll)/.test(s.overflowY)) return false;
+    var max = el.scrollHeight - el.clientHeight;
+    if (max <= 1) return false;
+    if (dy < 0) return el.scrollTop < max - 1;
+    if (dy > 0) return el.scrollTop > 0;
+    return true;
+  }
+  function start(e) {
+    if (e.touches.length) { lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; }
+  }
+  function move(e) {
+    var root = overlay();
+    var target = element(e.target);
+    if (!root) {
+      if (document.body.classList.contains("modal-open") && target &&
+          !target.closest(".modal-content, .pc-info, .pc-scroll, .pc, .req10-dialog") && e.cancelable) e.preventDefault();
+      return;
+    }
+    if (e.touches.length !== 1) return; // allow pinch zoom
+    var t = e.touches[0];
+    var dx = t.clientX - lastX, dy = t.clientY - lastY;
+    lastX = t.clientX; lastY = t.clientY;
+    if (target && root.contains(target)) {
+      if (Math.abs(dx) > Math.abs(dy) && target.closest('input[type="range"], input[type="text"], input[type="email"], input[type="tel"], textarea')) return;
+      for (var el = target; el; el = el.parentElement) {
+        if (canScroll(el, dy)) return;
+        if (el === root) break;
+      }
+    }
+    if (e.cancelable) e.preventDefault();
+  }
+  function wheel(e) {
+    var root = overlay();
+    if (!root || e.ctrlKey) return;
+    var target = element(e.target);
+    if (target && root.contains(target)) {
+      for (var el = target; el; el = el.parentElement) {
+        if (canScroll(el, -e.deltaY)) return;
+        if (el === root) break;
+      }
+    }
+    if (e.cancelable) e.preventDefault();
+  }
+  function sync() {
+    var need = !!overlay() || document.body.classList.contains("modal-open");
+    if (need === attached) return;
+    attached = need;
+    if (need) {
+      document.addEventListener("touchstart", start, { passive: true });
+      document.addEventListener("touchmove", move, { passive: false });
+      document.addEventListener("wheel", wheel, { passive: false });
+    } else {
+      document.removeEventListener("touchstart", start);
+      document.removeEventListener("touchmove", move);
+      document.removeEventListener("wheel", wheel);
+    }
+  }
+  window.fcSyncOverlayTouchLock = sync;
+  var mo = new MutationObserver(sync);
+  mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  [bag, req, order].forEach(function (el) {
+    if (el) mo.observe(el, { attributes: true, attributeFilter: ["class", "hidden"] });
+  });
+  sync();
 })();
 </script>
 </body>

@@ -323,6 +323,44 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
     <div class="ld-row"><button type="button" class="btn primary" id="ld-zips-save">Save ZIP codes</button><span class="saved" id="ld-zips-msg"></span></div>
   </section>
   <!-- END LOCAL DELIVERY (friends-only) -->
+  <!-- BEGIN DISCOUNT CODES (website codes) -->
+  <section id="dc-admin" aria-labelledby="dc-admin-title" style="margin-top:28px">
+    <div class="bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <h2 id="dc-admin-title" style="font-size:18px;margin:0">Discount codes</h2>
+      <button type="button" class="btn" id="dc-refresh">Refresh</button>
+    </div>
+    <p class="ld-help" style="margin-top:8px">Codes customers type in the bag with "Have a code?". A code never takes extra off items already on sale (decants during the New Year sale) unless you allow it. One code per order. Codes are never deleted; deactivate one to turn it off.</p>
+    <p class="note" id="dc-note" hidden></p>
+
+    <h3 class="dc-h" id="dc-form-title">Create a code</h3>
+    <form id="dc-form" class="dc-form" autocomplete="off">
+      <label>Code<input type="text" id="dc-code" maxlength="32" autocapitalize="characters" spellcheck="false" placeholder="e.g. FRIEND10"></label>
+      <label>Applies to<select id="dc-scope">
+        <option value="bottles">Full bottles only</option>
+        <option value="decants">Decants only</option>
+        <option value="all">All items</option>
+        <option value="brands">Specific brands</option>
+        <option value="items">Specific items</option>
+      </select></label>
+      <label id="dc-brands-wrap" hidden>Brands (comma separated)<input type="text" id="dc-brands" placeholder="e.g. Bvlgari, Cartier"></label>
+      <label id="dc-items-wrap" hidden>Items (comma separated)<input type="text" id="dc-items" placeholder="Bottle or decant names, or ids"></label>
+      <label>Discount type<select id="dc-type"><option value="percent">Percent off</option><option value="amount">Dollar amount off</option></select></label>
+      <label id="dc-pct-wrap">Percent off<input type="number" id="dc-pct" min="1" max="100" step="0.01" inputmode="decimal" placeholder="10"></label>
+      <label id="dc-amt-wrap" hidden>Dollars off<input type="number" id="dc-amt" min="0.01" step="0.01" inputmode="decimal" placeholder="5.00"></label>
+      <label>Minimum subtotal ($, optional)<input type="number" id="dc-min" min="0" step="0.01" inputmode="decimal"></label>
+      <label>Max total uses (optional)<input type="number" id="dc-max" min="1" step="1" inputmode="numeric"></label>
+      <label>Expires (end of day, PT, optional)<input type="date" id="dc-exp"></label>
+      <label>Note (optional, private)<input type="text" id="dc-noteinput" maxlength="200"></label>
+      <label class="dc-check"><input type="checkbox" id="dc-active" checked> Active</label>
+      <label class="dc-check"><input type="checkbox" id="dc-stack"> Allow on items already on sale</label>
+      <div class="dc-actions"><button type="submit" class="btn primary" id="dc-save">Create code</button><button type="button" class="btn" id="dc-cancel-edit" hidden>Cancel edit</button><span class="saved" id="dc-msg"></span></div>
+    </form>
+    <p class="note err" id="dc-err" hidden></p>
+
+    <h3 class="dc-h">All codes <span class="n" id="dc-count"></span></h3>
+    <div class="list" id="dc-list"></div>
+  </section>
+  <!-- END DISCOUNT CODES (website codes) -->
 </main>
 
 <script>
@@ -1324,6 +1362,193 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
   (function ldWait() { if (loaded) return; if (!app.hidden && tok()) { loadAll(); return; } if (++ldTries < 60) setTimeout(ldWait, 250); })();
 })();
 /* END LOCAL DELIVERY (friends-only) */
+</script>
+<script>
+/* BEGIN DISCOUNT CODES (website codes) — back office: create, edit, deactivate discount codes.
+   Talks only to the checkout worker. Uses the same owner sign-in token as the rest of the page. */
+(function () {
+  "use strict";
+  var DC_API = "https://ambrette-checkout.5csw8mhymb.workers.dev";
+  var DC_KEY = "bo-requests-auth";
+  var root = document.getElementById("dc-admin"), app = document.getElementById("app");
+  if (!root || !app) return;
+  var css = '#dc-admin{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif}'
+    + '#dc-admin .dc-h{font-size:15px;margin:18px 0 8px}#dc-admin .ld-help{font-size:12.5px;color:var(--muted);margin:0 0 8px;line-height:1.45}'
+    + '.dc-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px}'
+    + '.dc-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}'
+    + '.dc-form label[hidden]{display:none}'
+    + '.dc-form input[type=text],.dc-form input[type=number],.dc-form input[type=date],.dc-form select{font:inherit;font-size:16px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--text);min-width:0;width:100%;box-sizing:border-box}'
+    + '.dc-form input#dc-code{text-transform:uppercase}'
+    + '.dc-form label.dc-check{flex-direction:row;align-items:center;gap:8px;font-size:13.5px;color:var(--text)}'
+    + '.dc-actions{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}'
+    + '.dc-card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}'
+    + '.dc-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.dc-code{font-weight:700;font-size:15px;letter-spacing:.02em;overflow-wrap:anywhere}'
+    + '.dc-badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#e6f6ea;color:#1d6b32}'
+    + '.dc-badge.off{background:#eee;color:#555}.dc-badge.warn{background:#fff4d6;color:#8a5a00}'
+    + '.dc-meta{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}'
+    + '.dc-card .dc-actions{margin-top:10px}'
+    + '@media (max-width:520px){.dc-form{grid-template-columns:1fr}}'
+    + 'html.dark .dc-badge{background:#173a22;color:#9be0ad}html.dark .dc-badge.off{background:#2c2c2e;color:#c7c7cc}html.dark .dc-badge.warn{background:#3d3018;color:#f5d58f}';
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  function tok() { try { return sessionStorage.getItem(DC_KEY); } catch (e) { return null; } }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function money(c) { var n = Number(c); return isFinite(n) ? "$" + (n / 100).toFixed(2) : ""; }
+  function $(id) { return document.getElementById(id); }
+  var note = $("dc-note");
+  function setNote(t) { note.hidden = !t; note.textContent = t || ""; }
+  function api(path, body) {
+    var opts = { cache: "no-store", headers: { "Authorization": "Bearer " + (tok() || "") } };
+    if (body) { opts.method = "POST"; opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch(DC_API + path, opts).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; }); });
+  }
+  var SCOPE = { bottles: "Full bottles only", decants: "Decants only", all: "All items", brands: "Brands", items: "Specific items" };
+  var STATUS = { active: "Active", inactive: "Inactive", expired: "Expired", used_up: "Used up" };
+  var editing = null;
+
+  function syncFields() {
+    var scope = $("dc-scope").value;
+    $("dc-brands-wrap").hidden = scope !== "brands";
+    $("dc-items-wrap").hidden = scope !== "items";
+    var pct = $("dc-type").value === "percent";
+    $("dc-pct-wrap").hidden = !pct;
+    $("dc-amt-wrap").hidden = pct;
+  }
+  $("dc-scope").addEventListener("change", syncFields);
+  $("dc-type").addEventListener("change", syncFields);
+
+  function ptDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso); if (!isFinite(d.getTime())) return "";
+    var p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+    return p;
+  }
+  function ptLabel(iso) {
+    if (!iso) return "No expiry";
+    var d = new Date(iso);
+    return "Expires " + d.toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) + " PT";
+  }
+  function resetForm() {
+    editing = null;
+    $("dc-form").reset();
+    $("dc-code").disabled = false;
+    $("dc-active").checked = true;
+    $("dc-form-title").textContent = "Create a code";
+    $("dc-save").textContent = "Create code";
+    $("dc-cancel-edit").hidden = true;
+    $("dc-err").hidden = true;
+    syncFields();
+  }
+  function startEdit(c) {
+    editing = c.code;
+    $("dc-code").value = c.code; $("dc-code").disabled = true;
+    $("dc-scope").value = c.scope;
+    $("dc-brands").value = (c.brands || []).join(", ");
+    $("dc-items").value = (c.items || []).join(", ");
+    $("dc-type").value = c.type;
+    $("dc-pct").value = c.percent_off != null ? c.percent_off : "";
+    $("dc-amt").value = c.amount_off_cents != null ? (c.amount_off_cents / 100).toFixed(2) : "";
+    $("dc-min").value = c.min_subtotal_cents ? (c.min_subtotal_cents / 100).toFixed(2) : "";
+    $("dc-max").value = c.max_uses != null ? c.max_uses : "";
+    $("dc-exp").value = ptDate(c.expires_at);
+    $("dc-noteinput").value = c.note || "";
+    $("dc-active").checked = !!c.active;
+    $("dc-stack").checked = !!c.allow_sale_stacking;
+    $("dc-form-title").textContent = "Edit " + c.code;
+    $("dc-save").textContent = "Save changes";
+    $("dc-cancel-edit").hidden = false;
+    $("dc-msg").textContent = "";
+    syncFields();
+    root.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("dc-cancel-edit").addEventListener("click", resetForm);
+
+  $("dc-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = $("dc-err"); err.hidden = true;
+    var body = {
+      code: $("dc-code").value.trim(),
+      scope: $("dc-scope").value,
+      brands: $("dc-brands").value,
+      items: $("dc-items").value,
+      type: $("dc-type").value,
+      min_subtotal: $("dc-min").value === "" ? null : $("dc-min").value,
+      max_uses: $("dc-max").value === "" ? null : Number($("dc-max").value),
+      expires_on: $("dc-exp").value || null,
+      note: $("dc-noteinput").value,
+      active: $("dc-active").checked,
+      allow_sale_stacking: $("dc-stack").checked
+    };
+    if (body.type === "percent") body.percent_off = $("dc-pct").value; else body.amount_off = $("dc-amt").value;
+    if (editing) body.code = editing;
+    var btn = $("dc-save"); btn.disabled = true;
+    api(editing ? "/discount-codes/update" : "/discount-codes", body).then(function (r) {
+      btn.disabled = false;
+      if (r.status === 200 && r.d.ok) { var was = editing; resetForm(); $("dc-msg").textContent = was ? "Saved \u2713" : "Created \u2713"; load(); }
+      else { err.textContent = (r.d && r.d.error) || "Couldn't save. Please try again."; err.hidden = false; }
+    }).catch(function () { btn.disabled = false; err.textContent = "Couldn't connect. Please try again."; err.hidden = false; });
+  });
+
+  function describe(c) {
+    var parts = [];
+    parts.push((c.type === "percent" ? c.percent_off + "% off" : money(c.amount_off_cents) + " off") + " \u00b7 " + (SCOPE[c.scope] || c.scope)
+      + (c.scope === "brands" ? ": " + (c.brands || []).join(", ") : "") + (c.scope === "items" ? ": " + (c.items || []).join(", ") : ""));
+    var uses = "Uses: " + (c.uses || 0) + " / " + (c.max_uses != null ? c.max_uses : "unlimited") + (c.held ? " (" + c.held + " in checkout)" : "");
+    parts.push(uses + " \u00b7 " + ptLabel(c.expires_at));
+    if (c.min_subtotal_cents) parts.push("Minimum subtotal " + money(c.min_subtotal_cents));
+    if (c.allow_sale_stacking) parts.push("Also applies to items already on sale");
+    if (c.note) parts.push("Note: " + c.note);
+    return parts;
+  }
+  function render(codes) {
+    var list = $("dc-list"); list.textContent = "";
+    $("dc-count").textContent = codes.length ? "(" + codes.length + ")" : "";
+    if (!codes.length) { list.appendChild(el("p", "note", "No discount codes yet.")); return; }
+    codes.forEach(function (c) {
+      var card = el("div", "dc-card"); card.setAttribute("data-dc-code", c.code);
+      var top = el("div", "dc-top");
+      top.appendChild(el("span", "dc-code", c.code));
+      var b = el("span", "dc-badge" + (c.status === "active" ? "" : (c.status === "inactive" ? " off" : " warn")), STATUS[c.status] || c.status);
+      b.setAttribute("data-dc-status", c.status);
+      top.appendChild(b);
+      card.appendChild(top);
+      describe(c).forEach(function (t) { card.appendChild(el("div", "dc-meta", t)); });
+      var act = el("div", "dc-actions");
+      var edit = el("button", "btn", "Edit"); edit.type = "button";
+      edit.addEventListener("click", function () { startEdit(c); });
+      act.appendChild(edit);
+      var tog = el("button", "btn", c.active ? "Deactivate" : "Activate"); tog.type = "button";
+      tog.addEventListener("click", function () {
+        tog.disabled = true;
+        api(c.active ? "/discount-codes/deactivate" : "/discount-codes/activate", { code: c.code }).then(function (r) {
+          if (r.status === 200 && r.d.ok) load(); else { tog.disabled = false; setNote((r.d && r.d.error) || "Couldn't update that code."); }
+        }).catch(function () { tog.disabled = false; setNote("Couldn't connect. Please try again."); });
+      });
+      act.appendChild(tog);
+      card.appendChild(act);
+      list.appendChild(card);
+    });
+  }
+  function load() {
+    return api("/discount-codes").then(function (r) {
+      if (r.status !== 200) throw new Error("codes");
+      render(Array.isArray(r.d.codes) ? r.d.codes : []);
+      setNote("");
+    });
+  }
+  var loaded = false;
+  function loadAll() {
+    if (!tok() || app.hidden) return;
+    loaded = true;
+    load().catch(function () { setNote("Couldn't load discount codes. Tap Refresh to try again."); });
+  }
+  $("dc-refresh").addEventListener("click", loadAll);
+  new MutationObserver(function () { if (!app.hidden && !loaded) loadAll(); if (app.hidden) loaded = false; }).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  var tries = 0;
+  (function wait() { if (loaded) return; if (!app.hidden && tok()) { loadAll(); return; } if (++tries < 60) setTimeout(wait, 250); })();
+  syncFields();
+})();
+/* END DISCOUNT CODES (website codes) */
 </script>
 </body>
 </html>

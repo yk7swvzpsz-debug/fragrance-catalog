@@ -1476,6 +1476,25 @@ body.dark .bag-local input[type=text] { background: #1c1c1e; color: #f5f5f7; bor
 body.dark .bag-local-btn { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
 body.dark .bag-local-opts { background: rgba(255,255,255,.06); }
 body.dark .bag-local-opt { color: #f5f5f7 !important; }
+/* BEGIN DISCOUNT CODES (website codes) — same subtle style as the Local delivery? link */
+.bag-code { margin: 8px 0 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; color: #3a3a3c; text-align: center; }
+.bag-code[hidden], .bag-code-panel[hidden], .bag-code-msg[hidden], .bag-code-applied[hidden], #bag-code-entry-row[hidden], .bag-line.code-line[hidden] { display: none; }
+.bag-code-toggle { appearance: none; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12.5px; color: #86868b; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.bag-code-panel { text-align: left; margin-top: 6px; display: grid; gap: 8px; }
+.bag-code label { display: block; font-size: 12.5px; color: #6e6e73; margin-bottom: 4px; }
+.bag-code-row { display: flex; gap: 6px; }
+.bag-code input[type=text] { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(0,0,0,.15); background: #fff; color: #111; text-transform: uppercase; }
+.bag-code-btn { appearance: none; border: 1px solid rgba(0,0,0,.15); background: #f5f5f7; color: #111; font: inherit; font-size: 13px; font-weight: 600; padding: 0 14px; border-radius: 10px; cursor: pointer; }
+.bag-code-msg { margin: 0; font-size: 12.5px; color: #6e6e73; }
+.bag-code-applied { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: #1d1d1f; padding: 2px 0; }
+.bag-code-remove { appearance: none; border: 0; background: none; padding: 2px; font: inherit; font-size: 12.5px; color: #86868b; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.bag-line.code-line { color: #c00; }
+body.dark .bag-code { color: #d1d1d6; }
+body.dark .bag-code-toggle, body.dark .bag-code-remove { color: #98989d; }
+body.dark .bag-code input[type=text] { background: #1c1c1e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
+body.dark .bag-code-btn { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
+body.dark .bag-code-applied { color: #f5f5f7; }
+/* END DISCOUNT CODES (website codes) */
 /* END LOCAL DELIVERY (friends-only) */
 
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
@@ -1930,9 +1949,23 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     </div>
     <div class="bag-line"><span>Subtotal</span><span id="bag-subtotal">$0.00</span></div>
     <div class="bag-line promo-line" id="bag-promo-line" hidden><span>The New Year Event (−15%)</span><span id="bag-promo">−$0.00</span></div>
+    <div class="bag-line code-line" id="bag-code-line" hidden><span id="bag-code-label">Code</span><span id="bag-code-amt">−$0.00</span></div>
     <div class="bag-line"><span id="bag-ship-label">Shipping (US Ground)</span><span id="bag-shipping">$5.00</span></div>
     <div class="bag-line total"><span id="bag-total-label">Total</span><span id="bag-total">$0.00</span></div>
     <p class="bag-disclaimer">Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
+    <!-- BEGIN DISCOUNT CODES (website codes) -->
+    <div class="bag-code" id="bag-code">
+      <button type="button" class="bag-code-toggle" id="bag-code-toggle" aria-expanded="false" aria-controls="bag-code-panel">Have a code?</button>
+      <div class="bag-code-panel" id="bag-code-panel" hidden>
+        <div id="bag-code-entry-row">
+          <label for="bag-code-entry">Discount code</label>
+          <div class="bag-code-row"><input type="text" id="bag-code-entry" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32"><button type="button" class="bag-code-btn" id="bag-code-apply">Apply</button></div>
+        </div>
+        <div class="bag-code-applied" id="bag-code-applied" hidden><span id="bag-code-applied-text"></span><button type="button" class="bag-code-remove" id="bag-code-remove">Remove</button></div>
+        <p class="bag-code-msg" id="bag-code-msg" role="status" hidden></p>
+      </div>
+    </div>
+    <!-- END DISCOUNT CODES (website codes) -->
     <!-- BEGIN LOCAL DELIVERY (friends-only) -->
     <div class="bag-local" id="bag-local">
       <button type="button" class="bag-local-toggle" id="bag-local-toggle" aria-expanded="false" aria-controls="bag-local-panel">Local delivery?</button>
@@ -6486,6 +6519,131 @@ function closeAddToHome() {
   })();
   // END LOCAL DELIVERY (friends-only)
 
+  // BEGIN DISCOUNT CODES (website codes)
+  // The checkout worker decides whether a code is valid and how much it takes off. This only shows the answer.
+  var dc = { code: "", applied: false, discount: 0, label: "", itemsAfter: null, shipping: null, bagSig: "", seq: 0, msg: "", busy: false };
+  function dcItems() {
+    return bag.map(function (x) {
+      if (x.kind === "full_bottle") return { kind: "full_bottle", id: x.bottleId, name: x.brand + " " + x.name, qty: 1 };
+      return { name: x.brand + " " + x.name, qty: x.qty };
+    });
+  }
+  function dcSig() { return JSON.stringify(dcItems()); }
+  function dcMsgEl() { return document.getElementById("bag-code-msg"); }
+  function dcShowMsg(t) { dc.msg = t || ""; var m = dcMsgEl(); if (m) { m.textContent = dc.msg; m.hidden = !dc.msg; } }
+  function dcClear(msg) {
+    dc.applied = false; dc.discount = 0; dc.label = ""; dc.itemsAfter = null; dc.shipping = null;
+    if (msg != null) dcShowMsg(msg);
+  }
+  function dcCheck(code, silent) {
+    code = String(code || "").trim();
+    if (!code || !bag.length) return Promise.resolve();
+    var seq = ++dc.seq;
+    var sig = dcSig();
+    if (!silent) dcShowMsg("Checking\u2026");
+    return fetch(CHECKOUT_API + "/discount-code/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ discount_code: code, items: dcItems() }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (seq !== dc.seq) return;
+        if (res.status === 200 && res.d.ok && res.d.valid) {
+          dc.code = res.d.code || code.toUpperCase();
+          dc.applied = true;
+          dc.discount = Number(res.d.code_discount_cents) || 0;
+          dc.label = res.d.label || ("Code " + dc.code);
+          dc.itemsAfter = Number(res.d.items_after_discounts_cents);
+          dc.shipping = Number(res.d.shipping_cents);
+          dc.bagSig = sig;
+          dcShowMsg("");
+          var panel = document.getElementById("bag-code-panel");
+          if (panel) panel.hidden = false;
+          var toggle = document.getElementById("bag-code-toggle");
+          if (toggle) toggle.setAttribute("aria-expanded", "true");
+        } else if (res.status === 429) {
+          dcClear("Too many tries. Please try again later.");
+        } else if (res.status === 200 && res.d.ok) {
+          dcClear(res.d.error || "This code isn't valid.");
+        } else {
+          if (!silent) dcShowMsg("Couldn't check that code right now. Please try again.");
+        }
+        renderDrawer();
+      })
+      .catch(function () { if (seq === dc.seq && !silent) dcShowMsg("Couldn't connect. Please check your connection and try again."); });
+  }
+  function dcRender() {
+    var line = document.getElementById("bag-code-line");
+    var wrap = document.getElementById("bag-code");
+    if (!line || !wrap) return;
+    wrap.hidden = !bag.length;
+    if (dc.applied && dc.bagSig !== dcSig()) {
+      // Bag changed: ask the worker again for the new bag.
+      dc.bagSig = dcSig();
+      dcCheck(dc.code, true);
+    }
+    var on = dc.applied && dc.discount > 0 && bag.length > 0;
+    line.hidden = !on;
+    var applied = document.getElementById("bag-code-applied");
+    if (applied) applied.hidden = !dc.applied;
+    if (dc.applied && !on) document.getElementById("bag-code-applied-text").textContent = "Code " + dc.code + " applied";
+    var entryRow = document.getElementById("bag-code-entry-row");
+    if (entryRow) entryRow.hidden = on;
+    if (!on) return;
+    document.getElementById("bag-code-label").textContent = dc.label;
+    document.getElementById("bag-code-amt").textContent = "\u2212" + money(dc.discount);
+    document.getElementById("bag-code-applied-text").textContent = dc.label + ": \u2212" + money(dc.discount);
+    var pay = isFinite(dc.itemsAfter) && dc.itemsAfter != null ? dc.itemsAfter : Math.max(0, payableSubtotalCents() - dc.discount);
+    var local = typeof ldSelected === "function" && ldSelected();
+    if (local) {
+      document.getElementById("bag-total").textContent = money(pay + (ld.price || 0));
+    } else {
+      var freeShip = pay >= FREE_SHIP_CENTS;
+      var shipping = freeShip ? 0 : SHIP_CENTS;
+      document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
+      document.getElementById("bag-total").textContent = money(pay + shipping);
+      var progressText = document.getElementById("bag-ship-progress-text");
+      if (progressText) {
+        var remaining = Math.max(0, FREE_SHIP_CENTS - pay);
+        var remainingText = remaining % 100 === 0 ? "$" + String(remaining / 100) : money(remaining);
+        progressText.textContent = freeShip ? "Free US Ground shipping unlocked" : "Add " + remainingText + " for free US Ground shipping";
+        document.getElementById("bag-ship-check").hidden = !freeShip;
+        document.getElementById("bag-ship-progress").classList.toggle("unlocked", freeShip);
+        document.getElementById("bag-ship-fill").style.width = Math.min(100, Math.max(0, pay / FREE_SHIP_CENTS * 100)) + "%";
+      }
+    }
+    var retNote = foot.querySelector(".bag-return-note");
+    if (retNote && hasFullBottle() && !local) {
+      var wantsSig = pay >= SIGNATURE_CENTS;
+      var hasSig = /^Signature required on delivery/.test(retNote.innerHTML);
+      if (wantsSig && !hasSig) retNote.innerHTML = "Signature required on delivery ($150+ order). " + retNote.innerHTML;
+      if (!wantsSig && hasSig) retNote.innerHTML = retNote.innerHTML.replace(/^Signature required on delivery \(\$150\+ order\)\. /, "");
+    }
+  }
+  var dcBaseRenderDrawer = renderDrawer;
+  renderDrawer = function () { dcBaseRenderDrawer(); dcRender(); };
+  (function dcInit() {
+    var toggle = document.getElementById("bag-code-toggle"), panel = document.getElementById("bag-code-panel");
+    var entry = document.getElementById("bag-code-entry"), applyBtn = document.getElementById("bag-code-apply");
+    var removeBtn = document.getElementById("bag-code-remove");
+    if (!toggle || !panel || !entry || !applyBtn) return;
+    toggle.addEventListener("click", function () {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+      if (!panel.hidden) entry.focus({ preventScroll: true });
+    });
+    function apply() {
+      if (dc.busy) return;
+      var v = entry.value.trim();
+      if (!v) return;
+      dc.busy = true; applyBtn.disabled = true;
+      dcCheck(v, false).then(function () { dc.busy = false; applyBtn.disabled = false; if (dc.applied) entry.value = ""; });
+    }
+    applyBtn.addEventListener("click", apply);
+    entry.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); apply(); } });
+    if (removeBtn) removeBtn.addEventListener("click", function () {
+      dc.code = ""; dcClear(""); renderDrawer();
+    });
+  })();
+  // END DISCOUNT CODES (website codes)
+
   // Checkout
   var checkingOut = false;
   checkoutBtn.addEventListener("click", function () {
@@ -6506,6 +6664,9 @@ function closeAddToHome() {
         success_url: baseUrl + "?checkout=success&session_id={CHECKOUT_SESSION_ID}",
         cancel_url: baseUrl + "?checkout=canceled",
         free_ship_v: 1,
+        // BEGIN DISCOUNT CODES: only the code text is sent; the worker recomputes the discount
+        ...(dc.applied && dc.code ? { discount_code: dc.code } : {}),
+        // END DISCOUNT CODES
         // BEGIN LOCAL DELIVERY (friends-only): re-checked server-side; ignored unless local delivery is selected
         ...(ldSelected() ? { local_delivery: true, local_friend: ld.friend, local_code: ld.code, local_zip: ld.zip } : {})
         // END LOCAL DELIVERY (friends-only)
@@ -6520,6 +6681,9 @@ function closeAddToHome() {
       // BEGIN LOCAL DELIVERY (friends-only)
       else if (res.d.code === "local_delivery_unavailable") { msg = res.d.error || "Local delivery is not available."; ld.unlocked = false; ld.chosen = false; }
       // END LOCAL DELIVERY (friends-only)
+      // BEGIN DISCOUNT CODES
+      else if (res.d.code === "discount_code_invalid") { msg = res.d.error || "This code isn't valid."; dcClear(msg); var cp = document.getElementById("bag-code-panel"); if (cp) cp.hidden = false; }
+      // END DISCOUNT CODES
       else if (res.status === 409 && res.d.state === "held") msg = res.d.error || "This bottle is being checked out by another customer. Please try again in about 30 minutes.";
       else if (res.status === 409) msg = "One of the items in your bag just sold out or is no longer available. Please remove it and try again.";
       else if (res.status === 400) msg = res.d.error || "We couldn't start checkout for this bag. Please review your items and try again.";

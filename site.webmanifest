@@ -2,7 +2,7 @@
   "name": "Ambrette",
   "short_name": "Ambrette",
   "start_url": "/",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#111111",
   "theme_color": "#111111",
   "icons": [

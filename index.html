@@ -1670,6 +1670,8 @@ html.promo-on .promo-bar, html.promo-off .promo-bar { display: block; }
 .promo-bar-stack { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
 .promo-bar-msg { grid-area: 1 / 1; display: block; opacity: 1; transition: opacity .5s ease; transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: opacity; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
 .promo-bar { contain: layout paint style; }
+/* promo-bar safe-area: keep the bar text below the iPhone status bar when saved to the home screen */
+.promo-bar { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
 .promo-bar-msg.is-inactive { opacity: 0; pointer-events: none; }
 html.promo-off #promo-bar-sale { display: none; }
 html.promo-off #promo-bar-ship { opacity: 1; transition: none; }

@@ -3021,7 +3021,7 @@ const pcCarousel = (function () {
     const meta = el("div", "pc-meta", info);
     const notes = el("dl", "pc-notes", info);
     const travelNote = el("div", "pc-trust"); travelNote.hidden = true;
-    travelNote.innerHTML = '<div class="pc-trust-line"><span>100% Authentic</span><i aria-hidden="true">·</i><span>10ml Glass Spray</span><i aria-hidden="true">·</i><span>~150 sprays</span></div>' + '<div class="pc-trust-foot">Original bottle not included — freshly decanted from the retail bottle.</div>';
+    travelNote.innerHTML = '<div class="pc-trust-line"><span>100% Authentic</span><i aria-hidden="true">·</i><span>10ml Glass Spray</span><i aria-hidden="true">·</i><span>~150 sprays</span></div>' + '<div class="pc-trust-foot">Original bottle not included — freshly decanted from the original manufacturer bottle.</div>';
     info.insertBefore(travelNote, notes);
     const card = { el: c, img: img, atom: atom, photo: photo, sizeMode: "full", sold: sold, badge: badge, travelNote: travelNote, info: info, brand: brand, name: name, meta: meta, notes: notes, item: null, i: -1, full: false, lastT: "", lastO: "", lastD: "", lastZ: "" };
     img.addEventListener("error", function () {

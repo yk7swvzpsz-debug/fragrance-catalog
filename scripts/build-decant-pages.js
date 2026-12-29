@@ -17,6 +17,9 @@ const SHEET_ID = '1qbzipee61G8YtRI9JAKAmtv7PNl7CtKWYD_xeKu_-cc';
 const SITE = 'https://ambrette.store';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent('10ml Travel') + '&t=' + Date.now();
 
+// Contiguous US plus Washington, D.C.; excludes Alaska, Hawaii and US territories.
+const SHIPPING_REGIONS = 'AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const IS_PREVIEW = html.includes('id="pv-banner"');
 
@@ -391,8 +394,7 @@ function pageFor(item, slug, all) {
       shippingDetails: {
         '@type': 'OfferShippingDetails',
         shippingRate: { '@type': 'MonetaryAmount', value: '5.00', currency: 'USD' },
-        freeShippingThreshold: { '@type': 'MonetaryAmount', value: '49.00', currency: 'USD' },
-        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US', addressRegion: SHIPPING_REGIONS },
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',
           handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },

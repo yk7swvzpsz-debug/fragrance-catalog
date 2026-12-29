@@ -40,11 +40,14 @@ jobs:
       - name: Generate decant pages and sitemap
         run: node scripts/build-decant-pages.js
 
+      - name: Generate full-bottle pages, merchant feed and sitemap
+        run: node scripts/build-bottle-pages.js
+
       - name: Commit share pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A p images/og decants sitemap.xml robots.txt
+          git add -A p images/og decants bottles feeds sitemap.xml robots.txt
           if git diff --cached --quiet; then
             echo "Share pages are up to date"
             exit 0

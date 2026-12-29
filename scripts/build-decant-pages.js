@@ -448,6 +448,7 @@ function pageFor(item, slug, all) {
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
     + THEME_JS
+    + '<script src="../../reviews.js?v=1" defer><\/script>\n' // VERIFIED-BUYER REVIEWS
     + '</body>\n</html>\n';
   return headCommon(root, title, desc, url, img.abs) + body;
 }

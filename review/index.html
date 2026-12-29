@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Leave a review · Ambrette</title>
+<link rel="icon" href="../favicon.ico">
+<style>
+@font-face { font-family: "Pirata One"; src: url("../fonts/pirata-one-latin.woff2") format("woff2"); font-display: swap; }
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;background:#fff;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+header{padding:22px 20px 6px;text-align:center}
+.wordmark{font-family:"Pirata One",serif;font-size:48px;line-height:1.1;color:inherit;text-decoration:none}
+main{max-width:560px;margin:0 auto;padding:10px 20px 80px}
+h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:14px 0 6px}
+.sub{color:#6e6e73;font-size:15px;line-height:1.5;margin:0 0 22px}
+.item{border:1px solid #e5e5ea;border-radius:16px;padding:16px;margin:0 0 14px}
+.item-title{font-size:16px;font-weight:600;line-height:1.35;margin:0 0 10px}
+.rate{display:flex;gap:4px;margin:0 0 12px}
+.rate button{appearance:none;border:0;background:transparent;font-size:34px;line-height:1;padding:2px 4px;color:#d2d2d7;cursor:pointer;font-family:inherit}
+.rate button.on{color:#1d1d1f}
+.rate button:focus-visible{outline:2px solid #0071e3;border-radius:6px}
+textarea{width:100%;min-height:84px;resize:vertical;border:1px solid #d2d2d7;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:inherit}
+.hint{font-size:12.5px;color:#86868b;margin:6px 0 0}
+button.send{width:100%;appearance:none;border:0;border-radius:14px;background:#1d1d1f;color:#fff;font:inherit;font-size:16px;font-weight:600;padding:14px;cursor:pointer;margin-top:6px}
+button.send:disabled{opacity:.4;cursor:not-allowed}
+.msg{margin:14px 0 0;font-size:14px;color:#c00}
+.done{border:1px solid #e5e5ea;border-radius:16px;padding:20px;font-size:15px;line-height:1.55}
+.foot{margin-top:22px;font-size:13px;color:#86868b;line-height:1.5}
+body.dark{background:#000;color:#f2f2f2}
+body.dark .item,body.dark .done{border-color:#2e2e2e}
+body.dark .rate button{color:#48484a}body.dark .rate button.on{color:#f2f2f2}
+body.dark textarea{background:#1c1c1e;border-color:#3a3a3c;color:#f2f2f2}
+body.dark button.send{background:#f2f2f2;color:#111}
+body.dark .sub{color:#a1a1a6}
+</style>
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("pre-dark");}catch(e){}</script>
+</head>
+<body>
+<header><a class="wordmark" href="../">Ambrette</a></header>
+<main id="main">
+  <h1>Leave a review</h1>
+  <p class="sub" id="sub">Loading your order…</p>
+  <form id="form" hidden novalidate></form>
+  <div id="state" class="done" hidden></div>
+  <p class="foot">Reviews are checked before they appear. Only “Verified Buyer”, your stars, your comment and the date are shown, never your name or email.</p>
+</main>
+<!-- BEGIN VERIFIED-BUYER REVIEWS (MB-94) -->
+<script>
+(function () {
+  "use strict";
+  var API = "https://ambrette-checkout.5csw8mhymb.workers.dev";
+  try { if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark"); } catch (e) {}
+  var t = new URLSearchParams(location.search).get("t") || "";
+  var sub = document.getElementById("sub"), form = document.getElementById("form"), state = document.getElementById("state");
+  function showState(title, text) {
+    form.hidden = true; sub.hidden = true;
+    state.hidden = false; state.textContent = "";
+    var h = document.createElement("strong"); h.textContent = title; state.appendChild(h);
+    if (text) { var p = document.createElement("p"); p.style.margin = "8px 0 0"; p.textContent = text; state.appendChild(p); }
+  }
+  function invalid(kind) {
+    if (kind === "used") showState("This review link has already been used.", "Thank you for sharing your thoughts.");
+    else if (kind === "expired") showState("This review link has expired.", "If you'd still like to leave a review, email support@ambrette.store.");
+    else showState("This review link isn't valid.", "Please use the link from your review email, or email support@ambrette.store.");
+  }
+  if (!/^[a-f0-9]{64}$/.test(t)) { invalid("invalid"); return; }
+
+  function build(items) {
+    sub.hidden = false;
+    sub.textContent = items.length === 1 ? "Rate your item and add a comment if you like." : "Rate each item and add a comment if you like.";
+    var ratings = {};
+    items.forEach(function (it) {
+      var box = document.createElement("div"); box.className = "item";
+      var title = document.createElement("p"); title.className = "item-title"; title.textContent = it.title; box.appendChild(title);
+      var rate = document.createElement("div"); rate.className = "rate"; rate.setAttribute("role", "radiogroup"); rate.setAttribute("aria-label", "Stars for " + it.title);
+      var btns = [];
+      for (var s = 1; s <= 5; s++) (function (s) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = "\u2605"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.setAttribute("aria-label", s + (s === 1 ? " star" : " stars"));
+        b.addEventListener("click", function () {
+          ratings[it.index] = s;
+          btns.forEach(function (x, i) { x.classList.toggle("on", i < s); x.setAttribute("aria-checked", i + 1 === s ? "true" : "false"); });
+          update();
+        });
+        btns.push(b); rate.appendChild(b);
+      })(s);
+      box.appendChild(rate);
+      var ta = document.createElement("textarea"); ta.maxLength = 1000; ta.placeholder = "Comment (optional)"; ta.setAttribute("aria-label", "Comment for " + it.title); ta.dataset.index = it.index;
+      box.appendChild(ta);
+      var hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "Optional, up to 1,000 characters."; box.appendChild(hint);
+      form.appendChild(box);
+    });
+    var send = document.createElement("button"); send.type = "submit"; send.className = "send"; send.textContent = "Submit review"; send.disabled = true;
+    form.appendChild(send);
+    var msg = document.createElement("p"); msg.className = "msg"; msg.hidden = true; form.appendChild(msg);
+    function update() { send.disabled = !items.some(function (it) { return ratings[it.index]; }); }
+    form.hidden = false;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var reviews = [];
+      items.forEach(function (it) {
+        if (!ratings[it.index]) return;
+        var ta = form.querySelector('textarea[data-index="' + it.index + '"]');
+        reviews.push({ index: it.index, rating: ratings[it.index], comment: ta ? ta.value : "" });
+      });
+      if (!reviews.length) return;
+      send.disabled = true; send.textContent = "Submitting…"; msg.hidden = true;
+      fetch(API + "/reviews/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: t, reviews: reviews }) })
+        .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+        .then(function (x) {
+          if (x.d && x.d.ok) { showState("Thank you for your review.", "It will appear on the site once it has been checked."); return; }
+          if (x.status === 404 || x.status === 410) { invalid(x.d && x.d.error); return; }
+          throw new Error("bad");
+        })
+        .catch(function () { msg.textContent = "Couldn't submit your review. Please try again."; msg.hidden = false; send.disabled = false; send.textContent = "Submit review"; });
+    });
+  }
+
+  fetch(API + "/reviews/form?t=" + encodeURIComponent(t), { mode: "cors" })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (x) {
+      if (x.d && x.d.ok && Array.isArray(x.d.items) && x.d.items.length) build(x.d.items);
+      else invalid(x.d && x.d.error);
+    })
+    .catch(function () { showState("Couldn't load your review page.", "Please check your connection and try again."); });
+})();
+</script>
+<!-- END VERIFIED-BUYER REVIEWS (MB-94) -->
+</body>
+</html>

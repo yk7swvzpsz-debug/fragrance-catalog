@@ -276,6 +276,53 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
     <div class="p-sec-head"><h2 class="p-sec-title">Customer Profiles</h2></div>
     <div class="list" id="p-prof-list"></div>
   </section>
+
+  <!-- BEGIN VERIFIED-BUYER REVIEWS (MB-94) -->
+  <section id="rv-admin" aria-labelledby="rv-admin-title" style="margin-top:28px">
+    <div class="bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <h2 id="rv-admin-title" style="font-size:18px;margin:0">Reviews <span class="n" id="rv-admin-count"></span></h2>
+      <button type="button" class="btn" id="rv-admin-refresh">Refresh</button>
+    </div>
+    <div class="pills" role="tablist" aria-label="Review status" id="rv-admin-pills" style="margin-top:10px">
+      <button type="button" class="pill on" data-rvfilter="pending">Pending</button>
+      <button type="button" class="pill" data-rvfilter="approved">Approved</button>
+      <button type="button" class="pill" data-rvfilter="removed">Removed</button>
+      <button type="button" class="pill" data-rvfilter="all">All</button>
+    </div>
+    <p class="note" id="rv-admin-note" hidden></p>
+    <div class="list" id="rv-admin-list"></div>
+    <details id="rv-admin-requests" style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Review request emails</summary><div class="list" id="rv-admin-req-list" style="margin-top:8px"></div></details>
+  </section>
+  <!-- END VERIFIED-BUYER REVIEWS (MB-94) -->
+
+  <!-- BEGIN LOCAL DELIVERY (friends-only) -->
+  <section id="ld-admin" aria-labelledby="ld-admin-title" style="margin-top:28px">
+    <div class="bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <h2 id="ld-admin-title" style="font-size:18px;margin:0">Local Delivery</h2>
+      <button type="button" class="btn" id="ld-refresh">Refresh</button>
+    </div>
+    <p class="note" id="ld-note" hidden></p>
+
+    <h3 class="ld-h">Local delivery orders <span class="n" id="ld-orders-count"></span></h3>
+    <div class="list" id="ld-orders"></div>
+
+    <h3 class="ld-h">Local delivery friends <span class="n" id="ld-friends-count"></span></h3>
+    <p class="ld-help">Friends on this list can choose free Local Delivery by entering their email or phone in the bag. Friends don't need the backup code or a ZIP check.</p>
+    <form id="ld-friend-form" class="ld-form" autocomplete="off">
+      <input type="email" id="ld-friend-email" placeholder="Email" autocomplete="off">
+      <input type="tel" id="ld-friend-phone" placeholder="Phone" autocomplete="off">
+      <input type="text" id="ld-friend-note" placeholder="Note (optional, private)" maxlength="80" autocomplete="off">
+      <button type="submit" class="btn primary" id="ld-friend-add">Add friend</button>
+    </form>
+    <p class="note err" id="ld-friend-err" hidden></p>
+    <div class="list" id="ld-friends"></div>
+
+    <h3 class="ld-h">Local delivery ZIP codes</h3>
+    <p class="ld-help">The backup code only unlocks Local Delivery when the buyer enters one of these delivery ZIP codes. Every local order is also checked against this list after payment, using the address from checkout. <span id="ld-zips-source"></span></p>
+    <textarea id="ld-zips" rows="4" spellcheck="false" aria-label="Allowed local delivery ZIP codes"></textarea>
+    <div class="ld-row"><button type="button" class="btn primary" id="ld-zips-save">Save ZIP codes</button><span class="saved" id="ld-zips-msg"></span></div>
+  </section>
+  <!-- END LOCAL DELIVERY (friends-only) -->
 </main>
 
 <script>
@@ -947,6 +994,336 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
   var saved = ss(true);
   if (saved) { token = saved; load(true); } else { showGate(false); }
 })();
+</script>
+<script>
+/* BEGIN VERIFIED-BUYER REVIEWS (MB-94) — review moderation in the back office.
+   Talks only to the checkout worker. Uses the same owner sign-in token as the rest of the page. */
+(function () {
+  "use strict";
+  var RV_API = "https://ambrette-checkout.5csw8mhymb.workers.dev";
+  var RV_KEY = "bo-requests-auth";
+  var app = document.getElementById("app");
+  var list = document.getElementById("rv-admin-list"), note = document.getElementById("rv-admin-note");
+  var reqList = document.getElementById("rv-admin-req-list"), countEl = document.getElementById("rv-admin-count");
+  if (!app || !list) return;
+  var reviews = [], requests = [], filter = "pending";
+  var css = '#rv-admin{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif}'
+    + '.rv-card{border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:14px;margin-top:10px;background:#fff}'
+    + '.rv-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}'
+    + '.rv-stars{color:#1d1d1f;font-size:17px;letter-spacing:1px}.rv-stars .off{color:#d2d2d7}'
+    + '.rv-item{font-weight:600;font-size:14.5px;margin-top:6px}'
+    + '.rv-comment{font-size:14.5px;line-height:1.5;margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere}'
+    + '.rv-meta{font-size:12.5px;color:#6e6e73;margin-top:6px}'
+    + '.rv-status{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.06)}'
+    + '.rv-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}'
+    + 'html.dark .rv-card{background:#1c1c1e;border-color:rgba(255,255,255,.1)}html.dark .rv-stars{color:#f2f2f2}html.dark .rv-stars .off{color:#48484a}html.dark .rv-status{background:rgba(255,255,255,.1)}';
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  function tok() { try { return sessionStorage.getItem(RV_KEY); } catch (e) { return null; } }
+  function setNote(t) { note.hidden = !t; note.textContent = t || ""; }
+  function fmt(iso) { if (!iso) return ""; var d = new Date(iso); return isFinite(d) ? d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : ""; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ "Authorization": "Bearer " + (tok() || "") }, opts.headers || {});
+    return fetch(RV_API + path, opts).then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); });
+  }
+  function render() {
+    var pending = reviews.filter(function (r) { return r.status === "pending"; }).length;
+    countEl.textContent = pending ? "(" + pending + " pending)" : "";
+    list.textContent = "";
+    var shown = reviews.filter(function (r) { return filter === "all" || r.status === filter; });
+    if (!shown.length) { list.appendChild(el("p", "note", filter === "pending" ? "No reviews waiting for approval." : "No reviews here.")); }
+    shown.forEach(function (r) {
+      var c = el("div", "rv-card"); c.setAttribute("data-review-id", r.id);
+      var top = el("div", "rv-top");
+      var s = el("span", "rv-stars");
+      for (var i = 1; i <= 5; i++) { var sp = el("span", i <= r.rating ? "" : "off", "\u2605"); s.appendChild(sp); }
+      s.setAttribute("aria-label", r.rating + " out of 5 stars");
+      top.appendChild(s);
+      top.appendChild(el("span", "rv-status", r.status.charAt(0).toUpperCase() + r.status.slice(1)));
+      c.appendChild(top);
+      c.appendChild(el("div", "rv-item", r.item_title || ""));
+      if (r.comment) c.appendChild(el("p", "rv-comment", r.comment));
+      var meta = "Verified Buyer \u00b7 " + fmt(r.submitted_at) + (r.order_number ? " \u00b7 Order " + r.order_number : "") + (r.product_key ? " \u00b7 " + r.product_key.replace(":", " /") : "");
+      c.appendChild(el("div", "rv-meta", meta));
+      var acts = el("div", "rv-actions");
+      function btn(label, action, primary) {
+        var b = el("button", "btn" + (primary ? " primary" : ""), label); b.type = "button";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          api("/reviews/admin/moderate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, action: action }) })
+            .then(function (x) { if (!x.d || !x.d.ok) throw new Error("bad"); r.status = x.d.review.status; render(); })
+            .catch(function () { setNote("Couldn't update that review. Please try again."); b.disabled = false; });
+        });
+        acts.appendChild(b);
+      }
+      if (r.status !== "approved") btn("Approve", "approve", true);
+      if (r.status !== "removed") btn("Remove", "remove", false);
+      if (r.status !== "pending") btn("Move back to pending", "pending", false);
+      c.appendChild(acts);
+      list.appendChild(c);
+    });
+    reqList.textContent = "";
+    if (!requests.length) reqList.appendChild(el("p", "note", "No orders are scheduled for a review request yet."));
+    requests.forEach(function (q) {
+      var c = el("div", "rv-card");
+      c.appendChild(el("div", "rv-item", (q.order_number ? "Order " + q.order_number : "Order " + String(q.order_id).slice(0, 10) + "\u2026") + " \u00b7 " + q.fulfillment_status));
+      var line;
+      if (q.review_submitted_at) line = "Review submitted " + fmt(q.review_submitted_at);
+      else if (q.review_email_sent) line = "Review email sent " + fmt(q.review_email_sent_at);
+      else if (q.review_email_error) line = "Review email failed: " + q.review_email_error;
+      else if (q.review_due_at) line = "Review email scheduled for " + fmt(q.review_due_at);
+      else line = "Not scheduled (mark the order shipped or delivered)";
+      c.appendChild(el("div", "rv-meta", line));
+      if (!q.review_submitted_at && q.fulfillment_status !== "refunded") {
+        var b = el("button", "btn", q.review_email_sent ? "Resend review email" : "Send review email now"); b.type = "button";
+        b.style.marginTop = "8px";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          api("/reviews/admin/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: q.order_id }) })
+            .then(function (x) { if (!x.d || !x.d.ok) throw new Error((x.d && x.d.error) || "bad"); load(); })
+            .catch(function (e) { setNote("Couldn't send the review email (" + e.message + ")."); b.disabled = false; });
+        });
+        c.appendChild(b);
+      }
+      reqList.appendChild(c);
+    });
+  }
+  function load() {
+    if (app.hidden || !tok()) return;
+    setNote("");
+    api("/reviews/admin").then(function (x) {
+      if (x.status === 401) { setNote("Reviews: not authorized."); return; }
+      if (!x.d || !x.d.ok) throw new Error("bad");
+      reviews = x.d.reviews || []; requests = x.d.requests || []; render();
+    }).catch(function () { setNote("Couldn't load reviews."); });
+  }
+  document.getElementById("rv-admin-refresh").addEventListener("click", load);
+  document.querySelectorAll("#rv-admin-pills .pill").forEach(function (b) {
+    b.addEventListener("click", function () {
+      filter = b.dataset.rvfilter;
+      document.querySelectorAll("#rv-admin-pills .pill").forEach(function (x) { x.classList.toggle("on", x === b); });
+      render();
+    });
+  });
+  new MutationObserver(load).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  // The sign-in stores the token just after the app is shown, so retry briefly until it is there.
+  var tries = 0;
+  (function waitToken() { if (!app.hidden && tok()) { load(); return; } if (++tries < 40) setTimeout(waitToken, 250); })();
+  document.getElementById("o-refresh") && document.getElementById("o-refresh").addEventListener("click", load);
+  load();
+})();
+/* END VERIFIED-BUYER REVIEWS (MB-94) */
+</script>
+
+<script>
+/* BEGIN LOCAL DELIVERY (friends-only) — back office: local orders, friends list, ZIP list.
+   Talks only to the checkout worker. Uses the same owner sign-in token as the rest of the page. */
+(function () {
+  "use strict";
+  var LD_API = "https://ambrette-checkout.5csw8mhymb.workers.dev";
+  var LD_KEY = "bo-requests-auth";
+  var root = document.getElementById("ld-admin"), app = document.getElementById("app");
+  if (!root || !app) return;
+  var css = '#ld-admin{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif}'
+    + '#ld-admin .ld-h{font-size:15px;margin:18px 0 8px}#ld-admin .ld-help{font-size:12.5px;color:var(--muted);margin:0 0 8px;line-height:1.45}'
+    + '.ld-card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:var(--card,#fff)}'
+    + '.ld-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.ld-oid{font-weight:600;font-size:14px;overflow-wrap:anywhere}'
+    + '.ld-badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#e8f1ff;color:#0a4ea3;margin:2px 4px 2px 0}'
+    + '.ld-badge.warn{background:#ffe9e6;color:#b00020}.ld-badge.ok{background:#e6f6ea;color:#1d6b32}'
+    + '.ld-meta{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45;overflow-wrap:anywhere}.ld-items{font-size:14px;margin-top:6px}'
+    + '.ld-warn{margin-top:8px;padding:9px 11px;border-radius:10px;background:#fff4d6;border-left:4px solid #c90;font-size:13px;line-height:1.45}'
+    + '.ld-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.ld-actions input[type=file]{font-size:12.5px;max-width:100%}'
+    + '.ld-photo{display:block;max-width:180px;max-height:180px;border-radius:10px;margin-top:8px;border:1px solid var(--line)}'
+    + '.ld-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ld-form input{font:inherit;font-size:16px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--text);min-width:0}'
+    + '.ld-form button{grid-column:1 / -1;justify-content:center}'
+    + '.ld-friend{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}'
+    + '.ld-friend .v{overflow-wrap:anywhere}.ld-friend .n2{display:block;font-size:12px;color:var(--muted)}'
+    + '#ld-zips{width:100%;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--text);box-sizing:border-box}'
+    + '.ld-row{display:flex;gap:10px;align-items:center;margin-top:8px}'
+    + 'html.dark .ld-badge{background:#16304f;color:#9cc4ff}html.dark .ld-badge.warn{background:#4a1d1d;color:#ffb4b4}html.dark .ld-badge.ok{background:#173a22;color:#9be0ad}html.dark .ld-warn{background:#3d3018;color:#f5d58f}';
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  function tok() { try { return sessionStorage.getItem(LD_KEY); } catch (e) { return null; } }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function money(c) { var n = Number(c); return isFinite(n) ? "$" + (n / 100).toFixed(2) : ""; }
+  function fmt(iso) { if (!iso) return ""; var d = new Date(iso); return isFinite(d.getTime()) ? d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : ""; }
+  var note = document.getElementById("ld-note");
+  function setNote(t) { note.hidden = !t; note.textContent = t || ""; }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.cache = "no-store";
+    opts.headers = Object.assign({ "Authorization": "Bearer " + (tok() || "") }, opts.headers || {});
+    return fetch(LD_API + path, opts).then(function (r) {
+      var ct = r.headers.get("Content-Type") || "";
+      if (ct.indexOf("application/json") >= 0) return r.json().then(function (d) { return { status: r.status, d: d || {} }; });
+      return r.blob().then(function (b) { return { status: r.status, blob: b }; });
+    });
+  }
+  function post(path, body) { return api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); }
+
+  // ----- Local orders -----
+  var ordersEl = document.getElementById("ld-orders");
+  function fmtAddr(o) {
+    var a = o.shipping_address; if (!a) return "";
+    var addr = a.address && typeof a.address === "object" ? a.address : a;
+    return [addr.line1, addr.line2, [addr.city, addr.state, addr.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  }
+  function shrinkPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1280, w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement("canvas"); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+      img.src = url;
+    });
+  }
+  function showPhoto(o, imgEl) {
+    api("/orders/local-photo?order_id=" + encodeURIComponent(o.order_id || o.id)).then(function (r) {
+      if (r.status === 200 && r.blob) imgEl.src = URL.createObjectURL(r.blob);
+    });
+  }
+  function renderOrders(orders) {
+    var local = orders.filter(function (o) { return o.local_delivery === true; });
+    document.getElementById("ld-orders-count").textContent = local.length ? "(" + local.length + ")" : "";
+    ordersEl.textContent = "";
+    if (!local.length) { ordersEl.appendChild(el("p", "note", "No local delivery orders yet.")); return; }
+    local.forEach(function (o) {
+      var id = o.order_id || o.id;
+      var c = el("div", "ld-card"); c.setAttribute("data-ld-order", id);
+      var top = el("div", "ld-top");
+      top.appendChild(el("div", "ld-oid", "Order " + (o.order_number || id)));
+      top.appendChild(el("div", "ld-meta", fmt(o.paid_at || o.created)));
+      c.appendChild(top);
+      var badges = el("div");
+      badges.appendChild(el("span", "ld-badge", "Local Delivery"));
+      badges.appendChild(el("span", "ld-badge", o.friend_match ? "Friend match" + (o.friend_match_by ? " (" + o.friend_match_by + ")" : "") : (o.local_delivery_via === "code" ? "Backup code" : "")));
+      var delivered = !!o.local_delivered_at || String(o.fulfillment_status) === "delivered";
+      badges.appendChild(el("span", "ld-badge " + (delivered ? "ok" : ""), delivered ? "Delivered" : "Not delivered yet"));
+      if (o.local_zip_mismatch) badges.appendChild(el("span", "ld-badge warn", "ZIP MISMATCH"));
+      c.appendChild(badges);
+      var who = [o.customer_name, o.customer_email].filter(Boolean).join(" · ");
+      if (who) c.appendChild(el("div", "ld-meta", who));
+      var addr = fmtAddr(o);
+      if (addr) c.appendChild(el("div", "ld-meta", "Deliver to: " + addr));
+      var items = (Array.isArray(o.items) ? o.items : []).map(function (it) { return (it.qty || 1) + " × " + (it.name || ""); }).join(", ") || o.items_summary || "";
+      if (items) c.appendChild(el("div", "ld-items", items));
+      c.appendChild(el("div", "ld-meta", "Total paid " + money(o.total_cents) + " · Delivery " + (Number(o.shipping_cents) === 0 ? "Free" : money(o.shipping_cents))));
+      if (o.local_zip_mismatch) {
+        c.appendChild(el("div", "ld-warn", "ZIP MISMATCH: " + (o.local_zip_mismatch_reason || "The delivery address is outside the local delivery area.") + " Hand-deliver only if it's nearby; otherwise ship it with standard shipping or cancel and refund."));
+      } else if (o.local_zip_changed) {
+        c.appendChild(el("div", "ld-warn", "The checkout ZIP (" + (o.local_address_zip || "") + ") differs from the ZIP entered in the bag (" + (o.local_code_zip || "") + "), but it is still in the local area."));
+      }
+      if (o.local_delivered_at) c.appendChild(el("div", "ld-meta", "Marked delivered " + fmt(o.local_delivered_at)));
+      if (o.local_delivery_photo) {
+        var img = el("img", "ld-photo"); img.alt = "Delivery photo";
+        c.appendChild(img); showPhoto(o, img);
+      }
+      if (!delivered || !o.local_delivery_photo) {
+        var act = el("div", "ld-actions");
+        var file = el("input"); file.type = "file"; file.accept = "image/*"; file.setAttribute("aria-label", "Delivery photo");
+        var btn = el("button", "btn primary", delivered ? "Add delivery photo" : "Mark delivered"); btn.type = "button";
+        var msg = el("span", "saved");
+        act.appendChild(file); act.appendChild(btn); act.appendChild(msg);
+        c.appendChild(act);
+        btn.addEventListener("click", function () {
+          btn.disabled = true; msg.textContent = "";
+          var prep = file.files && file.files[0] ? shrinkPhoto(file.files[0]) : Promise.resolve(null);
+          prep.then(function (dataUrl) {
+            var body = { order_id: id };
+            if (dataUrl) { body.photo_base64 = dataUrl; body.photo_type = "image/jpeg"; }
+            if (delivered) body.remark = false;
+            return post("/orders/local-delivered", body);
+          }).then(function (r) {
+            if (r.status === 200 && r.d.ok) { loadOrders(); }
+            else { msg.textContent = (r.d && r.d.error) || "Couldn't save. Please try again."; btn.disabled = false; }
+          }).catch(function () { msg.textContent = "Couldn't read that photo. Try another one."; btn.disabled = false; });
+        });
+      }
+      ordersEl.appendChild(c);
+    });
+  }
+  function loadOrders() {
+    return api("/orders").then(function (r) {
+      if (r.status !== 200) throw new Error("orders");
+      renderOrders(Array.isArray(r.d.orders) ? r.d.orders : []);
+    });
+  }
+
+  // ----- Friends list -----
+  var friendsEl = document.getElementById("ld-friends"), friendErr = document.getElementById("ld-friend-err");
+  function fmtPhone(p) { return p && p.length === 10 ? "(" + p.slice(0, 3) + ") " + p.slice(3, 6) + "-" + p.slice(6) : (p || ""); }
+  function renderFriends(friends) {
+    document.getElementById("ld-friends-count").textContent = friends.length ? "(" + friends.length + ")" : "";
+    friendsEl.textContent = "";
+    if (!friends.length) { friendsEl.appendChild(el("p", "note", "No friends added yet.")); return; }
+    friends.forEach(function (f) {
+      var row = el("div", "ld-friend"); row.setAttribute("data-ld-friend", f.id);
+      var v = el("div", "v", [f.email, fmtPhone(f.phone)].filter(Boolean).join(" · "));
+      if (f.note) v.appendChild(el("span", "n2", f.note));
+      row.appendChild(v);
+      var rm = el("button", "btn danger", "Remove"); rm.type = "button";
+      rm.addEventListener("click", function () {
+        if (!confirm("Remove this friend from local delivery?")) return;
+        rm.disabled = true;
+        post("/local-delivery/friends/remove", { id: f.id }).then(function (r) { if (r.status === 200) renderFriends(r.d.friends || []); else rm.disabled = false; });
+      });
+      row.appendChild(rm);
+      friendsEl.appendChild(row);
+    });
+  }
+  function loadFriends() {
+    return api("/local-delivery/friends").then(function (r) { if (r.status === 200) renderFriends(r.d.friends || []); else throw new Error("friends"); });
+  }
+  document.getElementById("ld-friend-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    friendErr.hidden = true;
+    var email = document.getElementById("ld-friend-email").value.trim(), phone = document.getElementById("ld-friend-phone").value.trim(), n = document.getElementById("ld-friend-note").value.trim();
+    if (!email && !phone) { friendErr.textContent = "Enter an email or a phone number."; friendErr.hidden = false; return; }
+    post("/local-delivery/friends", { email: email, phone: phone, note: n }).then(function (r) {
+      if (r.status === 200 && r.d.ok) {
+        renderFriends(r.d.friends || []);
+        document.getElementById("ld-friend-email").value = ""; document.getElementById("ld-friend-phone").value = ""; document.getElementById("ld-friend-note").value = "";
+      } else { friendErr.textContent = (r.d && r.d.error) || "Couldn't add. Please try again."; friendErr.hidden = false; }
+    }).catch(function () { friendErr.textContent = "Couldn't connect. Please try again."; friendErr.hidden = false; });
+  });
+
+  // ----- ZIP list -----
+  var zipsEl = document.getElementById("ld-zips"), zipsMsg = document.getElementById("ld-zips-msg");
+  function loadZips() {
+    return api("/local-delivery/zips").then(function (r) {
+      if (r.status !== 200) throw new Error("zips");
+      zipsEl.value = (r.d.zips || []).join(", ");
+      document.getElementById("ld-zips-source").textContent = r.d.source === "default" ? "Showing the starter list; save to make it yours." : "";
+    });
+  }
+  document.getElementById("ld-zips-save").addEventListener("click", function () {
+    var list = zipsEl.value.split(/[\s,;]+/).filter(Boolean);
+    zipsMsg.textContent = "";
+    post("/local-delivery/zips", { zips: list }).then(function (r) {
+      if (r.status === 200 && r.d.ok) { zipsEl.value = (r.d.zips || []).join(", "); document.getElementById("ld-zips-source").textContent = ""; zipsMsg.textContent = "Saved \u2713"; }
+      else zipsMsg.textContent = (r.d && r.d.error) || "Couldn't save.";
+    });
+  });
+
+  var loaded = false;
+  function loadAll() {
+    if (!tok() || app.hidden) return;
+    loaded = true;
+    Promise.all([loadOrders(), loadFriends(), loadZips()]).then(function () { setNote(""); }).catch(function () { setNote("Couldn't load local delivery. Tap Refresh to try again."); });
+  }
+  document.getElementById("ld-refresh").addEventListener("click", loadAll);
+  new MutationObserver(function () { if (!app.hidden && !loaded) loadAll(); if (app.hidden) loaded = false; }).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  // The sign-in stores the token just after the app is shown, so keep checking briefly until it is there.
+  var ldTries = 0;
+  (function ldWait() { if (loaded) return; if (!app.hidden && tok()) { loadAll(); return; } if (++ldTries < 60) setTimeout(ldWait, 250); })();
+})();
+/* END LOCAL DELIVERY (friends-only) */
 </script>
 </body>
 </html>

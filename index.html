@@ -1455,6 +1455,27 @@ body.dark .bag-checkout { background: #f5f5f7; color: #111; }
 .bag-foot[hidden] { display: none; }
 .bag-drawer .bag-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 
+/* BEGIN LOCAL DELIVERY (friends-only) */
+.bag-local { margin: 10px 0 4px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; color: #3a3a3c; }
+.bag-local-toggle { appearance: none; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; color: #6e6e73; text-decoration: underline; cursor: pointer; }
+.bag-local-panel { margin-top: 6px; display: grid; gap: 8px; }
+.bag-local-panel[hidden], .bag-local-code[hidden], .bag-local-opts[hidden], .bag-local-msg[hidden] { display: none; }
+.bag-local label { display: block; font-size: 12.5px; color: #6e6e73; margin-bottom: 4px; }
+.bag-local-row { display: flex; gap: 6px; }
+.bag-local input[type=text], .bag-local input[type=email] { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(0,0,0,.15); background: #fff; color: #111; }
+.bag-local-btn { appearance: none; border: 1px solid rgba(0,0,0,.15); background: #f5f5f7; color: #111; font: inherit; font-size: 13px; font-weight: 600; padding: 0 14px; border-radius: 10px; cursor: pointer; }
+.bag-local-link { appearance: none; border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: #6e6e73; text-decoration: underline; cursor: pointer; justify-self: start; }
+.bag-local-code { display: grid; gap: 8px; }
+.bag-local-msg { margin: 0; font-size: 12.5px; color: #6e6e73; }
+.bag-local-opts { display: grid; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.035); }
+.bag-local-opt { display: flex !important; align-items: center; gap: 8px; font-size: 13.5px !important; color: #1d1d1f !important; margin: 0 !important; cursor: pointer; }
+body.dark .bag-local { color: #d1d1d6; }
+body.dark .bag-local input[type=text] { background: #1c1c1e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
+body.dark .bag-local-btn { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
+body.dark .bag-local-opts { background: rgba(255,255,255,.06); }
+body.dark .bag-local-opt { color: #f5f5f7 !important; }
+/* END LOCAL DELIVERY (friends-only) */
+
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
 .order-modal[hidden] { display: none; }
@@ -1910,6 +1931,33 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <div class="bag-line"><span id="bag-ship-label">Shipping (US Ground)</span><span id="bag-shipping">$5.00</span></div>
     <div class="bag-line total"><span id="bag-total-label">Total</span><span id="bag-total">$0.00</span></div>
     <p class="bag-disclaimer">Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
+    <!-- BEGIN LOCAL DELIVERY (friends-only) -->
+    <div class="bag-local" id="bag-local">
+      <button type="button" class="bag-local-toggle" id="bag-local-toggle" aria-expanded="false" aria-controls="bag-local-panel">Local friend? Enter your email or phone</button>
+      <div class="bag-local-panel" id="bag-local-panel" hidden>
+        <div>
+          <label for="bag-local-friend">Email or phone</label>
+          <div class="bag-local-row"><input type="text" id="bag-local-friend" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email"><button type="button" class="bag-local-btn" id="bag-local-friend-btn">Check</button></div>
+        </div>
+        <button type="button" class="bag-local-link" id="bag-local-code-link" aria-expanded="false" aria-controls="bag-local-code">Have an access code?</button>
+        <div class="bag-local-code" id="bag-local-code" hidden>
+          <div>
+            <label for="bag-local-code-input">Access code</label>
+            <div class="bag-local-row"><input type="text" id="bag-local-code-input" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          </div>
+          <div>
+            <label for="bag-local-zip">Delivery ZIP code</label>
+            <div class="bag-local-row"><input type="text" id="bag-local-zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"><button type="button" class="bag-local-btn" id="bag-local-code-btn">Check</button></div>
+          </div>
+        </div>
+        <p class="bag-local-msg" id="bag-local-msg" role="status" hidden></p>
+        <div class="bag-local-opts" id="bag-local-opts" hidden role="radiogroup" aria-label="Delivery method">
+          <label class="bag-local-opt"><input type="radio" name="bag-delivery" value="ship" checked> <span>Ship to me (US Ground)</span></label>
+          <label class="bag-local-opt"><input type="radio" name="bag-delivery" value="local"> <span id="bag-local-opt-label">Local Delivery (hand-delivered) &#183; Free</span></label>
+        </div>
+      </div>
+    </div>
+    <!-- END LOCAL DELIVERY (friends-only) -->
     <p class="bag-err" id="bag-err" role="alert" hidden></p>
     <button type="button" class="bag-checkout" id="bag-checkout">Checkout</button>
     <p class="policy-note bag-return-note">Decants are final sale except for damaged, leaking, missing or incorrect items. See our <a href="./terms/">Terms</a>.</p>
@@ -6076,6 +6124,10 @@ function closeAddToHome() {
       }
     }
   }
+  // BEGIN LOCAL DELIVERY (friends-only)
+  var ldBaseRenderDrawer = renderDrawer;
+  renderDrawer = function () { ldBaseRenderDrawer(); if (bag.length) ldRender(); };
+  // END LOCAL DELIVERY (friends-only)
   function renderRail() {
     var rail = document.getElementById("bag-rail");
     if (!rail) return;
@@ -6351,6 +6403,76 @@ function closeAddToHome() {
     }
   };
 
+  // BEGIN LOCAL DELIVERY (friends-only)
+  // The unlock decision is made by the checkout worker. This code only shows what the worker allows,
+  // and checkout re-checks the same details server-side.
+  var ld = { unlocked: false, via: null, price: 0, friend: "", code: "", zip: "", chosen: false };
+  var ldMsg = document.getElementById("bag-local-msg");
+  function ldShowMsg(t) { if (ldMsg) { ldMsg.textContent = t || ""; ldMsg.hidden = !t; } }
+  function ldSelected() { return ld.unlocked && ld.chosen; }
+  function ldRender() {
+    var opts = document.getElementById("bag-local-opts");
+    if (!opts) return;
+    opts.hidden = !ld.unlocked;
+    var local = ldSelected();
+    var radios = opts.querySelectorAll("input[name=bag-delivery]");
+    for (var i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === "local") === local;
+    if (local) {
+      var priceText = ld.price > 0 ? money(ld.price) : "Free";
+      document.getElementById("bag-local-opt-label").textContent = "Local Delivery (hand-delivered) \u00b7 " + priceText;
+      var shipLabel = document.getElementById("bag-ship-label");
+      if (shipLabel) shipLabel.textContent = "Local Delivery (hand-delivered)";
+      document.getElementById("bag-shipping").textContent = ld.price > 0 ? money(ld.price) : "Free";
+      document.getElementById("bag-total").textContent = money(payableSubtotalCents() + ld.price);
+      var prog = document.getElementById("bag-ship-progress");
+      if (prog) prog.hidden = true;
+      var retNote = foot.querySelector(".bag-return-note");
+      if (retNote && hasFullBottle()) {
+        // Signature-on-delivery applies to shipped orders only.
+        retNote.innerHTML = retNote.innerHTML.replace(/^Signature required on delivery \(\$150\+ order\)\. /, "");
+      }
+    } else {
+      var prog2 = document.getElementById("bag-ship-progress");
+      if (prog2 && bag.length) prog2.hidden = false;
+    }
+  }
+  function ldCheck(payload, btn) {
+    if (btn) btn.disabled = true;
+    ldShowMsg("Checking\u2026");
+    return fetch(CHECKOUT_API + "/local-delivery/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status === 200 && res.d.ok && res.d.available) {
+          ld.unlocked = true; ld.via = res.d.via || null; ld.price = Number(res.d.price_cents) || 0; ld.chosen = true;
+          ld.friend = payload.local_friend || ""; ld.code = payload.local_code || ""; ld.zip = payload.local_zip || "";
+          ldShowMsg("Local Delivery (hand-delivered) is available for this order.");
+        } else {
+          ld.unlocked = false; ld.chosen = false;
+          ldShowMsg(res.status === 429 ? "Local delivery is not available right now. Please try again later." : "Local delivery is not available.");
+        }
+        renderDrawer();
+      })
+      .catch(function () { ldShowMsg("Couldn't check right now. Please try again."); })
+      .then(function () { if (btn) btn.disabled = false; });
+  }
+  (function ldInit() {
+    var toggle = document.getElementById("bag-local-toggle"), panel = document.getElementById("bag-local-panel");
+    if (!toggle || !panel) return;
+    toggle.addEventListener("click", function () { panel.hidden = !panel.hidden; toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true"); });
+    var codeLink = document.getElementById("bag-local-code-link"), codeBox = document.getElementById("bag-local-code");
+    codeLink.addEventListener("click", function () { codeBox.hidden = !codeBox.hidden; codeLink.setAttribute("aria-expanded", codeBox.hidden ? "false" : "true"); });
+    var friendBtn = document.getElementById("bag-local-friend-btn"), friendInp = document.getElementById("bag-local-friend");
+    friendBtn.addEventListener("click", function () { var v = friendInp.value.trim(); if (v) ldCheck({ local_friend: v }, friendBtn); });
+    friendInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); friendBtn.click(); } });
+    var codeBtn = document.getElementById("bag-local-code-btn"), codeInp = document.getElementById("bag-local-code-input"), zipInp = document.getElementById("bag-local-zip");
+    codeBtn.addEventListener("click", function () { var c = codeInp.value.trim(); if (c) ldCheck({ local_code: c, local_zip: zipInp.value.trim() }, codeBtn); });
+    zipInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); codeBtn.click(); } });
+    document.getElementById("bag-local-opts").addEventListener("change", function (e) {
+      if (e.target && e.target.name === "bag-delivery") { ld.chosen = e.target.value === "local"; renderDrawer(); }
+    });
+  })();
+  // END LOCAL DELIVERY (friends-only)
+
   // Checkout
   var checkingOut = false;
   checkoutBtn.addEventListener("click", function () {
@@ -6370,7 +6492,10 @@ function closeAddToHome() {
         }),
         success_url: baseUrl + "?checkout=success&session_id={CHECKOUT_SESSION_ID}",
         cancel_url: baseUrl + "?checkout=canceled",
-        free_ship_v: 1
+        free_ship_v: 1,
+        // BEGIN LOCAL DELIVERY (friends-only): re-checked server-side; ignored unless local delivery is selected
+        ...(ldSelected() ? { local_delivery: true, local_friend: ld.friend, local_code: ld.code, local_zip: ld.zip } : {})
+        // END LOCAL DELIVERY (friends-only)
       })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; });
@@ -6379,6 +6504,9 @@ function closeAddToHome() {
       if (!consentUnavailable && res.status === 200 && res.d.ok && res.d.url) { window.location.href = res.d.url; return; }
       var msg;
       if (consentUnavailable) msg = "Checkout is temporarily unavailable. Please try again in a moment.";
+      // BEGIN LOCAL DELIVERY (friends-only)
+      else if (res.d.code === "local_delivery_unavailable") { msg = res.d.error || "Local delivery is not available."; ld.unlocked = false; ld.chosen = false; }
+      // END LOCAL DELIVERY (friends-only)
       else if (res.status === 409 && res.d.state === "held") msg = res.d.error || "This bottle is being checked out by another customer. Please try again in about 30 minutes.";
       else if (res.status === 409) msg = "One of the items in your bag just sold out or is no longer available. Please remove it and try again.";
       else if (res.status === 400) msg = res.d.error || "We couldn't start checkout for this bag. Please review your items and try again.";

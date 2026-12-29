@@ -1272,25 +1272,14 @@ body.dark .req10-pill.sourced, body.dark .req10-pill.notified { background: rgba
 .sr-req-popup[hidden] { display: none !important; }
 body.dark .sr-req-popup { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
 @media (max-width: 700px) { .sr-req-popup { margin-top: 9px; padding: 10px 14px; font-size: 14px; } }
-.pc-tester-wrap { margin: 8px 0 4px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
-.pc-tester-wrap[hidden] { display: none !important; }
-.pc-tester-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.pc-tester-pill { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.14); background: rgba(0, 0, 0, 0.045); color: #3a3a3c; font: inherit; font-size: 11px; font-weight: 600;
-  letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s ease, border-color .15s ease; }
-.pc-tester-pill:hover { background: rgba(0, 0, 0, 0.08); border-color: rgba(0, 0, 0, 0.24); }
-.pc-tester-pill[aria-expanded="true"] { background: #111; color: #fff; border-color: #111; }
-body.dark .pc-tester-pill { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #d1d1d6; }
-body.dark .pc-tester-pill:hover { background: rgba(255, 255, 255, 0.14); }
-body.dark .pc-tester-pill[aria-expanded="true"] { background: #f5f5f7; color: #111; border-color: #f5f5f7; }
-.pc-nocap-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid rgba(180, 83, 9, 0.28); background: rgba(180, 83, 9, 0.09); color: #92400e;
-  font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-body.dark .pc-nocap-pill { border-color: rgba(251, 191, 36, 0.34); background: rgba(251, 191, 36, 0.14); color: #fbbf24; }
-.pc-tester-note { margin: 7px 0 0; padding: 9px 11px; border-radius: 10px; background: rgba(0, 0, 0, 0.04); border: 1px solid rgba(0, 0, 0, 0.07);
-  font-size: 12.5px; line-height: 1.45; color: #48484a; }
-.pc-tester-note[hidden] { display: none !important; }
-body.dark .pc-tester-note { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); color: #c7c7cc; }
+/* Full-bottle tester labels */
+.tester-tag, .pc-nocap-pill { display: inline-block; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 10px; line-height: 1.4; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; color: #444; background: #efefef; padding: 2px 6px; border-radius: 2px; margin-left: 8px; vertical-align: 1px; }
+body.dark .tester-tag, body.dark .pc-nocap-pill { background: rgba(255,255,255,.12); color: #ddd; }
+.tester-tag:first-child { margin-left: 0; }
+.tester-note { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; color: #666; line-height: 1.8; margin: 10px 0 14px; text-align: center; }
+body.dark .tester-note { color: #aaa; }
+.tester-note[hidden] { display: none; }
+.tester-note .tester-tag, .tester-note .pc-nocap-pill { margin: 0 6px 0 0; vertical-align: 1px; }
 
   /* Muted site footer: independent decant disclaimer + legal links */
   .site-footer { text-align: center; padding: 4px 24px 64px; font-size: 12px; line-height: 1.5; color: #86868b; }
@@ -2407,7 +2396,7 @@ function parseInventory(table) {
   const FALLBACK = {
     brand: 0, name: 1, gender: 2, concentration: 3, size: 4,
     retail: 5, sale: 6, sold: 7, top: 8, heart: 9, base: 10,
-    img: 11, hidden: 13, upon: 14, type: 15, cap: 16
+    img: 11, hidden: 13, upon: 14
   };
   const LABELS = {
     brand: ['brand'],
@@ -2460,8 +2449,8 @@ function parseInventory(table) {
       sale: cleanPrice(get(idx.sale)),
       qty: (soldVal === 'yes' || soldVal === 'sold') ? 0 : 1,
       uponRequest: get(idx.upon).toLowerCase() === 'yes',
-      type: get(idx.type),
-      cap: get(idx.cap),
+      type: idx.type >= 0 ? get(idx.type) : (/^\s*10\s*ml\s*$/i.test(get(idx.size)) ? '' : 'Tester'),
+      cap: idx.cap >= 0 ? get(idx.cap) : '',
       notes: {
         top: get(idx.top),
         heart: get(idx.heart),
@@ -2638,6 +2627,15 @@ function travelCompositeSrc(img, thumb) {
   return thumb ? ("images/10ml/thumbs/" + slug + ".webp") : ("images/10ml/" + slug + ".png");
 }
 
+function isFullBottleItem(item) {
+  return !!item && !item.travel && !/^\s*10\s*ml\s*$/i.test(String(item.size || ""));
+}
+function isTesterItem(item) {
+  return isFullBottleItem(item) && String(item.type || "").trim().toLowerCase() === "tester";
+}
+function isNoCapItem(item) {
+  return isFullBottleItem(item) && /^(no|false|no cap)$/i.test(String(item.cap || "").trim());
+}
 function render() {
   const grid = document.getElementById("grid");
   const nextKey = gridWarmKey();
@@ -5750,58 +5748,26 @@ function closeAddToHome() {
       });
   });
 
-  // Popup-only ⓘ TESTER + No Cap pills (Full Bottles only, never on 10ml Travel or grid cards)
+  // Tester note and No Cap tag: full bottles only, never 10ml Travel.
   function syncTesterPills(cardEl, item) {
-    var wrap = cardEl.querySelector(".pc-tester-wrap");
-    var isFull = !!(item && !item.travel);
-    var isTester = isFull && String(item.type || "").trim().toLowerCase() === "tester";
-    var isNoCap = isFull && String(item.cap || "").trim().toLowerCase() === "no";
+    var wrap = cardEl.querySelector(".tester-note");
+    var isTester = isTesterItem(item);
+    var isNoCap = isNoCapItem(item);
     if (!isTester && !isNoCap) {
       if (wrap) wrap.hidden = true;
       return;
     }
     if (!wrap) {
       wrap = document.createElement("div");
-      wrap.className = "pc-tester-wrap";
-      ["pointerdown", "mousedown", "touchstart"].forEach(function (t) {
-        wrap.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
-      });
+      wrap.className = "tester-note";
       var info = cardEl.querySelector(".pc-info");
       var meta = cardEl.querySelector(".pc-meta");
       if (meta && meta.parentNode === info) info.insertBefore(wrap, meta.nextSibling);
       else if (info) info.appendChild(wrap);
     }
-    wrap.innerHTML = "";
-    var pills = document.createElement("div");
-    pills.className = "pc-tester-pills";
-    var noteEl = null;
-    if (isTester) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pc-tester-pill";
-      btn.setAttribute("aria-expanded", "false");
-      btn.textContent = "\u24d8 TESTER";
-      noteEl = document.createElement("div");
-      noteEl.className = "pc-tester-note";
-      noteEl.hidden = true;
-      noteEl.textContent = "Brand-new, unused authentic manufacturer tester \u2014 exact same fragrance as retail. Stock photo shown; ships in a plain tester box, and without a cap where marked No Cap.";
-      btn.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var open = btn.getAttribute("aria-expanded") === "true";
-        btn.setAttribute("aria-expanded", open ? "false" : "true");
-        noteEl.hidden = open;
-      });
-      pills.appendChild(btn);
-    }
-    if (isNoCap) {
-      var nc = document.createElement("span");
-      nc.className = "pc-nocap-pill";
-      nc.textContent = "No Cap";
-      pills.appendChild(nc);
-    }
-    wrap.appendChild(pills);
-    if (noteEl) wrap.appendChild(noteEl);
+    wrap.innerHTML = (isTester ? '<span class="tester-tag">Tester</span>' : "") +
+      (isNoCap ? '<span class="pc-nocap-pill">No Cap</span>' : "") +
+      (isTester ? '<span>Authentic tester: 100% original, brand new, plain or no box.</span>' : "");
     wrap.hidden = false;
   }
 

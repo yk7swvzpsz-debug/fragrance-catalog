@@ -1515,6 +1515,22 @@ body.dark #bag-drawer .bag-head { background: #1c1c1e; }
 #bag-drawer .bag-keyboard-space { display: block; flex: none; height: 0; pointer-events: none; }
 #bag-drawer input[type=text], #bag-drawer input[type=email], #bag-drawer input[type=tel], #bag-drawer input[type=search], #bag-drawer textarea, #bag-drawer select { font-size: 16px; scroll-margin-top: 80px; }
 /* END BAG SCROLL FIX */
+/* BEGIN PREVIEW BAG PILLS */
+#bag-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 12px; }
+#bag-drawer #bag-pills .bag-pill { appearance: none; -webkit-appearance: none; display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-width: 0; height: 44px; margin: 0; padding: 0 10px; border: 1px solid #d2d2d7; border-radius: 999px; background: #fff; color: #6e6e73; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 15px; font-weight: 400; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease; }
+#bag-drawer #bag-pills .bag-pill svg { flex: none; width: 17px; height: 17px; }
+#bag-drawer #bag-pills .bag-pill[aria-expanded="true"] { background: #000; border-color: #000; color: #fff; }
+#bag-drawer #bag-pills .bag-pill:focus-visible { outline: 2px solid #6e6e73; outline-offset: 2px; }
+body.dark #bag-drawer #bag-pills .bag-pill { background: transparent; border-color: #48484a; color: #a1a1a6; }
+body.dark #bag-drawer #bag-pills .bag-pill[aria-expanded="true"] { background: #000; border-color: #8e8e93; color: #fff; }
+body.dark #bag-drawer #bag-pills .bag-pill:focus-visible { outline-color: #d2d2d7; }
+#bag-drawer #bag-code, #bag-drawer #bag-local { margin: 0; }
+#bag-drawer #bag-code-panel, #bag-drawer #bag-local-panel { margin-top: 0; padding: 4px 3px 16px; }
+#bag-drawer .bag-disclaimer[hidden] { display: none !important; }
+@media (max-width: 350px) { #bag-drawer #bag-pills .bag-pill { gap: 5px; padding: 0 6px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { #bag-drawer #bag-pills .bag-pill { transition: none; } }
+/* END PREVIEW BAG PILLS */
+
 /* END LOCAL DELIVERY (friends-only) */
 
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
@@ -1972,10 +1988,14 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <div class="bag-line code-line" id="bag-code-line" hidden><span id="bag-code-label">Code</span><span id="bag-code-amt">−$0.00</span></div>
     <div class="bag-line"><span id="bag-ship-label">Shipping (US Ground)</span><span id="bag-shipping">$5.00</span></div>
     <div class="bag-line total"><span id="bag-total-label">Total</span><span id="bag-total">$0.00</span></div>
-    <p class="bag-disclaimer">Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
+    <!-- BEGIN PREVIEW BAG PILLS -->
+    <div class="bag-pills" id="bag-pills">
+      <button type="button" class="bag-pill bag-code-toggle" id="bag-code-toggle" aria-expanded="false" aria-controls="bag-code-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Add code</span></button>
+      <button type="button" class="bag-pill bag-local-toggle" id="bag-local-toggle" aria-expanded="false" aria-controls="bag-local-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span>Local delivery</span></button>
+    </div>
+    <!-- END PREVIEW BAG PILLS -->
     <!-- BEGIN DISCOUNT CODES (website codes) -->
     <div class="bag-code" id="bag-code">
-      <button type="button" class="bag-code-toggle" id="bag-code-toggle" aria-expanded="false" aria-controls="bag-code-panel">Have a code?</button>
       <div class="bag-code-panel" id="bag-code-panel" hidden>
         <div id="bag-code-entry-row">
           <label for="bag-code-entry">Discount code</label>
@@ -1988,7 +2008,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <!-- END DISCOUNT CODES (website codes) -->
     <!-- BEGIN LOCAL DELIVERY (friends-only) -->
     <div class="bag-local" id="bag-local">
-      <button type="button" class="bag-local-toggle" id="bag-local-toggle" aria-expanded="false" aria-controls="bag-local-panel">Local delivery?</button>
       <div class="bag-local-panel" id="bag-local-panel" hidden>
         <div>
           <label for="bag-local-entry">Email, phone, or access code</label>
@@ -2006,6 +2025,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
       </div>
     </div>
     <!-- END LOCAL DELIVERY (friends-only) -->
+    <p class="bag-disclaimer" hidden>Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
     <p class="bag-err" id="bag-err" role="alert" hidden></p>
     <button type="button" class="bag-checkout" id="bag-checkout">Checkout</button>
     <p class="policy-note bag-return-note">Decants are final sale except for damaged, leaking, missing or incorrect items. See our <a href="./terms/">Terms</a>.</p>
@@ -6638,7 +6658,13 @@ function closeAddToHome() {
     }
   }
   var dcBaseRenderDrawer = renderDrawer;
-  renderDrawer = function () { dcBaseRenderDrawer(); dcRender(); };
+  renderDrawer = function () {
+    dcBaseRenderDrawer(); dcRender();
+    // BEGIN PREVIEW BAG PILLS
+    var note = foot.querySelector(".bag-disclaimer");
+    if (note) note.hidden = !bag.some(function (x) { return x.kind !== "full_bottle"; });
+    // END PREVIEW BAG PILLS
+  };
   (function dcInit() {
     var toggle = document.getElementById("bag-code-toggle"), panel = document.getElementById("bag-code-panel");
     var entry = document.getElementById("bag-code-entry"), applyBtn = document.getElementById("bag-code-apply");
@@ -6815,45 +6841,59 @@ function closeAddToHome() {
     }
 
     var disclosures = [];
-    ["bag-code-panel", "bag-local-panel"].forEach(function (id) {
-      var panel = document.getElementById(id);
-      if (!panel) return;
-      var state = { panel: panel, anim: null, opening: false, full: 0, hidden: panel.hidden, synthetic: false };
+    ["code", "local"].forEach(function (kind) {
+      var panel = document.getElementById("bag-" + kind + "-panel");
+      var toggle = document.getElementById("bag-" + kind + "-toggle");
+      if (!panel || !toggle) return;
+      var state = { panel: panel, anim: null, opening: false, full: 0 };
       disclosures.push(state);
+      var isOpen = !panel.hidden;
+      var observer = new MutationObserver(function () { check(); });
+      observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
       new MutationObserver(function () {
-        if (state.synthetic) { state.synthetic = false; return; }
-        if (panel.hidden === state.hidden) return;
-        var opening = !panel.hidden;
-        var wasAnimating = !!state.anim;
-        var from = wasAnimating ? panel.getBoundingClientRect().height : 0;
-        var fromOpacity = wasAnimating ? parseFloat(getComputedStyle(panel).opacity) : (opening ? 0 : 1);
+        var expanded = toggle.getAttribute("aria-expanded") === "true";
+        if (expanded !== isOpen) transition(expanded);
+      }).observe(toggle, { attributes: true, attributeFilter: ["aria-expanded"] });
+
+      function setHidden(value) {
+        panel.hidden = value;
+        observer.takeRecords();
+      }
+      function check() {
+        var actualOpen = !panel.hidden;
+        // A closing panel remains rendered until its slide finishes.
+        if (state.anim && !state.opening && actualOpen) return;
+        if (actualOpen !== isOpen) transition(actualOpen);
+      }
+      function transition(open) {
+        if (open === isOpen) return;
+        var cs = getComputedStyle(panel);
+        var from = state.anim ? panel.getBoundingClientRect().height : (isOpen ? panel.getBoundingClientRect().height : 0);
+        var fromOpacity = state.anim ? parseFloat(cs.opacity) : (isOpen ? 1 : 0);
         if (state.anim) { state.anim.onfinish = null; state.anim.cancel(); state.anim = null; }
-        state.hidden = panel.hidden;
-        // Close immediately so the panel's hidden state always matches its toggle.
-        if (!opening || reduced() || !panel.animate || !d.classList.contains("open")) return;
-        if (!opening) {
-          // Measure and keep the closing section rendered until its collapse finishes.
-          state.synthetic = true;
-          panel.hidden = false;
-        }
+        isOpen = open;
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        panel.inert = !open;
+        if (!open && panel.contains(document.activeElement)) document.activeElement.blur();
+        setHidden(false);
         var full = panel.getBoundingClientRect().height;
-        if (!opening && !wasAnimating) from = full;
-        state.opening = opening;
+        state.opening = open;
         state.full = full;
+        if (reduced() || !panel.animate || !d.classList.contains("open")) {
+          setHidden(!open);
+          return;
+        }
         var anim = panel.animate([
-          { height: from + "px", opacity: fromOpacity, marginTop: opening && from < 1 ? "0px" : "6px", overflow: "hidden" },
-          { height: (opening ? full : 0) + "px", opacity: opening ? 1 : 0, marginTop: opening ? "6px" : "0px", overflow: "hidden" }
-        ], { duration: opening ? 300 : 220, easing: "cubic-bezier(.22, .8, .3, 1)" });
+          { height: from + "px", opacity: fromOpacity, overflow: "hidden" },
+          { height: (open ? full : 0) + "px", opacity: open ? 1 : 0, overflow: "hidden" }
+        ], { duration: 200, easing: "ease" });
         state.anim = anim;
         anim.onfinish = function () {
           if (state.anim !== anim) return;
           state.anim = null;
-          if (!opening) {
-            state.synthetic = true;
-            panel.hidden = true;
-          }
+          setHidden(!open);
         };
-      }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+      }
     });
 
     function schedule() {

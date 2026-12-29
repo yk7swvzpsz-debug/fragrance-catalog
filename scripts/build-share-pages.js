@@ -169,7 +169,7 @@ function pageHtml(item, slug, siteTitle) {
     + '<link rel="icon" href="../favicon.ico?v=7f2ad3647e" sizes="16x16 32x32 48x48">\n'
     + '<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=7f2ad3647e">\n'
     + '<link rel="icon" type="image/png" sizes="512x512" href="../favicon-512x512.png?v=7f2ad3647e">\n'
-    + '<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=7f2ad3647e">\n'
+    + '<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=w1">\n'
     + '<link rel="manifest" href="../site.webmanifest">\n'
     + '<meta name="application-name" content="Ambrette">\n'
     + '<meta name="apple-mobile-web-app-title" content="Ambrette">\n'

@@ -384,7 +384,7 @@ html.pc-open .pc::after { top: 100%; bottom: auto; }
 .pc-size{color:#777}
 .pc-meta .retail{text-decoration:line-through;color:#888;font-variant-numeric:tabular-nums}
 .pc-meta .sale{color:#c00;font-weight:700;font-size:15.5px;font-variant-numeric:tabular-nums}
-.pc-notes{margin:12px auto 0;padding-top:0;border-top:0;display:grid;width:fit-content;max-width:100%;grid-template-columns:auto minmax(0,auto);gap:7px 12px;align-items:baseline;text-align:left}
+.pc-notes{margin:5px auto 0;padding-top:0;border-top:0;display:grid;width:fit-content;max-width:100%;grid-template-columns:auto minmax(0,auto);gap:7px 12px;align-items:baseline;text-align:left}
 .pc-notes dt{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:#999;font-weight:600;white-space:nowrap}
 .pc-notes dd{margin:0;font-size:13.5px;line-height:1.45;color:#555}
 body.dark .pc-card,body.dark .pc-info{background:#1c1c1c;color:#eee}
@@ -619,14 +619,14 @@ body.dark .travel-price { color: #f5f5f7; }
 .grid.view-3 .travel-kind { font-size: 11px; }
 .pc-travel-note { margin-top: 10px; font-size: 12.5px; line-height: 1.35; color: #6e6e73; text-align: center; }
 body.dark .pc-travel-note, .pc.dark .pc-travel-note { color: #a1a1a6; }
-@media (max-width: 700px) { .pc-travel-note { font-size: 11px; margin-top: 6px; } .pc .pc-notes { margin-top: 12px; padding-top: 0; } }
+@media (max-width: 700px) { .pc-travel-note { font-size: 11px; margin-top: 6px; } .pc .pc-notes { margin-top: 5px; padding-top: 0; } }
 @media (max-width: 374px) { .pc-travel-note { font-size: 9.5px; } }
 /* keep the size toggle, note and all three note rows visible inside the pop-up */
 .pc-info:has(.size-toggle:not([hidden])) { padding-top: 10px; padding-bottom: 12px; }
 .pc-info:has(.size-toggle:not([hidden])) .pc-brand { }
 .size-toggle { margin-top: 8px; }
 .pc-travel-note { margin-top: 7px; }
-.pc-info:has(.size-toggle:not([hidden])) .pc-notes { margin-top: 12px; padding-top: 0; gap: 5px 12px; }
+.pc-info:has(.size-toggle:not([hidden])) .pc-notes { margin-top: 5px; padding-top: 0; gap: 5px 12px; }
 @media (max-width: 700px) { .size-toggle { margin-top: 7px; } .pc-travel-note { margin-top: 5px; } }
 
 .pc-meta .travel-price-modal { color: #c00; font-weight: 700; font-size: 15.5px; font-variant-numeric: tabular-nums; }
@@ -779,7 +779,7 @@ body.dark .pc-trust-col svg { color: #dcb865; }
 body.dark .pc-trust-t { color: #f1e6cc; }
 body.dark .pc-trust-s { color: #b8b0a2; }
 body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102, 0.16); }
-.pc-info:has(.pc-trust:not([hidden])) .pc-notes { margin-top: 12px; padding-top: 0; }
+.pc-info:has(.pc-trust:not([hidden])) .pc-notes { margin-top: 5px; padding-top: 0; }
 @media (max-width: 700px) {
   .pc-info:has(.pc-trust:not([hidden])) { padding: 11px 14px 12px; }
   .pc-trust { margin-top: 8px; padding: 8px 9px 7px; border-radius: 12px; }
@@ -789,7 +789,7 @@ body.dark .pc-trust-foot { color: #9c948a; border-top-color: rgba(224, 187, 102,
   .pc-trust-t { font-size: 9px; letter-spacing: 0.06em; }
   .pc-trust-s { font-size: 9.5px; }
   .pc-trust-foot { margin-top: 6px; padding-top: 6px; font-size: 9.5px; }
-  .pc-info:has(.pc-trust:not([hidden])) .pc-notes { margin-top: 12px; padding-top: 0; gap: 5px 10px; }
+  .pc-info:has(.pc-trust:not([hidden])) .pc-notes { margin-top: 5px; padding-top: 0; gap: 5px 10px; }
   .pc-info:has(.pc-trust:not([hidden])) .pc-notes dd { font-size: 12.5px; }
 }
 @media (max-width: 374px) { .pc-trust-col svg { display: none; } }

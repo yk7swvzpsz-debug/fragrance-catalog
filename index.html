@@ -1627,6 +1627,13 @@ body.dark #bag-drawer #bag-pills .bag-pill:focus-visible { outline-color: #d2d2d
 /* END PREVIEW BAG PILLS */
 
 /* END LOCAL DELIVERY (friends-only) */
+/* BEGIN LOCAL DELIVERY DISABLED STYLE */
+#bag-pills.local-delivery-off { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+#bag-drawer #bag-pills.local-delivery-off #bag-code-toggle { width: min(100%, 240px); }
+#bag-drawer #bag-pills.local-delivery-off #bag-local-toggle,
+#bag-drawer #bag-local.local-delivery-off,
+#bag-drawer #bag-local.local-delivery-off #bag-local-panel { display: none !important; }
+/* END LOCAL DELIVERY DISABLED STYLE */
 
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
@@ -6733,10 +6740,20 @@ function closeAddToHome() {
   // BEGIN LOCAL DELIVERY (friends-only)
   // The unlock decision is made by the checkout worker. This code only shows what the worker allows,
   // and checkout re-checks the same details server-side.
+  // Set to true to restore Local delivery in the bag.
+  var LOCAL_DELIVERY_ENABLED = false;
+  if (!LOCAL_DELIVERY_ENABLED) {
+    var ldPills = document.getElementById("bag-pills");
+    var ldToggle = document.getElementById("bag-local-toggle");
+    var ldBox = document.getElementById("bag-local");
+    if (ldPills) ldPills.classList.add("local-delivery-off");
+    if (ldToggle) ldToggle.hidden = true;
+    if (ldBox) { ldBox.hidden = true; ldBox.classList.add("local-delivery-off"); }
+  }
   var ld = { unlocked: false, via: null, price: 0, friend: "", code: "", zip: "", chosen: false };
   var ldMsg = document.getElementById("bag-local-msg");
   function ldShowMsg(t) { if (ldMsg) { ldMsg.textContent = t || ""; ldMsg.hidden = !t; } }
-  function ldSelected() { return ld.unlocked && ld.chosen; }
+  function ldSelected() { return LOCAL_DELIVERY_ENABLED && ld.unlocked && ld.chosen; }
   function ldRender() {
     var opts = document.getElementById("bag-local-opts");
     if (!opts) return;
@@ -6764,6 +6781,7 @@ function closeAddToHome() {
     }
   }
   function ldCheck(payload, btn) {
+    if (!LOCAL_DELIVERY_ENABLED) return Promise.resolve();
     if (btn) btn.disabled = true;
     ldShowMsg("Checking\u2026");
     return fetch(CHECKOUT_API + "/local-delivery/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
@@ -6791,6 +6809,7 @@ function closeAddToHome() {
     return /^[+]?[\d\s().-]+$/.test(s);
   }
   (function ldInit() {
+    if (!LOCAL_DELIVERY_ENABLED) return;
     var toggle = document.getElementById("bag-local-toggle"), panel = document.getElementById("bag-local-panel");
     if (!toggle || !panel) return;
     var entry = document.getElementById("bag-local-entry"), applyBtn = document.getElementById("bag-local-apply");

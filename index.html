@@ -1031,6 +1031,55 @@ body.dark .flt-clear { border-color: rgba(255, 255, 255, 0.2); }
 .flt-view { appearance: none; flex: 1 1 auto; border-radius: 12px; border: 0; background: #1c1c1e; color: #fff; font: inherit; font-size: 14.5px; font-weight: 600; padding: 12px 16px; cursor: pointer; }
 body.dark .flt-view { background: #f5f5f7; color: #111; }
 
+
+/* Filter drawer: branded header and balanced sections */
+.flt-drawer { background: rgba(250, 249, 246, 0.96); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
+body.dark .flt-drawer { background: rgba(28, 28, 30, 0.96); }
+.flt-head { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: calc(14px + env(safe-area-inset-top)) 24px 12px; flex-shrink: 0; }
+.flt-brand { grid-column: 1 / -1; grid-row: 1; justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.16em; max-width: 100%; padding: 26px 0 20px; font-size: clamp(40px, 12vw, 48px); }
+.flt-wordmark { font-family: "Pirata One", serif; font-size: 1em; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1; overflow-wrap: anywhere; text-align: center; }
+.flt-brand .header-logo { display: block; flex: none; width: 0.9067em; height: 0.89em; color: #A07D2C; transform: translateY(-0.05em); }
+body.dark .flt-brand .header-logo { color: #C9A24E; }
+.flt-head .flt-close { grid-column: 2; grid-row: 2; }
+.flt-subhead { grid-column: 1; grid-row: 2; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.flt-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.flt-total { font-size: 13px; color: #6e6e73; white-space: nowrap; }
+body.dark .flt-total { color: #b0b0b5; }
+.flt-body { padding: 0 24px 20px; min-height: 0; }
+.flt-sec { padding: 0; }
+.flt-sec-head { min-height: 76px; padding: 16px 0; gap: 12px; }
+.flt-sec-copy { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.flt-sec-title { font-size: 20px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; }
+.flt-sec-summary { font-size: 13.5px; line-height: 1.3; color: #6e6e73; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+body.dark .flt-sec-summary { color: #b0b0b5; }
+.flt-sec-summary.active { color: #1c1c1e; font-weight: 500; }
+body.dark .flt-sec-summary.active { color: #f5f5f7; }
+.flt-sec-count { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: #1c1c1e; color: #fff; font-size: 12px; font-weight: 600; }
+body.dark .flt-sec-count { background: #f5f5f7; color: #111; }
+.flt-sec-chev { flex: none; box-sizing: content-box; width: 16px; height: 16px; padding: 7px; border-radius: 50%; background: rgba(0, 0, 0, 0.045); opacity: 0.8; }
+body.dark .flt-sec-chev { background: rgba(255, 255, 255, 0.08); }
+.flt-sec-body { padding-bottom: 14px; }
+.flt-meta { margin: 0 0 10px; font-size: 13px; }
+.flt-opts { gap: 4px; }
+.flt-opt { min-height: 44px; padding: 8px 0; position: relative; font-size: 16px; }
+.flt-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.flt-opt .flt-n { margin-left: auto; flex: none; font-size: 13.5px; color: #6e6e73; }
+body.dark .flt-opt .flt-n { color: #b0b0b5; }
+.flt-box { width: 22px; height: 22px; border-radius: 6px; }
+.flt-opt:has(input:checked) { font-weight: 500; color: #1c1c1e; }
+body.dark .flt-opt:has(input:checked) { color: #f5f5f7; }
+.flt-sold-row { padding: 12px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+body.dark .flt-sold-row { border-bottom-color: rgba(255, 255, 255, 0.1); }
+.flt-drawer button:focus-visible:not(.flt-close) { outline: 2px solid #A07D2C; outline-offset: 2px; }
+.flt-foot { padding-left: 24px; padding-right: 24px; padding-top: 14px; flex-shrink: 0; }
+.flt-clear { min-height: 48px; }
+.flt-view { min-height: 48px; }
+@media (max-width: 340px) {
+  .flt-head { padding-left: 16px; padding-right: 16px; }
+  .flt-body, .flt-foot { padding-left: 16px; padding-right: 16px; }
+  .flt-brand { font-size: 36px; }
+}
+
 /* Desktop: view toggle lives in the header */
 .header-actions .view-toggle { margin-left: 0; }
 @media (max-width: 768px) { .header-actions .view-toggle { display: none !important; } }
@@ -2303,7 +2352,11 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 <div class="flt-backdrop" id="flt-backdrop" aria-hidden="true"></div>
 <aside class="flt-drawer" id="flt-drawer" role="dialog" aria-modal="true" aria-labelledby="flt-title" aria-hidden="true">
   <div class="flt-head">
-    <span class="flt-title" id="flt-title">Filter</span>
+    <div class="flt-brand"><span class="flt-wordmark" id="flt-wordmark">Ambrette</span><svg class="header-logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="38 43 218 214" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="ambrette-filter-logo-bulb"><path d="M194.6 156 C183 162 171.5 173 171.5 189 C171.5 207 181 223.5 194.6 223.5 C208 223.5 217.8 207 217.8 189 C217.8 173 206 162 194.6 156 Z"/></clipPath></defs><g stroke-width="6.4"><path d="M76 113.5 C64 116 52 126 46.5 142 C43.2 152 42.6 164 43.5 174 C45 190 50 208 56 222 C60 232 64 239 68 242 C70.5 243.8 73.5 244 78 244 L130 244 C134.5 244 137.5 243.8 140 242 C144 239 148 232 152 222 C158 208 163 190 164.5 174 C165.4 164 164.8 152 161.5 142 C156 126 144 116 132 113.5"/><path d="M79 112 L79 106 Q79 103 82 103 L126 103 Q129 103 129 106 L129 112 Z"/><path d="M88.5 103 L88.5 78 L121.5 78 L121.5 103"/><path d="M96 78 L96 56 C96 46 112 46 112 56 L112 78"/><path d="M112 60.5 L126 60.5 L126 70 L112 70"/><path d="M126 65 C146 66 160 72 170 84 C182 98 188 116 192.5 137"/><path d="M186.5 137 L199 137 L199 154 L186.5 154 Z"/><path d="M194.6 154 C182 160 169.5 172 169.5 189 C169.5 208 180 225.5 194.6 225.5 C209 225.5 219.8 208 219.8 189 C219.8 172 207 160 194.6 154 Z"/><path d="M190.2 226 L199 226 L201 232 L188 232 Z"/></g><g stroke-width="2.4"><path d="M88.5 83 L121.5 83"/><path d="M88.5 98 L121.5 98"/><path d="M81 107.5 L127 107.5"/></g><g stroke-width="3.6"><path d="M104 130 L72 168 L104 214 L136 168 Z"/><path d="M92 114.5 L84 146 L72 168"/><path d="M116 114.5 L124 146 L136 168"/><path d="M104 114 L104 130"/><path d="M72 168 L88 206 L104 214"/><path d="M136 168 L120 206 L104 214"/><path d="M88 206 L80 243"/><path d="M120 206 L128 243"/><path d="M104 214 L104 243"/></g><g stroke-width="2.7" clip-path="url(#ambrette-filter-logo-bulb)"><path d="M146 150 L206 230"/><path d="M158 150 L218 230"/><path d="M170 150 L230 230"/><path d="M182 150 L242 230"/><path d="M194 150 L254 230"/><path d="M146 230 L206 150"/><path d="M158 230 L218 150"/><path d="M170 230 L230 150"/><path d="M182 230 L242 150"/><path d="M194 230 L254 150"/></g><g stroke-width="3.8"><path d="M190.2 232.2 C186 237.2 186.6 243.8 193 246.4 C205 250.8 224 249.6 244 245.4"/><path d="M194.4 232.2 C192.2 237 194.8 242.2 201.2 244 C214 247.4 230 246.6 246 242.6"/><path d="M197.8 232 C200.8 236.4 206.6 240.2 216 241.2 C227 242.2 238 241.2 248.6 238.6"/></g></svg></div>
+    <div class="flt-subhead">
+      <span class="flt-title" id="flt-title">Filter</span>
+      <span class="flt-total" id="flt-total" aria-live="polite">No filters selected</span>
+    </div>
     <button type="button" class="flt-close" id="flt-close" aria-label="Close filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="flt-body" id="flt-body"></div>
@@ -2516,6 +2569,8 @@ function applySettings(settings) {
     const wordmark = heading.querySelector('.header-wordmark');
     (wordmark || heading).textContent = title;
   }
+  const filterWordmark = document.getElementById("flt-wordmark");
+  if (filterWordmark) filterWordmark.textContent = title;
   const og = document.querySelector('meta[property="og:title"]');
   if (og) og.setAttribute('content', seoTitle);
   const twitterTitle = document.querySelector('meta[name="twitter:title"]');
@@ -4739,18 +4794,27 @@ function fltClearAll() {
 function fltCheckbox(kind, value, label, count, checked) {
   return '<label class="flt-opt' + (count === 0 && !checked ? " zero" : "") + '"><input type="checkbox" data-kind="' + kind + '" value="' + fltEsc(value) + '"' + (checked ? " checked" : "") + '>'
     + '<span class="flt-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-    + '<span>' + fltEsc(label) + ' <span class="flt-n">(' + count + ')</span></span></label>';
+    + '<span class="flt-label">' + fltEsc(label) + '</span><span class="flt-n">' + count + '</span></label>';
 }
 function fltSectionHead(key, title) {
-  return '<button type="button" class="flt-sec-head" data-toggle="' + key + '" aria-expanded="true"><span class="flt-sec-title">' + title + '</span>'
-    + '<svg class="flt-sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>';
+  const selected = key === "gender" ? fltGenders : key === "conc" ? fltConc : fltBrands;
+  let summary = "Any";
+  if (selected.length) {
+    const names = selected.map(function (v) { return key === "gender" ? v.charAt(0).toUpperCase() + v.slice(1) : v; });
+    summary = names.join(", ");
+  }
+  return '<button type="button" class="flt-sec-head" data-toggle="' + key + '" aria-expanded="true">'
+    + '<span class="flt-sec-copy"><span class="flt-sec-title">' + title + '</span>'
+    + '<span class="flt-sec-summary' + (selected.length ? ' active' : '') + '">' + fltEsc(summary) + '</span></span>'
+    + (selected.length ? '<span class="flt-sec-count" aria-label="' + selected.length + ' selected">' + selected.length + '</span>' : '')
+    + '<svg class="flt-sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>';
 }
 
 function fltRenderDrawer(resetCollapsed) {
   const body = document.getElementById("flt-body");
   if (!body) return;
   const existing = body.querySelectorAll(".flt-sec");
-  const collapsed = (resetCollapsed || !existing.length) ? { gender: true, conc: true, brand: true } : {};
+  const collapsed = (resetCollapsed || !existing.length) ? { gender: false, conc: true, brand: true } : {};
   if (!resetCollapsed && existing.length) {
     existing.forEach(function (s) { collapsed[s.dataset.sec] = s.classList.contains("collapsed"); });
   }
@@ -4798,6 +4862,12 @@ function fltRenderDrawer(resetCollapsed) {
     soldSec = '<div class="flt-sold-row">' + fltCheckbox("sold", "sold", "Sold", soldCount, currentSection === "sold") + '</div>';
   }
   body.innerHTML = g + c + br + soldSec;
+  body.querySelectorAll(".flt-sec").forEach(function (sec) {
+    sec.querySelector(".flt-sec-head").setAttribute("aria-expanded", sec.classList.contains("collapsed") ? "false" : "true");
+  });
+  const total = document.getElementById("flt-total");
+  const active = fltActiveCount();
+  if (total) total.textContent = active ? active + " filter" + (active === 1 ? "" : "s") + " selected" : "No filters selected";
   fltUpdateViewBtn();
 }
 

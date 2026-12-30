@@ -6982,6 +6982,42 @@ function closeAddToHome() {
   })();
   // END BAG SCROLL FIX
 
+
+  // BEGIN CHECKOUT OWNER: same browser can replace its own open Stripe session
+  function checkoutOwnerToken() {
+    var key = "ambrette-checkout-owner";
+    var t = "";
+    try { t = localStorage.getItem(key) || ""; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{16,80}$/.test(t)) {
+      t = "";
+      try { if (window.crypto && crypto.randomUUID) t = crypto.randomUUID().replace(/-/g, ""); } catch (e) {}
+      if (!/^[A-Za-z0-9_-]{16,80}$/.test(t)) t = (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g, "");
+      try { localStorage.setItem(key, t); } catch (e) {}
+    }
+    return t;
+  }
+  function rememberCheckoutSession(id) {
+    try {
+      if (id) localStorage.setItem("ambrette-checkout-session", id);
+      else localStorage.removeItem("ambrette-checkout-session");
+    } catch (e) {}
+  }
+  function releaseOwnCheckout() {
+    var sid = "";
+    try { sid = localStorage.getItem("ambrette-checkout-session") || ""; } catch (e) {}
+    if (!sid) return;
+    fetch(CHECKOUT_API + "/checkout/release", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ checkout_owner: checkoutOwnerToken(), session_id: sid }),
+      keepalive: true
+    }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {
+      if (d && d.ok) rememberCheckoutSession("");
+      if (typeof refreshBottleStatuses === "function") refreshBottleStatuses();
+    }).catch(function () {});
+  }
+  // END CHECKOUT OWNER
+
   // Checkout
   var checkingOut = false;
   checkoutBtn.addEventListener("click", function () {
@@ -7002,6 +7038,7 @@ function closeAddToHome() {
         success_url: baseUrl + "?checkout=success&session_id={CHECKOUT_SESSION_ID}",
         cancel_url: baseUrl + "?checkout=canceled",
         free_ship_v: 1,
+        checkout_owner: checkoutOwnerToken(),
         // BEGIN DISCOUNT CODES: only the code text is sent; the worker recomputes the discount
         ...(dc.applied && dc.code ? { discount_code: dc.code } : {}),
         // END DISCOUNT CODES
@@ -7013,7 +7050,7 @@ function closeAddToHome() {
       return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; });
     }).then(function (res) {
       var consentUnavailable = res.d.code === "terms_consent_unavailable" || res.d.terms_consent === "unavailable";
-      if (!consentUnavailable && res.status === 200 && res.d.ok && res.d.url) { window.location.href = res.d.url; return; }
+      if (!consentUnavailable && res.status === 200 && res.d.ok && res.d.url) { rememberCheckoutSession(res.d.session_id || ""); window.location.href = res.d.url; return; }
       var msg;
       if (consentUnavailable) msg = "Checkout is temporarily unavailable. Please try again in a moment.";
       // BEGIN LOCAL DELIVERY (friends-only)
@@ -7022,7 +7059,7 @@ function closeAddToHome() {
       // BEGIN DISCOUNT CODES
       else if (res.d.code === "discount_code_invalid") { msg = res.d.error || "This code isn't valid."; dcClear(msg); var cp = document.getElementById("bag-code-panel"); if (cp) cp.hidden = false; }
       // END DISCOUNT CODES
-      else if (res.status === 409 && res.d.state === "held") msg = res.d.error || "This bottle is being checked out by another customer. Please try again in about 30 minutes.";
+      else if (res.status === 409 && res.d.state === "held") msg = res.d.error || "Someone is checking out this bottle right now. It will be available again in about 30 minutes if they don't finish.";
       else if (res.status === 409) msg = "One of the items in your bag just sold out or is no longer available. Please remove it and try again.";
       else if (res.status === 400) msg = res.d.error || "We couldn't start checkout for this bag. Please review your items and try again.";
       else msg = "Checkout is temporarily unavailable. Please try again in a moment.";
@@ -7036,7 +7073,14 @@ function closeAddToHome() {
   });
   refreshBottleStatuses();
   function resetCheckout() { checkingOut = false; checkoutBtn.disabled = false; checkoutBtn.textContent = "Checkout"; }
-  window.addEventListener("pageshow", function (e) { if (e.persisted) resetCheckout(); });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) resetCheckout();
+    var nav = "";
+    try { nav = (performance.getEntriesByType("navigation")[0] || {}).type || ""; } catch (err) {}
+    var canceled = false;
+    try { canceled = new URLSearchParams(window.location.search).get("checkout") === "canceled"; } catch (err) {}
+    if (e.persisted || nav === "back_forward" || canceled) releaseOwnCheckout();
+  });
 
   // Return from Stripe
   function cleanParams(keys) {
@@ -7092,6 +7136,7 @@ function closeAddToHome() {
         })
         .catch(function () { cleanParams(["checkout", "session_id"]); });
     } else if (state === "canceled") {
+      releaseOwnCheckout();
       toast.hidden = false;
       toastTimer = setTimeout(hideToast, 7000);
       cleanParams(["checkout", "session_id"]);

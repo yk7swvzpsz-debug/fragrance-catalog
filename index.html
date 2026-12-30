@@ -384,7 +384,7 @@ html.pc-open .pc::after { top: 100%; bottom: auto; }
 .pc-size{color:#777}
 .pc-meta .retail{text-decoration:line-through;color:#888;font-variant-numeric:tabular-nums}
 .pc-meta .sale{color:#c00;font-weight:700;font-size:15.5px;font-variant-numeric:tabular-nums}
-.pc-notes{margin:12px 0 0;padding-top:0;border-top:0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:baseline}
+.pc-notes{margin:12px auto 0;padding-top:0;border-top:0;display:grid;width:fit-content;max-width:100%;grid-template-columns:auto minmax(0,auto);gap:7px 12px;align-items:baseline;text-align:left}
 .pc-notes dt{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:#999;font-weight:600;white-space:nowrap}
 .pc-notes dd{margin:0;font-size:13.5px;line-height:1.45;color:#555}
 body.dark .pc-card,body.dark .pc-info{background:#1c1c1c;color:#eee}

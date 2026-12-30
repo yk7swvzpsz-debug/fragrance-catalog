@@ -120,16 +120,25 @@
 /* Site-wide search: grouped results and tab match counts */
 .search-group-head {
   grid-column: 1 / -1;
-  margin: 6px 2px 0;
-  padding: 8px 2px 0;
+  margin: 14px 2px 0;
+  padding: 14px 2px 0;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #8e8e93;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
 }
-.search-group-head:first-child { margin-top: 0; padding-top: 2px; }
-body.dark .search-group-head { color: #98989d; }
+.search-group-head:first-child { margin-top: 0; padding-top: 10px; }
+body.dark .search-group-head { color: #ffffff; }
+.search-group-count {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #8e8e93;
+  white-space: nowrap;
+}
+body.dark .search-group-count { color: #98989d; }
 .mode-count {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 16px; height: 16px; padding: 0 5px; margin-left: 2px;
@@ -2909,6 +2918,10 @@ function render() {
       const head = document.createElement("div");
       head.className = "search-group-head";
       head.textContent = g.label;
+      const headCount = document.createElement("span");
+      headCount.className = "search-group-count";
+      headCount.textContent = " · " + g.items.length;
+      head.appendChild(headCount);
       grid.appendChild(head);
       g.items.forEach(function (item) { appendCard(item, index++); });
     });
@@ -4357,14 +4370,17 @@ function syncSectionUI() {
 
 function setSection(section, opts) {
   opts = opts || {};
-  if (typeof fltGenders !== "undefined" && !opts.keepFilters) { fltGenders = []; fltBrands = []; fltConc = []; fltPrice = null; }
+  if (typeof fltGenders !== "undefined" && !opts.keepFilters) {
+    if (!opts.keepGender) fltGenders = [];
+    fltBrands = []; fltConc = []; fltPrice = null;
+  }
   if (!opts.keepBrand) brandFilter = "";
   if (section === "sold" && siteSettings && siteSettings.showSoldTab === false) section = "full";
   currentSection = section;
   if (section === "sold") {
     currentFilter = "sold";
   } else if (currentFilter === "sold" || !opts.keepFilter) {
-    currentFilter = "all";
+    currentFilter = (opts.keepGender && fltGenders.length === 1) ? fltGenders[0] : "all";
   }
   document.querySelectorAll('.tab[data-filter]').forEach(function (tab) {
     tab.classList.toggle("active", tab.dataset.filter === currentFilter);
@@ -4641,7 +4657,7 @@ document.querySelectorAll(".tab").forEach(tab => {
   document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
     b.addEventListener("click", function () {
       if (modeOf() === b.dataset.mode && currentSection !== "sold") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-      setSection(b.dataset.mode);
+      setSection(b.dataset.mode, { keepGender: true });
     });
   });
   const a2 = document.getElementById("a2hs-btn");
@@ -4698,7 +4714,7 @@ function fltMatches(item, skip) {
   return true;
 }
 function fltActiveCount() {
-  return fltBrands.length + fltConc.length;
+  return fltGenders.length + fltBrands.length + fltConc.length;
 }
 function fltMoney(n) { return "$" + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0); }
 function fltEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -4717,7 +4733,7 @@ function fltApply(opts) {
 }
 
 function fltClearAll() {
-  fltBrands = []; fltConc = []; fltPrice = null;
+  fltGenders = []; fltBrands = []; fltConc = []; fltPrice = null;
   fltApply();
 }
 
@@ -4735,12 +4751,22 @@ function fltRenderDrawer(resetCollapsed) {
   const body = document.getElementById("flt-body");
   if (!body) return;
   const existing = body.querySelectorAll(".flt-sec");
-  const collapsed = (resetCollapsed || !existing.length) ? { conc: true, brand: true } : {};
+  const collapsed = (resetCollapsed || !existing.length) ? { gender: true, conc: true, brand: true } : {};
   if (!resetCollapsed && existing.length) {
     existing.forEach(function (s) { collapsed[s.dataset.sec] = s.classList.contains("collapsed"); });
   }
   const base = fltBaseItems();
   const countWhere = function (skip, pred) { return base.filter(function (it) { return fltMatches(it, skip) && pred(it); }).length; };
+
+  // Gender
+  let g = '<section class="flt-sec' + (collapsed.gender ? " collapsed" : "") + '" data-sec="gender">' + fltSectionHead("gender", "Gender")
+    + '<div class="flt-sec-body"><div class="flt-meta"><span>' + fltGenders.length + ' selected</span><button type="button" class="flt-reset" data-reset="gender">Reset</button></div><div class="flt-opts">';
+  [["men", "Men"], ["women", "Women"], ["unisex", "Unisex"]].forEach(function (gp) {
+    const isGender = function (it) { return String(it.gender || "").toLowerCase() === gp[0]; };
+    if (!base.some(isGender)) return;
+    g += fltCheckbox("gender", gp[0], gp[1], countWhere("gender", isGender), fltGenders.indexOf(gp[0]) !== -1);
+  });
+  g += '</div></div></section>';
 
   // Concentration
   const concs = {};
@@ -4772,7 +4798,7 @@ function fltRenderDrawer(resetCollapsed) {
     const soldCount = inventory.filter(function (it) { return it.qty === 0; }).length;
     soldSec = '<div class="flt-sold-row">' + fltCheckbox("sold", "sold", "Sold", soldCount, currentSection === "sold") + '</div>';
   }
-  body.innerHTML = c + br + soldSec;
+  body.innerHTML = g + c + br + soldSec;
   fltUpdateViewBtn();
 }
 
@@ -4787,6 +4813,7 @@ function fltRenderChips() {
   const row = document.getElementById("filter-chips");
   if (!row) return;
   const chips = [];
+  fltGenders.forEach(function (gname) { chips.push({ kind: "gender", value: gname, label: gname.charAt(0).toUpperCase() + gname.slice(1) }); });
   fltConc.forEach(function (c) { chips.push({ kind: "conc", value: c, label: c }); });
   fltBrands.forEach(function (bname) { chips.push({ kind: "brand", value: bname, label: bname }); });
   if (!chips.length) { row.hidden = true; row.innerHTML = ""; return; }
@@ -5036,6 +5063,7 @@ function closeUtilSearch(clear) {
       const r = e.target.closest("[data-reset]");
       if (r) {
         const k = r.dataset.reset;
+        if (k === "gender") fltGenders = [];
         if (k === "brand") fltBrands = [];
         if (k === "conc") fltConc = [];
         if (k === "price") fltPrice = null;
@@ -5053,7 +5081,7 @@ function closeUtilSearch(clear) {
         setSection(inp.checked ? "sold" : "full", { keepFilters: false, scrollTop: true });
         return;
       }
-      const list = kind === "brand" ? fltBrands : fltConc;
+      const list = kind === "gender" ? fltGenders : kind === "brand" ? fltBrands : fltConc;
       const i = list.findIndex(function (x) { return x.toLowerCase() === v.toLowerCase(); });
       if (inp.checked && i === -1) list.push(v);
       if (!inp.checked && i !== -1) list.splice(i, 1);
@@ -5085,7 +5113,7 @@ function closeUtilSearch(clear) {
     if (!c) return;
     const kind = c.dataset.kind, v = c.dataset.value;
     if (kind === "price") fltPrice = null;
-    const list = kind === "brand" ? fltBrands : kind === "conc" ? fltConc : null;
+    const list = kind === "gender" ? fltGenders : kind === "brand" ? fltBrands : kind === "conc" ? fltConc : null;
     if (list) { const i = list.findIndex(function (x) { return x.toLowerCase() === v.toLowerCase(); }); if (i !== -1) list.splice(i, 1); }
     fltApply();
   });
@@ -6230,15 +6258,18 @@ function closeAddToHome() {
       }
       var r = document.createElement("div"); r.className = "bag-row";
       var st = document.createElement("div"); st.className = "bag-step";
-      var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "\u2212"; minus.setAttribute("aria-label", "Decrease quantity"); minus.disabled = isBottle || x.qty <= 1;
+      var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "\u2212"; minus.setAttribute("aria-label", "Decrease quantity"); minus.disabled = isBottle;
       var q = document.createElement("span"); q.className = "bag-q"; q.textContent = String(x.qty);
       var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", isBottle ? "Only 1 available" : "Increase quantity"); plus.disabled = isBottle || x.qty >= MAX_PER || n >= MAX_TOTAL;
       var rm = document.createElement("button"); rm.type = "button"; rm.className = "bag-remove"; rm.textContent = "Remove";
       if (!isBottle) {
-        minus.addEventListener("click", function () { if (x.qty > 1) { x.qty--; changed(); } });
+        minus.addEventListener("click", function () {
+          if (x.qty > 1) { x.qty--; changed(); }
+          else removeByShopper(x);
+        });
         plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL) { x.qty++; changed(); } });
       }
-      rm.addEventListener("click", function () { bag.splice(i, 1); changed(); });
+      rm.addEventListener("click", function () { removeByShopper(x); });
       st.appendChild(minus); st.appendChild(q); st.appendChild(plus);
       r.appendChild(st); r.appendChild(rm);
       info.appendChild(b); info.appendChild(nm); info.appendChild(sb); info.appendChild(r);
@@ -6351,7 +6382,25 @@ function closeAddToHome() {
   }
 
   var lastFocus = null, bagScrollY = 0, bagScrollLocked = false;
+  var emptyBagCloseTimer = null;
+  function cancelEmptyBagClose() {
+    if (emptyBagCloseTimer) { clearTimeout(emptyBagCloseTimer); emptyBagCloseTimer = null; }
+  }
+  // Only the shopper's own Remove or minus action closes an emptied bag.
+  function removeByShopper(x) {
+    var at = bag.indexOf(x);
+    if (at < 0) return;
+    bag.splice(at, 1);
+    changed();
+    if (bag.length || !drawer.classList.contains("open")) return;
+    cancelEmptyBagClose();
+    emptyBagCloseTimer = setTimeout(function () {
+      emptyBagCloseTimer = null;
+      if (!bag.length && drawer.classList.contains("open")) closeBag();
+    }, 350);
+  }
   function openBag() {
+    cancelEmptyBagClose();
     lastFocus = document.activeElement;
     bagScrollY = window.scrollY || window.pageYOffset || 0;
     bagScrollLocked = false;
@@ -6364,6 +6413,7 @@ function closeAddToHome() {
     document.getElementById("bag-close").focus({ preventScroll: true });
   }
   function closeBag() {
+    cancelEmptyBagClose();
     var wasOpen = drawer.classList.contains("open");
     drawer.classList.remove("open"); backdrop.classList.remove("open"); drawer.setAttribute("aria-hidden", "true");
     if (lastFocus && lastFocus.isConnected && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}

@@ -6,6 +6,7 @@ const http = require('http');
 const https = require('https');
 const path = require('path');
 const sharp = require('sharp');
+const ogCards = require('./og-cards');
 
 const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'p');
@@ -146,24 +147,28 @@ async function writeOgImage(input, dest) {
     .toFile(dest);
 }
 
-function pageHtml(item, slug, siteTitle) {
+function pageHtml(item, slug, siteTitle, cardKey) {
   const title = siteTitle || 'Ambrette';
-  const image = SITE + '/images/og/' + slug + '.jpg';
+  const productTitle = itemTitle(item);
+  const image = cardKey ? ogCards.cardUrl(SITE, cardKey) : SITE + '/images/og/' + slug + '.jpg';
+  const imgH = cardKey ? '630' : '1200';
   const pageUrl = SITE + '/p/' + slug + '.html';
   const back = '../?item=' + slug;
-  const sizeTags = '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="1200">\n';
+  const sizeTags = '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="' + imgH + '">\n';
   return '<!DOCTYPE html>\n'
     + '<html lang="en">\n'
     + '<head>\n'
     + '<meta charset="UTF-8">\n'
-    + '<title>' + esc(title) + '</title>\n'
+    + '<title>' + esc(productTitle) + ' | ' + esc(title) + '</title>\n'
     + '<meta property="og:site_name" content="Ambrette">\n'
-    + '<meta property="og:title" content="' + esc(title) + '">\n'
-    + '<meta property="og:description" content="Browse available fragrances">\n'
+    + '<meta property="og:title" content="' + esc(productTitle) + '">\n'
+    + '<meta property="og:description" content="' + esc(productTitle + ' at Ambrette. Authentic designer perfume.') + '">\n'
     + '<meta property="og:image" content="' + esc(image) + '">\n'
     + sizeTags
     + '<meta property="og:url" content="' + esc(pageUrl) + '">\n'
     + '<meta name="twitter:card" content="summary_large_image">\n'
+    + '<meta name="twitter:title" content="' + esc(productTitle) + '">\n'
+    + '<meta name="twitter:image" content="' + esc(image) + '">\n'
     + '<meta http-equiv="refresh" content="0;url=' + esc(back) + '">\n'
     + '<script>location.replace(' + JSON.stringify(back) + ');</script>\n'
     + '<link rel="icon" href="../favicon.ico?v=7f2ad3647e" sizes="16x16 32x32 48x48">\n'
@@ -212,6 +217,25 @@ async function main() {
   let written = 0;
   let generated = 0;
   let reused = 0;
+  // Link-preview cards (1200x630): the share button in the shop sends /p/<slug>.html links.
+  const cardEntries = [];
+  const cardKeys = new Map();
+  const cardSources = new Map();
+  for (const item of items) {
+    const slug = itemSlug(item);
+    if (!slug || cardSources.has(slug)) continue;
+    cardSources.set(slug, item);
+  }
+  for (const [slug, item] of cardSources) {
+    let buf = null;
+    try { buf = await sourceBuffer(item); } catch (e) { console.warn('Card image unavailable for ' + slug + ': ' + e.message); }
+    if (!buf) continue;
+    const key = 'share/' + slug;
+    cardKeys.set(slug, key);
+    cardEntries.push({ key, input: buf });
+  }
+  const cardStats = await ogCards.syncCards(cardEntries);
+  console.log('Link cards: ' + cardEntries.length + ' share pages (' + cardStats.made + ' made, ' + cardStats.reused + ' reused, ' + cardStats.removed + ' removed)');
   for (const item of items) {
     const slug = itemSlug(item);
     if (!slug || seen.has(slug)) continue;
@@ -228,7 +252,7 @@ async function main() {
       await writeOgImage(await sourceBuffer(item), imagePath);
       generated += 1;
     }
-    fs.writeFileSync(path.join(OUT_DIR, slug + '.html'), pageHtml(item, slug, siteTitle));
+    fs.writeFileSync(path.join(OUT_DIR, slug + '.html'), pageHtml(item, slug, siteTitle, cardKeys.get(slug)));
     written += 1;
   }
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n');
@@ -240,7 +264,7 @@ async function main() {
   }
   let removedImages = 0;
   for (const name of fs.readdirSync(OG_DIR)) {
-    if (!name.endsWith('.jpg') || name === 'ambrette-og.jpg' || name === 'ambrette-og-square.jpg' || keepImages.has(name)) continue;
+    if (!name.endsWith('.jpg') || name === 'ambrette-home.jpg' || name === 'ambrette-og.jpg' || name === 'ambrette-og-centered.jpg' || name === 'ambrette-og-square.jpg' || keepImages.has(name)) continue;
     fs.unlinkSync(path.join(OG_DIR, name));
     removedImages += 1;
   }

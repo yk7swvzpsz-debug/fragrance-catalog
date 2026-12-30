@@ -10,6 +10,8 @@
 const fs = require('fs');
 const https = require('https');
 const path = require('path');
+const ogCards = require('./og-cards');
+let CARD_KEYS = new Map(); // slug -> link-card key, filled in main()
 
 const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'decants');
@@ -153,6 +155,14 @@ function imageFor(item) {
   try { const u = new URL(raw); if (/\/images\//.test(u.pathname)) file = decodeURIComponent(u.pathname.split('/images/')[1]); } catch (e) { file = raw.replace(/^\.?\/?images\//, ''); }
   if (file && fs.existsSync(path.join(ROOT, 'images', file))) return { rel: 'images/' + file, abs: SITE + '/images/' + file.split('/').map(encodeURIComponent).join('/'), composite: false };
   return { rel: '', abs: '', composite: false };
+}
+
+function compositeSlugOf(item) {
+  const raw = String(item.img || '');
+  const m = raw.match(/\/images\/10ml\/(?:thumbs\/)?([^/?#]+)\.(?:png|webp)(?:[?#]|$)/i);
+  if (m) return decodeURIComponent(m[1]).toLowerCase();
+  const file = decodeURIComponent(raw.split('?')[0].split('/').pop() || '').toLowerCase();
+  return COMPOSITES[file] || '';
 }
 
 // ---- Header from index.html ----
@@ -322,7 +332,7 @@ function footerMarkup(root) {
     + '</footer>\n';
 }
 
-function headCommon(root, title, desc, canonical, image) {
+function headCommon(root, title, desc, canonical, image, ogTitle) {
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n'
     + '<title>' + esc(title) + '</title>\n'
@@ -330,11 +340,16 @@ function headCommon(root, title, desc, canonical, image) {
     + '<link rel="canonical" href="' + esc(canonical) + '">\n'
     + (IS_PREVIEW ? '<meta name="robots" content="noindex,nofollow">\n' : '')
     + '<meta property="og:site_name" content="Ambrette">\n'
-    + '<meta property="og:title" content="' + esc(title) + '">\n'
+    + '<meta property="og:title" content="' + esc(ogTitle || title) + '">\n'
     + '<meta property="og:description" content="' + esc(desc) + '">\n'
-    + (image ? '<meta property="og:image" content="' + esc(image) + '">\n' : '')
+    + (image ? '<meta property="og:image" content="' + esc(image) + '">\n'
+      + '<meta property="og:image:width" content="1200">\n'
+      + '<meta property="og:image:height" content="630">\n' : '')
     + '<meta property="og:url" content="' + esc(canonical) + '">\n'
     + '<meta name="twitter:card" content="summary_large_image">\n'
+    + '<meta name="twitter:title" content="' + esc(ogTitle || title) + '">\n'
+    + '<meta name="twitter:description" content="' + esc(desc) + '">\n'
+    + (image ? '<meta name="twitter:image" content="' + esc(image) + '">\n' : '')
     + iconLinks(root) + '\n'
     + '<meta name="apple-mobile-web-app-title" content="Ambrette">\n'
     + '<style>\n' + baseCss(root) + PAGE_CSS + '</style>\n'
@@ -353,6 +368,18 @@ function priceHtml(item) {
 }
 
 function genderText(g) { g = String(g || ''); return g ? g.charAt(0).toUpperCase() + g.slice(1) : ''; }
+
+// Link-preview title, e.g. "Valentino Vendetta Uomo EDP · 10ml Decant".
+function decantOgTitle(item) {
+  const brand = String(item.brand || '').trim();
+  let name = productName(item);
+  const c = concentrationOf(item);
+  const sc = ogCards.shortConc(c);
+  if (c && sc && c !== sc && name.toLowerCase().endsWith(c.toLowerCase())) {
+    name = name.slice(0, name.length - c.length).trim() + ' ' + sc;
+  }
+  return brand + ' ' + name + ' · 10ml Decant';
+}
 
 function pageFor(item, slug, all) {
   const root = '../../';
@@ -448,9 +475,10 @@ function pageFor(item, slug, all) {
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
     + THEME_JS
-    + '<script src="../../reviews.js?v=1" defer><\/script>\n' // VERIFIED-BUYER REVIEWS
+    + '<script src="../../reviews.js?v=1" defer><\/script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
     + '</body>\n</html>\n';
-  return headCommon(root, title, desc, url, img.abs) + body;
+  const card = CARD_KEYS.get(slug);
+  return headCommon(root, title, desc, url, card ? ogCards.cardUrl(SITE, card) : (img.abs || SITE + '/images/og/ambrette-og-centered.jpg'), decantOgTitle(item)) + body;
 }
 
 function cardGrid(entries, root) {
@@ -498,7 +526,7 @@ function indexPage(all) {
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
     + THEME_JS
     + '</body>\n</html>\n';
-  return headCommon(root, title, desc, url, SITE + '/images/og/ambrette-og.jpg') + body;
+  return headCommon(root, title, desc, url, SITE + '/images/og/ambrette-og-centered.jpg') + body;
 }
 
 function writeIfChanged(file, content) {
@@ -527,6 +555,27 @@ async function main() {
     seen.add(slug);
     all.push({ item, slug });
   }
+  // Link-preview cards: one 1200x630 image per visible decant (hidden/sold decants are not in `all`).
+  CARD_KEYS = new Map();
+  const cardEntries = [];
+  for (const x of all) {
+    const im = imageFor(x.item);
+    let rel = im.rel;
+    let abs = im.abs;
+    if (!rel && !abs) {
+      // The composite exists on the live site but not in this checkout (preview can lag live listings).
+      const slug = compositeSlugOf(x.item);
+      if (slug) { rel = 'images/10ml/' + slug + '.png'; abs = SITE + '/images/10ml/' + encodeURIComponent(slug) + '.png'; }
+    }
+    let buf = null;
+    try { buf = await ogCards.loadImage(rel, abs); } catch (e) { console.warn('Card image unavailable for ' + x.slug + ': ' + e.message); }
+    if (!buf) continue;
+    const key = 'decants/' + x.slug;
+    CARD_KEYS.set(x.slug, key);
+    cardEntries.push({ key, input: buf });
+  }
+  const cardStats = await ogCards.syncCards(cardEntries);
+  console.log('Link cards: ' + cardEntries.length + ' decants (' + cardStats.made + ' made, ' + cardStats.reused + ' reused, ' + cardStats.removed + ' removed)');
   fs.mkdirSync(OUT_DIR, { recursive: true });
   let changed = 0;
   for (const x of all) if (writeIfChanged(path.join(OUT_DIR, x.slug, 'index.html'), pageFor(x.item, x.slug, all))) changed++;

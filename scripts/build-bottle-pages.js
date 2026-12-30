@@ -11,6 +11,8 @@
 const fs = require('fs');
 const https = require('https');
 const path = require('path');
+const ogCards = require('./og-cards');
+let CARD_KEYS = new Map(); // slug -> link-card key, filled in main()
 
 const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'bottles');
@@ -253,7 +255,7 @@ function baseCss(root) {
 
 const THEME_JS = '<script>(function(){try{if(localStorage.getItem("theme")==="dark")document.body.classList.add("dark");}catch(e){}window.ambretteToggleTheme=function(){document.body.classList.toggle("dark");try{localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");}catch(e){}};try{var b=JSON.parse(localStorage.getItem("fc-bag-10ml")||"[]");var n=Array.isArray(b)?b.reduce(function(s,x){return s+(parseInt(x&&x.qty,10)||0);},0):0;var el=document.getElementById("bag-badge");if(el&&n>0){el.textContent=n>99?"99+":String(n);el.hidden=false;}}catch(e){}})();<\/script>\n';
 
-function headCommon(root, title, desc, url, ogImg, forceNoIndex) {
+function headCommon(root, title, desc, url, ogImg, forceNoIndex, ogTitle) {
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
     + '<meta charset="UTF-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n'
@@ -263,11 +265,16 @@ function headCommon(root, title, desc, url, ogImg, forceNoIndex) {
     + ((IS_PREVIEW || forceNoIndex) ? '<meta name="robots" content="noindex, follow">\n' : '')
     + '<meta property="og:type" content="product">\n'
     + '<meta property="og:site_name" content="Ambrette">\n'
-    + '<meta property="og:title" content="' + esc(title) + '">\n'
+    + '<meta property="og:title" content="' + esc(ogTitle || title) + '">\n'
     + '<meta property="og:description" content="' + esc(desc) + '">\n'
     + '<meta property="og:url" content="' + esc(url) + '">\n'
-    + (ogImg ? '<meta property="og:image" content="' + esc(ogImg) + '">\n' : '')
+    + (ogImg ? '<meta property="og:image" content="' + esc(ogImg) + '">\n'
+      + '<meta property="og:image:width" content="1200">\n'
+      + '<meta property="og:image:height" content="630">\n' : '')
     + '<meta name="twitter:card" content="summary_large_image">\n'
+    + '<meta name="twitter:title" content="' + esc(ogTitle || title) + '">\n'
+    + '<meta name="twitter:description" content="' + esc(desc) + '">\n'
+    + (ogImg ? '<meta name="twitter:image" content="' + esc(ogImg) + '">\n' : '')
     + iconLinks(root) + '\n'
     + '<style>\n' + baseCss(root) + '</style>\n'
     + '</head>\n<body>\n';
@@ -340,6 +347,18 @@ function cardGrid(entries, root) {
       + '<div class="dc-price">' + priceHtml(item) + '</div></div>'
       + '</a></li>';
   }).join('') + '</ul>';
+}
+
+// Link-preview title, e.g. "Creed Aventus EDP 3.3oz · Full Bottle".
+function bottleOgTitle(item) {
+  const brand = String(item.brand || '').trim();
+  const name = String(item.name || '').trim();
+  const sc = shortConc(item.concentration);
+  const size = String(item.size || '').trim();
+  const parts = [brand, name];
+  if (sc && !name.toLowerCase().includes(sc.toLowerCase())) parts.push(sc);
+  if (size) parts.push(size);
+  return parts.join(' ') + ' · Full Bottle';
 }
 
 function pageFor(item, slug, allAvailable) {
@@ -434,9 +453,10 @@ function pageFor(item, slug, allAvailable) {
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
     + THEME_JS
-    + '<script src="../../reviews.js?v=1" defer><\/script>\n' // VERIFIED-BUYER REVIEWS
+    + '<script src="../../reviews.js?v=1" defer><\/script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
     + '</body>\n</html>\n';
-  return headCommon(root, title, desc, url, img.abs, isSold) + body;
+  const card = CARD_KEYS.get(slug);
+  return headCommon(root, title, desc, url, card ? ogCards.cardUrl(SITE, card) : (img.abs || SITE + '/images/og/ambrette-og-centered.jpg'), isSold, bottleOgTitle(item)) + body;
 }
 
 function indexPage(allAvailable) {
@@ -465,7 +485,7 @@ function indexPage(allAvailable) {
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
     + THEME_JS
     + '</body>\n</html>\n';
-  return headCommon(root, title, desc, url, SITE + '/images/og/ambrette-og.jpg', false) + body;
+  return headCommon(root, title, desc, url, SITE + '/images/og/ambrette-og-centered.jpg', false) + body;
 }
 
 function decantSlugOf(item) {
@@ -594,6 +614,22 @@ async function main() {
     else sold.push({ item, slug: s });
   }
   if (!available.length) throw new Error('No available full-size bottles; refusing to wipe bottle pages');
+
+  // Link-preview cards: one 1200x630 image per bottle page (available + sold pages that exist).
+  // Hidden and Special Request bottles are not in these lists, so they never get a card.
+  CARD_KEYS = new Map();
+  const cardEntries = [];
+  for (const x of available.concat(sold)) {
+    const im = imageFor(x.item);
+    let buf = null;
+    try { buf = await ogCards.loadImage(im.rel, im.abs); } catch (e) { console.warn('Card image unavailable for ' + x.slug + ': ' + e.message); }
+    if (!buf) continue;
+    const key = 'bottles/' + x.slug;
+    CARD_KEYS.set(x.slug, key);
+    cardEntries.push({ key, input: buf });
+  }
+  const cardStats = await ogCards.syncCards(cardEntries);
+  console.log('Link cards: ' + cardEntries.length + ' bottles (' + cardStats.made + ' made, ' + cardStats.reused + ' reused, ' + cardStats.removed + ' removed)');
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
   let changed = 0;

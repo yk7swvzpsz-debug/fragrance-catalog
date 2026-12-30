@@ -57,7 +57,7 @@
 <meta property="og:title" content="Ambrette | 10ml Fragrance Decants &amp; Authentic Designer Perfume">
 <meta property="og:description" content="Hand-decanted 10ml sprays of Baccarat Rouge 540, Layton, Le Gemme and more. Free US shipping over $49.">
 <meta property="og:site_name" content="Ambrette">
-<meta property="og:image" content="https://ambrette.store/images/og/ambrette-og.jpg">
+<meta property="og:image" content="https://ambrette.store/images/og/ambrette-og-centered.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -66,7 +66,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ambrette | 10ml Fragrance Decants &amp; Authentic Designer Perfume">
 <meta name="twitter:description" content="Hand-decanted 10ml sprays of Baccarat Rouge 540, Layton, Le Gemme and more. Free US shipping over $49.">
-<meta name="twitter:image" content="https://ambrette.store/images/og/ambrette-og.jpg">
+<meta name="twitter:image" content="https://ambrette.store/images/og/ambrette-og-centered.jpg">
 <style>
   .spin { display: inline-block; animation: spin 1.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -116,6 +116,31 @@
 .grid.view-3 .card-badges { top: 2px; left: 2px; gap: 2px; max-width: calc(100% - 4px); }
 .grid.view-3 .card-info { padding: 8px 6px 10px; }
 .grid.view-3 .brand { font-size: 10px; letter-spacing: 0.3px; }
+
+/* Site-wide search: grouped results and tab match counts */
+.search-group-head {
+  grid-column: 1 / -1;
+  margin: 6px 2px 0;
+  padding: 8px 2px 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #8e8e93;
+}
+.search-group-head:first-child { margin-top: 0; padding-top: 2px; }
+body.dark .search-group-head { color: #98989d; }
+.mode-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 16px; padding: 0 5px; margin-left: 2px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  font-size: 10px; font-weight: 600; line-height: 1;
+  color: #6e6e73; background: rgba(60, 60, 67, 0.10);
+}
+.mode-count[hidden] { display: none !important; }
+body.dark .mode-count { color: #d1d1d6; background: rgba(235, 235, 245, 0.16); }
+.mode-pill.active .mode-count { color: #0b1a2b; background: rgba(255, 255, 255, 0.62); }
 .grid.view-3 .name { font-size: 12px; line-height: 1.25; margin: 2px 0 4px; overflow-wrap: anywhere; }
 .grid.view-3 .size { font-size: 10px !important; }
 .grid.view-3 .price { font-size: 12px; margin-top: 4px; }
@@ -1759,13 +1784,8 @@ html.promo-off #promo-bar-ship { opacity: 1; transition: none; }
 .bag-ship-progress-text { display: flex; align-items: center; gap: 6px; }
 .bag-ship-check { display: inline-flex; flex: none; color: #248a3d; }
 .bag-ship-check[hidden] { display: none; }
-.bag-ship-track { height: 3px; margin-top: 8px; border-radius: 999px; background: rgba(0,0,0,.07); overflow: hidden; }
-.bag-ship-fill { height: 100%; width: 0; border-radius: inherit; background: #1d1d1f; transition: width .35s ease; }
 body.dark .bag-ship-progress { color: #a1a1a6; border-bottom-color: rgba(255,255,255,.1); }
-body.dark .bag-ship-track { background: rgba(255,255,255,.12); }
-body.dark .bag-ship-fill { background: #e5e5ea; }
 body.dark .bag-ship-check { color: #30d158; }
-@media (prefers-reduced-motion: reduce) { .bag-ship-fill { transition: none; } }
 body.dark .promo-bar { background: #b80000; color: #fff; border-bottom-color: rgba(255,255,255,0.16); }
 @media (min-width: 769px) { .promo-bar { font-size: 15px; padding: 10px 16px; line-height: 1.4; } }
 @media (max-width: 768px) { .promo-bar { font-size: 12px; padding: 7px 14px; letter-spacing: 0.01em; } }
@@ -1981,7 +2001,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   <div class="bag-foot" id="bag-foot">
     <div class="bag-ship-progress" id="bag-ship-progress" aria-live="polite">
       <div class="bag-ship-progress-text"><span class="bag-ship-check" id="bag-ship-check" aria-hidden="true" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="bag-ship-progress-text"></span></div>
-      <div class="bag-ship-track" aria-hidden="true"><div class="bag-ship-fill" id="bag-ship-fill"></div></div>
     </div>
     <div class="bag-line"><span>Subtotal</span><span id="bag-subtotal">$0.00</span></div>
     <div class="bag-line promo-line" id="bag-promo-line" hidden><span>The New Year Event (−15%)</span><span id="bag-promo">−$0.00</span></div>
@@ -2843,7 +2862,7 @@ function render() {
     return;
   }
   renderedList = filtered.slice();
-  filtered.forEach((item, index) => {
+  const appendCard = (item, index) => {
     const card = document.createElement("div");
     card.className = "card";
     card._item = item;
@@ -2883,7 +2902,19 @@ function render() {
       </div>
     `;
     grid.appendChild(card);
-  });
+  };
+  if (searchQueryText()) {
+    let index = 0;
+    siteSearchGroups().forEach(function (g) {
+      const head = document.createElement("div");
+      head.className = "search-group-head";
+      head.textContent = g.label;
+      grid.appendChild(head);
+      g.items.forEach(function (item) { appendCard(item, index++); });
+    });
+  } else {
+    filtered.forEach(appendCard);
+  }
   if (typeof fltAfterRender === "function") fltAfterRender();
   if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
   layoutDuoCards();
@@ -3109,8 +3140,72 @@ let renderedList = [];
 function navModal(dir) {
   if (window.pcCarousel) window.pcCarousel.step(dir);
 }
+function searchQueryText() {
+  return (document.getElementById("search")?.value || "").toLowerCase().trim();
+}
+function itemMatchesQuery(item, query) {
+  if (!query) return true;
+  const brand = String(item.brand || "").toLowerCase();
+  const name = String(item.name || "").toLowerCase();
+  const conc = String(item.concentration || "").toLowerCase();
+  return brand.includes(query) || name.includes(query) || conc.includes(query) || (brand + " " + name).includes(query);
+}
+function sortCatalogItems(list, sortBy, travel) {
+  if (sortBy === "price-asc") list.sort((a, b) => (travel ? (a.travelPrice || 0) : (a.sale || a.retail || 9999)) - (travel ? (b.travelPrice || 0) : (b.sale || b.retail || 9999)));
+  else if (sortBy === "price-desc") list.sort((a, b) => (travel ? (b.travelPrice || 0) : (b.sale || b.retail || 0)) - (travel ? (a.travelPrice || 0) : (a.sale || a.retail || 0)));
+  else if (sortBy === "alpha") list.sort((a, b) => (a.brand + " " + a.name).localeCompare(b.brand + " " + b.name));
+  return list;
+}
+function siteSearchGroups() {
+  const query = searchQueryText();
+  if (!query) return [];
+  const sortBy = document.getElementById("sort")?.value || "default";
+  const hideSold = siteSettings && siteSettings.showSoldTab === false;
+  const travel = sortCatalogItems(travelItems.filter(function (item) {
+    return itemMatchesQuery(item, query) && fltMatches(item);
+  }), sortBy, true);
+  const full = sortCatalogItems(inventory.filter(function (item) {
+    if (hideSold && item.qty === 0) return false;
+    return !item.uponRequest && itemMatchesQuery(item, query) && fltMatches(item);
+  }), sortBy, false);
+  const special = sortCatalogItems(inventory.filter(function (item) {
+    return !!item.uponRequest && item.qty > 0 && itemMatchesQuery(item, query) && fltMatches(item);
+  }), sortBy, false);
+  const byKey = {
+    travel: { key: "travel", label: "10ml Decants", items: travel },
+    full: { key: "full", label: "Full Bottles", items: full },
+    special: { key: "special", label: "Special Order", items: special }
+  };
+  const current = currentSection === "travel" ? "travel" : (currentSection === "special" ? "special" : "full");
+  const order = [current].concat(["travel", "full", "special"].filter(function (k) { return k !== current; }));
+  return order.map(function (k) { return byKey[k]; }).filter(function (g) { return g.items.length > 0; });
+}
+function updateSearchCounts() {
+  const query = searchQueryText();
+  const groups = query ? siteSearchGroups() : [];
+  const counts = { travel: 0, full: 0, special: 0 };
+  groups.forEach(function (g) { counts[g.key] = g.items.length; });
+  document.querySelectorAll(".mode-pill[data-mode]").forEach(function (b) {
+    let badge = b.querySelector(".mode-count");
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "mode-count";
+      badge.setAttribute("aria-hidden", "true");
+      b.appendChild(badge);
+    }
+    if (!query) { badge.hidden = true; badge.textContent = ""; return; }
+    badge.hidden = false;
+    badge.textContent = String(counts[b.dataset.mode] || 0);
+  });
+}
 function getFiltered() {
   const query = (document.getElementById("search")?.value || "").toLowerCase().trim();
+  if (query) {
+    const groups = siteSearchGroups();
+    const all = [];
+    groups.forEach(function (g) { g.items.forEach(function (it) { all.push(it); }); });
+    return all;
+  }
   const sortBy = document.getElementById("sort")?.value || "default";
   const hideSold = siteSettings && siteSettings.showSoldTab === false;
   const filter = (hideSold && currentFilter === "sold") ? "all" : currentFilter;
@@ -4723,6 +4818,7 @@ function fltUpdateUtil() {
 
 function fltAfterRender() {
   fltUpdateUtil();
+  if (typeof updateSearchCounts === "function") updateSearchCounts();
 }
 
 // Drawer open/close
@@ -4858,7 +4954,7 @@ function openUtilSearch() {
   const c = document.getElementById("controls");
   c.classList.add("search-open");
   const inp = document.getElementById("search");
-  setTimeout(function () { if (c.classList.contains("search-open")) inp.focus({ preventScroll: true }); }, 80);
+  inp.focus({ preventScroll: true });
   updateSearchDim();
 }
 
@@ -6178,7 +6274,6 @@ function closeAddToHome() {
       progressText.textContent = freeShip ? "Free US Ground shipping unlocked" : "Add " + remainingText + " for free US Ground shipping";
       document.getElementById("bag-ship-check").hidden = !freeShip;
       document.getElementById("bag-ship-progress").classList.toggle("unlocked", freeShip);
-      document.getElementById("bag-ship-fill").style.width = Math.min(100, Math.max(0, pay / FREE_SHIP_CENTS * 100)) + "%";
     }
     var retNote = foot.querySelector(".bag-return-note");
     if (retNote) {
@@ -6646,7 +6741,6 @@ function closeAddToHome() {
         progressText.textContent = freeShip ? "Free US Ground shipping unlocked" : "Add " + remainingText + " for free US Ground shipping";
         document.getElementById("bag-ship-check").hidden = !freeShip;
         document.getElementById("bag-ship-progress").classList.toggle("unlocked", freeShip);
-        document.getElementById("bag-ship-fill").style.width = Math.min(100, Math.max(0, pay / FREE_SHIP_CENTS * 100)) + "%";
       }
     }
     var retNote = foot.querySelector(".bag-return-note");

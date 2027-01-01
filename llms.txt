@@ -1,0 +1,25 @@
+# Ambrette
+
+> Ambrette sells brand-new authentic full-size fragrance bottles, mostly manufacturer testers, and independently hand-decanted 10ml fragrance sprays. Orders ship within the contiguous United States and Washington, D.C.
+
+## Catalog
+
+- [Store](https://ambrette.store/)
+- [Product feed (JSON)](https://ambrette-checkout.5csw8mhymb.workers.dev/products.json): Currently available full-size bottles and priced 10ml decants, with prices in USD, product disclosures, and store policies.
+- [Product feed (Google Merchant XML)](https://ambrette-checkout.5csw8mhymb.workers.dev/feed.xml): The same products in RSS 2.0 format.
+- [Sitemap](https://ambrette.store/sitemap.xml)
+
+The feeds are generated from the store's public catalog and refreshed on request when the cached copy is more than 60 seconds old. Checkout verifies current price and availability. Purchases can be made by opening a product page, adding the item to the bag, and continuing to Stripe Checkout.
+
+## Product details
+
+- Full-size testers: Authentic tester: 100% original, brand new, plain or no box.
+- Some testers come without a decorative cap; the item details will show No Cap when that's the case.
+- 10ml decants: All 10ml travel sprays are independently hand-decanted from authentic, original manufacturer fragrance bottles. Original retail bottles are not included. Each decant is freshly filled.
+
+## Policies
+
+- [Shipping, returns, and terms](https://ambrette.store/terms/)
+- [Privacy policy](https://ambrette.store/privacy/)
+- Shipping: Free US Ground shipping on orders of $49 or more; orders under $49 pay $5.00 flat-rate US Ground shipping.
+- Contact: support@ambrette.store

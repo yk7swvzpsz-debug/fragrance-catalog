@@ -354,7 +354,7 @@ function headCommon(root, title, desc, canonical, image, ogTitle) {
     + iconLinks(root) + '\n'
     + '<meta name="apple-mobile-web-app-title" content="Ambrette">\n'
     + '<style>\n' + baseCss(root) + PAGE_CSS + '</style>\n'
-    + '</head>\n<body>\n' + THEME_BOOT;
+    + require('./feed-discovery').feedLinks(IS_PREVIEW) + '</head>\n<body>\n' + THEME_BOOT;
 }
 
 function notesList(item) {
@@ -589,9 +589,9 @@ async function main() {
   }
   const urls = [SITE + '/', SITE + '/terms/', SITE + '/privacy/', SITE + '/decants/'].concat(all.map((x) => SITE + '/decants/' + x.slug + '/'));
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '  <url><loc>' + esc(u) + '</loc></url>').join('\n') + '\n</urlset>\n';
-  writeIfChanged(path.join(ROOT, 'sitemap.xml'), sitemap);
+  writeIfChanged(path.join(ROOT, 'sitemap.xml'), require('./feed-discovery').feedSitemap(IS_PREVIEW, sitemap));
   if (!IS_PREVIEW) {
-    writeIfChanged(path.join(ROOT, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n');
+    writeIfChanged(path.join(ROOT, 'robots.txt'), require('./feed-discovery').feedRobots(IS_PREVIEW, 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n'));
   }
   const gaps = all.filter((x) => !notesList(x.item).length).map((x) => x.slug);
   const noImg = all.filter((x) => !imageFor(x.item).rel).map((x) => x.slug);

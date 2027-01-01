@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- Ambrette product feeds: JSON https://ambrette-checkout.5csw8mhymb.workers.dev/products.json ; XML https://ambrette-checkout.5csw8mhymb.workers.dev/feed.xml ; directory https://ambrette.store/llms.txt -->
+  <url><loc>https://ambrette.store/llms.txt</loc></url>
   <url><loc>https://ambrette.store/</loc></url>
   <url><loc>https://ambrette.store/terms/</loc></url>
   <url><loc>https://ambrette.store/privacy/</loc></url>

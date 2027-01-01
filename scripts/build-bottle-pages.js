@@ -277,7 +277,7 @@ function headCommon(root, title, desc, url, ogImg, forceNoIndex, ogTitle) {
     + (ogImg ? '<meta name="twitter:image" content="' + esc(ogImg) + '">\n' : '')
     + iconLinks(root) + '\n'
     + '<style>\n' + baseCss(root) + '</style>\n'
-    + '</head>\n<body>\n';
+    + require('./feed-discovery').feedLinks(IS_PREVIEW) + '</head>\n<body>\n';
 }
 
 function footerMarkup(root) {
@@ -678,7 +678,7 @@ async function main() {
   ];
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + urls.map((u) => '  <url><loc>' + esc(u) + '</loc></url>').join('\n') + '\n</urlset>\n';
-  writeIfChanged(path.join(ROOT, 'sitemap.xml'), sitemap);
+  writeIfChanged(path.join(ROOT, 'sitemap.xml'), require('./feed-discovery').feedSitemap(IS_PREVIEW, sitemap));
 
   console.log('Wrote ' + available.length + ' available + ' + sold.length + ' sold (OutOfStock noindex) bottle pages (' + changed + ' changed), removed ' + removed + ' stale; feed items=' + (available.length + decantEntries.filter((d) => !d.item.uponRequest).length) + '; sitemap urls=' + urls.length + '; preview=' + IS_PREVIEW);
 }

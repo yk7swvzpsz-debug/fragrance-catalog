@@ -2,3 +2,8 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ambrette.store/sitemap.xml
+
+# Ambrette product feeds
+# JSON: https://ambrette-checkout.5csw8mhymb.workers.dev/products.json
+# XML: https://ambrette-checkout.5csw8mhymb.workers.dev/feed.xml
+# Store directory: https://ambrette.store/llms.txt

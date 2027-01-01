@@ -253,7 +253,7 @@ function baseCss(root) {
 + (IS_PREVIEW ? '#pv-banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; background: #111; color: #fff; text-align: center; padding: 8px 12px; font-size: 12px; letter-spacing: 0.06em; }\nbody { padding-bottom: 40px; }\n' : '');
 }
 
-const THEME_JS = '<script>(function(){try{if(localStorage.getItem("theme")==="dark")document.body.classList.add("dark");}catch(e){}window.ambretteToggleTheme=function(){document.body.classList.toggle("dark");try{localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");}catch(e){}};try{var b=JSON.parse(localStorage.getItem("fc-bag-10ml")||"[]");var n=Array.isArray(b)?b.reduce(function(s,x){return s+(parseInt(x&&x.qty,10)||0);},0):0;var el=document.getElementById("bag-badge");if(el&&n>0){el.textContent=n>99?"99+":String(n);el.hidden=false;}}catch(e){}})();<\/script>\n';
+const THEME_JS = '<script>(function(){try{if(localStorage.getItem("theme")==="dark")document.body.classList.add("dark");}catch(e){}window.ambretteToggleTheme=function(){document.body.classList.toggle("dark");try{localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");}catch(e){}};try{var b=JSON.parse(localStorage.getItem("fc-bag-10ml")||"[]");var n=Array.isArray(b)?b.reduce(function(s,x){return s+(parseInt(x&&x.qty,10)||0);},0):0;var el=document.getElementById("bag-badge");if(el&&n>0){el.textContent=n>99?"99+":String(n);el.hidden=false;}}catch(e){}})();</script>\n';
 
 function headCommon(root, title, desc, url, ogImg, forceNoIndex, ogTitle) {
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
@@ -394,7 +394,7 @@ function pageFor(item, slug, allAvailable) {
       seller: { '@type': 'Organization', name: 'Ambrette' },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
-        shippingRate: { '@type': 'MonetaryAmount', value: '5.00', currency: 'USD' },
+        shippingRate: { '@type': 'MonetaryAmount', value: price >= 49 ? '0.00' : '5.00', currency: 'USD' },
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US', addressRegion: SHIPPING_REGIONS },
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',
@@ -413,6 +413,19 @@ function pageFor(item, slug, allAvailable) {
       }
     }
   };
+
+
+  const ldDisclosures = [];
+  if (tp === 'Tester') ldDisclosures.push('Authentic tester: 100% original, brand new, plain or no box.');
+  if (isNoCap(item)) ldDisclosures.push('No Cap.');
+  else if (tp === 'Tester') ldDisclosures.push("Some testers come without a decorative cap; the item details will show No Cap when that's the case.");
+  ld.description = [ld.description, ...ldDisclosures].join(' ');
+  ld.additionalProperty = [
+    { '@type': 'PropertyValue', name: 'Concentration', value: String(item.concentration || '').trim() },
+    { '@type': 'PropertyValue', name: 'Gender', value: genderText(item.gender) },
+    { '@type': 'PropertyValue', name: 'Bottle type', value: tp },
+    { '@type': 'PropertyValue', name: 'No Cap', value: isNoCap(item) ? 'Yes' : 'No' }
+  ];
 
   const others = allAvailable.filter((x) => x.slug !== slug && x.item.brand === brand);
   const more = others.concat(allAvailable.filter((x) => x.slug !== slug && x.item.brand !== brand)).slice(0, 8);
@@ -451,9 +464,9 @@ function pageFor(item, slug, allAvailable) {
     + '</main>\n'
     + footerMarkup(root)
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
-    + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
+    + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n'
     + THEME_JS
-    + '<script src="../../reviews.js?v=1" defer><\/script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
+    + '<script src="../../reviews.js?v=1" defer></script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
     + '</body>\n</html>\n';
   const card = CARD_KEYS.get(slug);
   return headCommon(root, title, desc, url, card ? ogCards.cardUrl(SITE, card) : (img.abs || SITE + '/images/og/ambrette-og-centered.jpg'), isSold, bottleOgTitle(item)) + body;
@@ -482,7 +495,7 @@ function indexPage(allAvailable) {
     + '</main>\n'
     + footerMarkup(root)
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
-    + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
+    + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n'
     + THEME_JS
     + '</body>\n</html>\n';
   return headCommon(root, title, desc, url, SITE + '/images/og/ambrette-og-centered.jpg', false) + body;
@@ -523,15 +536,20 @@ function buildMerchantFeed(availableBottles, decantEntries) {
       '    <item>',
       '      <g:id>' + xmlEsc('fb-' + x.slug) + '</g:id>',
       '      <g:title>' + xmlEsc(bottleTitleCore(it)) + '</g:title>',
-      '      <g:description>' + xmlEsc(bottleFeedDescription(it)) + '</g:description>',
+      '      <g:description>' + xmlEsc((() => {
+        const extra = [];
+        if (bottleType(it) === 'Tester') extra.push('Authentic tester: 100% original, brand new, plain or no box.');
+        if (isNoCap(it)) extra.push('No Cap.');
+        else if (bottleType(it) === 'Tester') extra.push("Some testers come without a decorative cap; the item details will show No Cap when that's the case.");
+        return [bottleFeedDescription(it), ...extra].join(' ');
+      })()) + '</g:description>',
       '      <g:link>' + xmlEsc(SITE + '/bottles/' + x.slug + '/') + '</g:link>',
       '      <g:image_link>' + xmlEsc(img.abs) + '</g:image_link>',
       '      <g:availability>in_stock</g:availability>',
       '      <g:price>' + price.toFixed(2) + ' USD</g:price>',
       '      <g:brand>' + xmlEsc(it.brand) + '</g:brand>',
       '      <g:condition>new</g:condition>',
-      '      <g:identifier_exists>no</g:identifier_exists>',
-      '      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Perfume &amp; Cologne</g:google_product_category>',
+'      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Perfume &amp; Cologne</g:google_product_category>',
       '      <g:shipping><g:country>US</g:country><g:service>USPS Ground Advantage</g:service><g:price>' + shipping + '</g:price></g:shipping>',
       '    </item>'
     ].join('\n'));
@@ -550,15 +568,14 @@ function buildMerchantFeed(availableBottles, decantEntries) {
       '    <item>',
       '      <g:id>' + xmlEsc('d10-' + d.slug) + '</g:id>',
       '      <g:title>' + xmlEsc(it.brand + ' ' + it.name + ' 10ml Decant') + '</g:title>',
-      '      <g:description>' + xmlEsc(it.brand + ' ' + it.name + ' 10ml decant: independently hand-decanted from an authentic manufacturer bottle into a 10ml glass spray.') + '</g:description>',
+      '      <g:description>' + xmlEsc(it.brand + ' ' + it.name + ' 10ml decant: independently hand-decanted from an authentic manufacturer bottle into a 10ml glass spray. ' + "Original bottle not included. Because each decant is freshly filled, decants are final sale except for items that arrive damaged, leaking, missing or incorrect.") + '</g:description>',
       '      <g:link>' + xmlEsc(SITE + '/decants/' + d.slug + '/') + '</g:link>',
       '      <g:image_link>' + xmlEsc(img.abs) + '</g:image_link>',
       '      <g:availability>in_stock</g:availability>',
       '      <g:price>' + sell.toFixed(2) + ' USD</g:price>',
       '      <g:brand>' + xmlEsc(it.brand) + '</g:brand>',
       '      <g:condition>new</g:condition>',
-      '      <g:identifier_exists>no</g:identifier_exists>',
-      '      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Perfume &amp; Cologne</g:google_product_category>',
+'      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Perfume &amp; Cologne</g:google_product_category>',
       '      <g:shipping><g:country>US</g:country><g:service>USPS Ground Advantage</g:service><g:price>' + shipping + '</g:price></g:shipping>',
       '    </item>'
     ].join('\n'));

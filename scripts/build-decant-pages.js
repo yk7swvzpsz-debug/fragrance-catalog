@@ -316,8 +316,8 @@ const PAGE_CSS = ''
 + '.site-footer .footer-support a { text-decoration: underline; text-underline-offset: 2px; }\n'
 + '@media (max-width: 700px) { .site-footer { padding: 16px 20px 80px; } }\n';
 
-const THEME_BOOT = '<script>\n(function () {\n  var dark = false;\n  try { dark = localStorage.getItem("fc-theme") === "dark"; } catch (e) {}\n  if (dark) document.body.classList.add("dark");\n})();\n<\/script>\n';
-const THEME_JS = '<script>\nfunction ambretteToggleTheme() {\n  var dark = document.body.classList.toggle("dark");\n  try { localStorage.setItem("fc-theme", dark ? "dark" : "light"); } catch (e) {}\n}\n(function () {\n  try {\n    var bag = JSON.parse(localStorage.getItem("fc-bag-10ml") || "[]");\n    var n = Array.isArray(bag) ? bag.reduce(function (s, x) { return s + (Math.max(1, parseInt(x && x.qty, 10) || 1)); }, 0) : 0;\n    var b = document.querySelector("#bag-btn .bag-badge");\n    if (b && n > 0) { b.hidden = false; b.textContent = n > 99 ? "99+" : String(n); }\n  } catch (e) {}\n})();\n<\/script>\n';
+const THEME_BOOT = '<script>\n(function () {\n  var dark = false;\n  try { dark = localStorage.getItem("fc-theme") === "dark"; } catch (e) {}\n  if (dark) document.body.classList.add("dark");\n})();\n</script>\n';
+const THEME_JS = '<script>\nfunction ambretteToggleTheme() {\n  var dark = document.body.classList.toggle("dark");\n  try { localStorage.setItem("fc-theme", dark ? "dark" : "light"); } catch (e) {}\n}\n(function () {\n  try {\n    var bag = JSON.parse(localStorage.getItem("fc-bag-10ml") || "[]");\n    var n = Array.isArray(bag) ? bag.reduce(function (s, x) { return s + (Math.max(1, parseInt(x && x.qty, 10) || 1)); }, 0) : 0;\n    var b = document.querySelector("#bag-btn .bag-badge");\n    if (b && n > 0) { b.hidden = false; b.textContent = n > 99 ? "99+" : String(n); }\n  } catch (e) {}\n})();\n</script>\n';
 
 function footerMarkup(root) {
   return '<footer class="site-footer">\n'
@@ -421,7 +421,7 @@ function pageFor(item, slug, all) {
       seller: { '@type': 'Organization', name: 'Ambrette' },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
-        shippingRate: { '@type': 'MonetaryAmount', value: '5.00', currency: 'USD' },
+        shippingRate: { '@type': 'MonetaryAmount', value: sell >= 49 ? '0.00' : '5.00', currency: 'USD' },
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US', addressRegion: SHIPPING_REGIONS },
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',
@@ -437,6 +437,17 @@ function pageFor(item, slug, all) {
       }
     }
   };
+
+  ld.description += ' ' + "Original bottle not included. Because each decant is freshly filled, decants are final sale except for items that arrive damaged, leaking, missing or incorrect.";
+  ld.sku = 'd10-' + slug;
+  ld.additionalProperty = [
+    { '@type': 'PropertyValue', name: 'Concentration', value: String(concentrationOf(item) || '').trim() },
+    { '@type': 'PropertyValue', name: 'Gender', value: String(item.gender || '').trim() ? String(item.gender).trim().charAt(0).toUpperCase() + String(item.gender).trim().slice(1).toLowerCase() : '' },
+    { '@type': 'PropertyValue', name: 'Original bottle included', value: 'No' }
+  ];
+  ld.offers.hasMerchantReturnPolicy.description = "Because each decant is freshly filled, decants are final sale except for items that arrive damaged, leaking, missing or incorrect.";
+  if (PROMO.active) ld.offers.priceValidUntil = '2027-01-07';
+
   if (aliases.length) ld.alternateName = aliases.map((a) => (a.inName ? a.text : a.text + ' ' + pname) + ' 10ml decant');
 
   const others = all.filter((x) => x.slug !== slug && x.item.brand === brand);
@@ -474,9 +485,9 @@ function pageFor(item, slug, all) {
     + '</main>\n'
     + footerMarkup(root)
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
-    + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
+    + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n'
     + THEME_JS
-    + '<script src="../../reviews.js?v=1" defer><\/script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
+    + '<script src="../../reviews.js?v=1" defer></script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
     + '</body>\n</html>\n';
   const card = CARD_KEYS.get(slug);
   return headCommon(root, title, desc, url, card ? ogCards.cardUrl(SITE, card) : (img.abs || SITE + '/images/og/ambrette-og-centered.jpg'), decantOgTitle(item)) + body;
@@ -524,7 +535,7 @@ function indexPage(all) {
     + '</main>\n'
     + footerMarkup(root)
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
-    + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>\n'
+    + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n'
     + THEME_JS
     + '</body>\n</html>\n';
   return headCommon(root, title, desc, url, SITE + '/images/og/ambrette-og-centered.jpg') + body;

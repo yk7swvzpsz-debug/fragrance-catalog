@@ -7,6 +7,7 @@
 - [Store](https://ambrette.store/)
 - [Product feed (JSON)](https://ambrette-checkout.5csw8mhymb.workers.dev/products.json): Currently available full-size bottles and priced 10ml decants, with prices in USD, product disclosures, and store policies.
 - [Product feed (Google Merchant XML)](https://ambrette-checkout.5csw8mhymb.workers.dev/feed.xml): The same products in RSS 2.0 format.
+- [Store-hosted product feed (XML)](https://ambrette.store/feeds/google-merchant.xml): A Google Merchant XML feed generated with the store pages.
 - [Sitemap](https://ambrette.store/sitemap.xml)
 
 The feeds are generated from the store's public catalog and refreshed on request when the cached copy is more than 60 seconds old. Checkout verifies current price and availability. Purchases can be made by opening a product page, adding the item to the bag, and continuing to Stripe Checkout.
@@ -22,4 +23,6 @@ The feeds are generated from the store's public catalog and refreshed on request
 - [Shipping, returns, and terms](https://ambrette.store/terms/)
 - [Privacy policy](https://ambrette.store/privacy/)
 - Shipping: Free US Ground shipping on orders of $49 or more; orders under $49 pay $5.00 flat-rate US Ground shipping.
+- [Full-size bottle returns](https://ambrette.store/terms/): 14 calendar days after delivery if the bottle is unused and never sprayed, with all packaging and our tamper-evident seal intact.
+- [10ml decant returns](https://ambrette.store/terms/): Because each decant is freshly filled, decants are final sale except for items that arrive damaged, leaking, missing or incorrect.
 - Contact: support@ambrette.store

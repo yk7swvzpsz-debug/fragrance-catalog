@@ -170,7 +170,7 @@ function pageHtml(item, slug, siteTitle, cardKey) {
     + '<meta name="twitter:title" content="' + esc(productTitle) + '">\n'
     + '<meta name="twitter:image" content="' + esc(image) + '">\n'
     + '<meta http-equiv="refresh" content="0;url=' + esc(back) + '">\n'
-    + '<script>location.replace(' + JSON.stringify(back) + ');</script>\n'
+    + '<script>try{var nt=new URLSearchParams(location.search).get(\'notrack\');if(nt===\'1\')localStorage.setItem(\'ambrette_notrack\',\'1\');else if(nt===\'0\')localStorage.removeItem(\'ambrette_notrack\');}catch(e){}location.replace(' + JSON.stringify(back) + ');</script>\n'
     + '<link rel="icon" href="../favicon.ico?v=7f2ad3647e" sizes="16x16 32x32 48x48">\n'
     + '<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=7f2ad3647e">\n'
     + '<link rel="icon" type="image/png" sizes="512x512" href="../favicon-512x512.png?v=7f2ad3647e">\n'

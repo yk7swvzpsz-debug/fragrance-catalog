@@ -467,6 +467,7 @@ function pageFor(item, slug, allAvailable) {
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n'
     + THEME_JS
     + '<script src="../../reviews.js?v=1" defer></script>\n' // VERIFIED-BUYER REVIEWS (MB-94)
+    + require('./web-analytics.js')
     + '</body>\n</html>\n';
   const card = CARD_KEYS.get(slug);
   return headCommon(root, title, desc, url, card ? ogCards.cardUrl(SITE, card) : (img.abs || SITE + '/images/og/ambrette-og-centered.jpg'), isSold, bottleOgTitle(item)) + body;
@@ -497,6 +498,7 @@ function indexPage(allAvailable) {
     + (IS_PREVIEW ? bannerMarkup() + '\n' : '')
     + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n'
     + THEME_JS
+    + require('./web-analytics.js')
     + '</body>\n</html>\n';
   return headCommon(root, title, desc, url, SITE + '/images/og/ambrette-og-centered.jpg', false) + body;
 }

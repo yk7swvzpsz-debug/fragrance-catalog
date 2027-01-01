@@ -181,6 +181,7 @@ function pageHtml(item, slug, siteTitle, cardKey) {
     + '</head>\n'
     + '<body>\n'
     + '<p><a href="' + esc(back) + '">' + esc(itemTitle(item)) + '</a></p>\n'
+    + require('./web-analytics.js')
     + '</body>\n'
     + '</html>\n';
 }

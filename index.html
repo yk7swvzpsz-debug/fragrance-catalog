@@ -5267,7 +5267,15 @@ function layoutLightboxDuo() {
   atom.style.top = g.atomTop.toFixed(1) + "px";
   atom.style.display = "block";
 }
+// Set PHOTO_ZOOM_ENABLED to true to restore the tap-to-enlarge photo popup.
+const PHOTO_ZOOM_ENABLED = false;
+if (!PHOTO_ZOOM_ENABLED) {
+  const photoZoomStyle = document.createElement("style");
+  photoZoomStyle.textContent = ".pc-card.is-center .pc-photo, .modal-img img { cursor: default; }";
+  document.head.appendChild(photoZoomStyle);
+}
 function openLightbox() {
+  if (!PHOTO_ZOOM_ENABLED) return;
   if (!modalItem) return;
   const lb = document.getElementById("lightbox");
   const img = document.getElementById("lightbox-img");

@@ -524,6 +524,14 @@ function promoState() {
   return { active: active && pct > 0 && pct < 100, percent: pct };
 }
 
+// Google Merchant Center limits item ids to 50 characters.
+// Existing ids within the limit stay exactly as they are.
+function googleMerchantId(id) {
+  if (id.length <= 50) return id;
+  const hash = require('crypto').createHash('sha256').update(id, 'utf8').digest('hex').slice(0, 8);
+  return id.slice(0, 41) + '-' + hash;
+}
+
 function buildMerchantFeed(availableBottles, decantEntries) {
   const promo = promoState();
   const itemsXml = [];
@@ -536,7 +544,7 @@ function buildMerchantFeed(availableBottles, decantEntries) {
     const shipping = price >= 49 ? '0.00 USD' : '5.00 USD';
     itemsXml.push([
       '    <item>',
-      '      <g:id>' + xmlEsc('fb-' + x.slug) + '</g:id>',
+      '      <g:id>' + xmlEsc(googleMerchantId('fb-' + x.slug)) + '</g:id>',
       '      <g:title>' + xmlEsc(bottleTitleCore(it)) + '</g:title>',
       '      <g:description>' + xmlEsc((() => {
         const extra = [];
@@ -568,7 +576,8 @@ function buildMerchantFeed(availableBottles, decantEntries) {
     const shipping = sell >= 49 ? '0.00 USD' : '5.00 USD';
     itemsXml.push([
       '    <item>',
-      '      <g:id>' + xmlEsc('d10-' + d.slug) + '</g:id>',
+      '      <g:id>' + xmlEsc(googleMerchantId('d10-' + d.slug)) + '</g:id>',
+      '      <g:return_policy_label>decant-final-sale</g:return_policy_label>',
       '      <g:title>' + xmlEsc(it.brand + ' ' + it.name + ' 10ml Decant') + '</g:title>',
       '      <g:description>' + xmlEsc(it.brand + ' ' + it.name + ' 10ml decant: independently hand-decanted from an authentic manufacturer bottle into a 10ml glass spray. ' + "Original bottle not included. Because each decant is freshly filled, decants are final sale except for items that arrive damaged, leaking, missing or incorrect.") + '</g:description>',
       '      <g:link>' + xmlEsc(SITE + '/decants/' + d.slug + '/') + '</g:link>',

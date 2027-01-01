@@ -1,9 +1,6 @@
 #!/usr/bin/env node
-// Link-preview cards (1200x630) for product pages.
-// Each card: the product photo (transparent PNG) centered on the same near-black (#111111)
-// as the homepage logo card, with a small gold "Ambrette" wordmark at the bottom.
-// The photo is kept inside the centered 630x630 square, so a square crop (iMessage can
-// crop toward a square) still shows the whole product, centered.
+// Link-preview cards (1200x630): the same product photo shown on the site,
+// centered without cropping on the catalog card background (#fafafa).
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -17,12 +14,12 @@ const WORDMARK = path.join(CARD_ROOT, 'ambrette-wordmark.png');
 const MANIFEST = path.join(CARD_ROOT, 'manifest.json');
 const W = 1200;
 const H = 630;
-const BG = { r: 17, g: 17, b: 17 };
+const BG = { r: 250, g: 250, b: 250 };
 const MAX_W = 560; // inside the centered 630px square, with margin
 const MAX_H = 470; // leaves room for the wordmark
 const DY = -16;    // lift the product slightly so it sits optically centered above the wordmark
 const WM_BOTTOM = 24;
-const VERSION = 'v1';
+const VERSION = 'v2';
 
 function fetchBuffer(url, redirects) {
   return new Promise((resolve, reject) => {
@@ -84,28 +81,18 @@ function readManifest() {
 }
 
 async function renderCard(input, dest) {
-  const trimmed = await sharp(input, { failOn: 'none' })
+  // Fit the complete original square photo into the centered square, which iMessage
+  // can show as a cropped preview.
+  const photo = await sharp(input, { failOn: 'none' })
     .rotate()
     .ensureAlpha()
-    .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 8 })
+    .resize(H, H, { fit: 'inside', withoutEnlargement: false })
     .png()
     .toBuffer({ resolveWithObject: true });
-  const tw = trimmed.info.width;
-  const th = trimmed.info.height;
-  const scale = Math.min(MAX_W / tw, MAX_H / th);
-  const w = Math.max(1, Math.round(tw * scale));
-  const h = Math.max(1, Math.round(th * scale));
-  const photo = await sharp(trimmed.data).resize(w, h, { kernel: 'lanczos3' }).png().toBuffer();
-  const layers = [{ input: photo, left: Math.round((W - w) / 2), top: Math.round((H - h) / 2) + DY }];
-  if (fs.existsSync(WORDMARK)) {
-    const wm = await sharp(WORDMARK).toBuffer();
-    const m = await sharp(wm).metadata();
-    layers.push({ input: wm, left: Math.round((W - m.width) / 2), top: H - m.height - WM_BOTTOM });
-  }
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const tmp = dest + '.tmp.jpg';
   await sharp({ create: { width: W, height: H, channels: 3, background: BG } })
-    .composite(layers)
+    .composite([{ input: photo.data, left: Math.round((W - photo.info.width) / 2), top: Math.round((H - photo.info.height) / 2) }])
     .jpeg({ quality: 88, mozjpeg: true })
     .toFile(tmp);
   fs.renameSync(tmp, dest);
@@ -148,11 +135,16 @@ async function syncCards(entries) {
   for (const k of Object.keys(merged)) if (!fs.existsSync(path.join(CARD_ROOT, k))) delete merged[k];
   fs.mkdirSync(CARD_ROOT, { recursive: true });
   fs.writeFileSync(MANIFEST, JSON.stringify(merged, null, 2) + '\n');
+  urlManifest = merged;
   return { made, reused, removed };
 }
 
+let urlManifest = null;
 function cardUrl(site, key) {
-  return site + '/images/og/cards/' + key.split('/').map(encodeURIComponent).join('/') + '.jpg';
+  if (!urlManifest) urlManifest = readManifest();
+  const h = urlManifest[key + '.jpg'];
+  const v = h ? VERSION + '-' + h.split(':').pop().slice(0, 10) : VERSION;
+  return site + '/images/og/cards/' + key.split('/').map(encodeURIComponent).join('/') + '.jpg?v=' + v;
 }
 
 module.exports = { syncCards, renderCard, cardUrl, loadImage, shortConc, CARD_ROOT };

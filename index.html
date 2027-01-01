@@ -4008,10 +4008,47 @@ function showShareToast(msg) {
   clearTimeout(t._timer);
   t._timer = setTimeout(function () { t.classList.remove("show"); }, 1800);
 }
+function shareProductPath(item, travelList) {
+  const slug = function (v) { return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
+  if (item.travel) {
+    const base = function (it) {
+      let c = String(it.concentration || "").trim();
+      const name = String(it.name || "").trim();
+      if (!c && /\bextrait$/i.test(name)) c = "Extrait de Parfum";
+      let product = name;
+      if (c) {
+        const nl = name.toLowerCase(), cl = c.toLowerCase();
+        if (!nl.includes(cl)) {
+          const lastWord = nl.split(/\s+/).pop();
+          if (lastWord && cl.split(/\s+/)[0] === lastWord) product = name + c.slice(lastWord.length);
+          else product = name + " " + c;
+        }
+      }
+      return slug(product) + "-10ml";
+    };
+    const list = travelList || (typeof travelItems !== "undefined" ? travelItems : []);
+    const seen = new Set();
+    let matched = "";
+    for (const it of list) {
+      let s = base(it);
+      if (seen.has(s)) s = slug(it.brand) + "-" + s;
+      if (seen.has(s)) continue;
+      seen.add(s);
+      if (it === item) return "decants/" + s + "/";
+      if (!matched && [it.brand, it.name, it.concentration].join("|") === [item.brand, item.name, item.concentration].join("|")) matched = s;
+    }
+    return "decants/" + (matched || base(item)) + "/";
+  }
+  if (!item.uponRequest && Number(item.sale) > 0) {
+    const s = [slug(item.brand), slug(item.name), slug(item.concentration), slug(item.size)].filter(Boolean).join("-");
+    return "bottles/" + s + "/";
+  }
+  return "p/" + itemSlug(item) + ".html";
+}
 function shareItem() {
   if (!modalItem) return;
-  const url = "https://ambrette.store/p/" + itemSlug(modalItem) + ".html";
-  const title = modalItem.brand + " " + (modalItem.concentration ? modalItem.name + " " + modalItem.concentration : modalItem.name);
+  const url = "https://ambrette.store/" + shareProductPath(modalItem);
+  const title = modalItem.brand + " " + (modalItem.concentration ? modalItem.name + " " + modalItem.concentration : modalItem.name) + (modalItem.travel ? " · 10ml Decant" : " · Full Bottle");
   if (navigator.share) {
     navigator.share({ title: title, url: url }).catch(function () {});
     return;

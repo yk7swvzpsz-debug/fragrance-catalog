@@ -43,6 +43,9 @@ jobs:
       - name: Generate full-bottle pages, merchant feed and sitemap
         run: node scripts/build-bottle-pages.js
 
+      - name: Sync legacy share links
+        run: node scripts/sync-legacy-shares.js
+
       - name: Commit share pages
         run: |
           git config user.name "github-actions[bot]"

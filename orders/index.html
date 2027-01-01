@@ -618,6 +618,7 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
       var sums = el("div", "osums");
       var s1 = el("div", "osum"); s1.appendChild(el("span", "", "Subtotal")); s1.appendChild(el("span", "", money(o.subtotal_cents))); sums.appendChild(s1);
       var s2 = el("div", "osum"); s2.appendChild(el("span", "", "Shipping")); s2.appendChild(el("span", "", money(o.shipping_cents))); sums.appendChild(s2);
+      if (o.tax_cents != null) { var sT = el("div", "osum"); sT.appendChild(el("span", "", "Sales tax")); sT.appendChild(el("span", "", money(o.tax_cents))); sums.appendChild(sT); }
       var s3 = el("div", "osum total"); s3.appendChild(el("span", "", "Total paid")); s3.appendChild(el("span", "", money(o.total_cents))); sums.appendChild(s3);
       card.appendChild(sums);
 

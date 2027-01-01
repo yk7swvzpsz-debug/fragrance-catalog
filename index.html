@@ -1753,28 +1753,7 @@ body.dark .bag-checkout { background: #f5f5f7; color: #111; }
 .bag-foot[hidden] { display: none; }
 .bag-drawer .bag-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 
-/* BEGIN LOCAL DELIVERY (friends-only) */
-.bag-local { margin: 10px 0 4px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; color: #3a3a3c; }
-.bag-local { text-align: center; }
-.bag-local-toggle { appearance: none; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12.5px; color: #86868b; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.bag-local-panel { text-align: left; }
-.bag-local-panel { margin-top: 6px; display: grid; gap: 8px; }
-.bag-local-panel[hidden], .bag-local-zipwrap[hidden], .bag-local-opts[hidden], .bag-local-msg[hidden] { display: none; }
-.bag-local label { display: block; font-size: 12.5px; color: #6e6e73; margin-bottom: 4px; }
-.bag-local-row { display: flex; gap: 6px; }
-.bag-local input[type=text], .bag-local input[type=email] { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(0,0,0,.15); background: #fff; color: #111; }
-.bag-local-btn { appearance: none; border: 1px solid rgba(0,0,0,.15); background: #f5f5f7; color: #111; font: inherit; font-size: 13px; font-weight: 600; padding: 0 14px; border-radius: 10px; cursor: pointer; }
-.bag-local-zipwrap { display: block; }
-.bag-local-msg { margin: 0; font-size: 12.5px; color: #6e6e73; }
-.bag-local-opts { display: grid; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.035); }
-.bag-local-opt { display: flex !important; align-items: center; gap: 8px; font-size: 13.5px !important; color: #1d1d1f !important; margin: 0 !important; cursor: pointer; }
-body.dark .bag-local { color: #d1d1d6; }
-body.dark .bag-local-toggle { color: #98989d; }
-body.dark .bag-local input[type=text] { background: #1c1c1e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
-body.dark .bag-local-btn { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.18); }
-body.dark .bag-local-opts { background: rgba(255,255,255,.06); }
-body.dark .bag-local-opt { color: #f5f5f7 !important; }
-/* BEGIN DISCOUNT CODES (website codes) — same subtle style as the Local delivery? link */
+/* BEGIN DISCOUNT CODES (website codes) */
 .bag-code { margin: 8px 0 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; font-size: 13px; color: #3a3a3c; text-align: center; }
 .bag-code[hidden], .bag-code-panel[hidden], .bag-code-msg[hidden], .bag-code-applied[hidden], #bag-code-entry-row[hidden], .bag-line.code-line[hidden] { display: none; }
 .bag-code-toggle { appearance: none; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12.5px; color: #86868b; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
@@ -1822,21 +1801,15 @@ body.dark #bag-drawer .bag-head { background: #1c1c1e; }
 body.dark #bag-drawer #bag-pills .bag-pill { background: transparent; border-color: #48484a; color: #a1a1a6; }
 body.dark #bag-drawer #bag-pills .bag-pill[aria-expanded="true"] { background: #000; border-color: #8e8e93; color: #fff; }
 body.dark #bag-drawer #bag-pills .bag-pill:focus-visible { outline-color: #d2d2d7; }
-#bag-drawer #bag-code, #bag-drawer #bag-local { margin: 0; }
-#bag-drawer #bag-code-panel, #bag-drawer #bag-local-panel { margin-top: 0; padding: 4px 3px 16px; }
+#bag-drawer #bag-code { margin: 0; }
+#bag-drawer #bag-code-panel { margin-top: 0; padding: 4px 3px 16px; }
 #bag-drawer .bag-disclaimer[hidden] { display: none !important; }
 @media (max-width: 350px) { #bag-drawer #bag-pills .bag-pill { gap: 5px; padding: 0 6px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { #bag-drawer #bag-pills .bag-pill { transition: none; } }
 /* END PREVIEW BAG PILLS */
 
-/* END LOCAL DELIVERY (friends-only) */
-/* BEGIN LOCAL DELIVERY DISABLED STYLE */
-#bag-pills.local-delivery-off { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-#bag-drawer #bag-pills.local-delivery-off #bag-code-toggle { width: min(100%, 240px); }
-#bag-drawer #bag-pills.local-delivery-off #bag-local-toggle,
-#bag-drawer #bag-local.local-delivery-off,
-#bag-drawer #bag-local.local-delivery-off #bag-local-panel { display: none !important; }
-/* END LOCAL DELIVERY DISABLED STYLE */
+#bag-drawer #bag-pills { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+#bag-drawer #bag-pills #bag-code-toggle { width: min(100%, 240px); }
 
 .order-modal { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; }
@@ -2290,7 +2263,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <!-- BEGIN PREVIEW BAG PILLS -->
     <div class="bag-pills" id="bag-pills">
       <button type="button" class="bag-pill bag-code-toggle" id="bag-code-toggle" aria-expanded="false" aria-controls="bag-code-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Add code</span></button>
-      <button type="button" class="bag-pill bag-local-toggle" id="bag-local-toggle" aria-expanded="false" aria-controls="bag-local-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span>Local delivery</span></button>
     </div>
     <!-- END PREVIEW BAG PILLS -->
     <!-- BEGIN DISCOUNT CODES (website codes) -->
@@ -2305,25 +2277,6 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
       </div>
     </div>
     <!-- END DISCOUNT CODES (website codes) -->
-    <!-- BEGIN LOCAL DELIVERY (friends-only) -->
-    <div class="bag-local" id="bag-local">
-      <div class="bag-local-panel" id="bag-local-panel" hidden>
-        <div>
-          <label for="bag-local-entry">Email, phone, or access code</label>
-          <div class="bag-local-row"><input type="text" id="bag-local-entry" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="bag-local-btn" id="bag-local-apply">Apply</button></div>
-        </div>
-        <div class="bag-local-zipwrap" id="bag-local-zipwrap" hidden>
-          <label for="bag-local-zip">Delivery ZIP code</label>
-          <div class="bag-local-row"><input type="text" id="bag-local-zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></div>
-        </div>
-        <p class="bag-local-msg" id="bag-local-msg" role="status" hidden></p>
-        <div class="bag-local-opts" id="bag-local-opts" hidden role="radiogroup" aria-label="Delivery method">
-          <label class="bag-local-opt"><input type="radio" name="bag-delivery" value="ship" checked> <span>Ship to me (US Ground)</span></label>
-          <label class="bag-local-opt"><input type="radio" name="bag-delivery" value="local"> <span id="bag-local-opt-label">Local Delivery (hand-delivered) &#183; Free</span></label>
-        </div>
-      </div>
-    </div>
-    <!-- END LOCAL DELIVERY (friends-only) -->
     <p class="bag-disclaimer" hidden>Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
     <p class="bag-err" id="bag-err" role="alert" hidden></p>
     <button type="button" class="bag-checkout" id="bag-checkout">Checkout</button>
@@ -2608,7 +2561,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <button type="button" class="menu-item menu-a2hs" id="menu-a2hs"><span class="menu-item-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>Add to Home Screen</span><svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     <button type="button" class="menu-item menu-theme" id="menu-theme" role="switch" aria-checked="false" aria-label="Dark Mode"><span class="menu-item-label">Dark Mode</span><span class="menu-switch" aria-hidden="true"><span class="menu-switch-knob"></span></span></button>
   </div>
-  <div class="menu-foot">Message to confirm availability · Pay via Zelle or cash</div>
+  <div class="menu-foot">Message to confirm availability</div>
 </aside>
 </div>
 
@@ -6645,10 +6598,14 @@ function closeAddToHome() {
       }
     }
   }
-  // BEGIN LOCAL DELIVERY (friends-only)
-  var ldBaseRenderDrawer = renderDrawer;
-  renderDrawer = function () { ldBaseRenderDrawer(); if (bag.length) ldRender(); };
-  // END LOCAL DELIVERY (friends-only)
+  var shipBaseRenderDrawer = renderDrawer;
+  renderDrawer = function () {
+    shipBaseRenderDrawer();
+    if (bag.length) {
+      var prog2 = document.getElementById("bag-ship-progress");
+      if (prog2) prog2.hidden = false;
+    }
+  };
   function renderRail() {
     var rail = document.getElementById("bag-rail");
     if (!rail) return;
@@ -6943,105 +6900,6 @@ function closeAddToHome() {
     }
   };
 
-  // BEGIN LOCAL DELIVERY (friends-only)
-  // The unlock decision is made by the checkout worker. This code only shows what the worker allows,
-  // and checkout re-checks the same details server-side.
-  // Set to true to restore Local delivery in the bag.
-  var LOCAL_DELIVERY_ENABLED = false;
-  if (!LOCAL_DELIVERY_ENABLED) {
-    var ldPills = document.getElementById("bag-pills");
-    var ldToggle = document.getElementById("bag-local-toggle");
-    var ldBox = document.getElementById("bag-local");
-    if (ldPills) ldPills.classList.add("local-delivery-off");
-    if (ldToggle) ldToggle.hidden = true;
-    if (ldBox) { ldBox.hidden = true; ldBox.classList.add("local-delivery-off"); }
-  }
-  var ld = { unlocked: false, via: null, price: 0, friend: "", code: "", zip: "", chosen: false };
-  var ldMsg = document.getElementById("bag-local-msg");
-  function ldShowMsg(t) { if (ldMsg) { ldMsg.textContent = t || ""; ldMsg.hidden = !t; } }
-  function ldSelected() { return LOCAL_DELIVERY_ENABLED && ld.unlocked && ld.chosen; }
-  function ldRender() {
-    var opts = document.getElementById("bag-local-opts");
-    if (!opts) return;
-    opts.hidden = !ld.unlocked;
-    var local = ldSelected();
-    var radios = opts.querySelectorAll("input[name=bag-delivery]");
-    for (var i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === "local") === local;
-    if (local) {
-      var priceText = ld.price > 0 ? money(ld.price) : "Free";
-      document.getElementById("bag-local-opt-label").textContent = "Local Delivery (hand-delivered) \u00b7 " + priceText;
-      var shipLabel = document.getElementById("bag-ship-label");
-      if (shipLabel) shipLabel.textContent = "Local Delivery (hand-delivered)";
-      document.getElementById("bag-shipping").textContent = ld.price > 0 ? money(ld.price) : "Free";
-      document.getElementById("bag-total").textContent = money(payableSubtotalCents() + ld.price);
-      var prog = document.getElementById("bag-ship-progress");
-      if (prog) prog.hidden = true;
-      var retNote = foot.querySelector(".bag-return-note");
-      if (retNote && hasFullBottle()) {
-        // Signature-on-delivery applies to shipped orders only.
-        retNote.innerHTML = retNote.innerHTML.replace(/^Signature required on delivery \(\$150\+ order\)\. /, "");
-      }
-    } else {
-      var prog2 = document.getElementById("bag-ship-progress");
-      if (prog2 && bag.length) prog2.hidden = false;
-    }
-  }
-  function ldCheck(payload, btn) {
-    if (!LOCAL_DELIVERY_ENABLED) return Promise.resolve();
-    if (btn) btn.disabled = true;
-    ldShowMsg("Checking\u2026");
-    return fetch(CHECKOUT_API + "/local-delivery/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; }); })
-      .then(function (res) {
-        if (res.status === 200 && res.d.ok && res.d.available) {
-          ld.unlocked = true; ld.via = res.d.via || null; ld.price = Number(res.d.price_cents) || 0; ld.chosen = true;
-          ld.friend = payload.local_friend || ""; ld.code = payload.local_code || ""; ld.zip = payload.local_zip || "";
-          ldShowMsg("Local Delivery (hand-delivered) is available for this order.");
-        } else {
-          ld.unlocked = false; ld.chosen = false;
-          ldShowMsg(res.status === 429 ? "Local delivery is not available right now. Please try again later." : "Local delivery is not available.");
-        }
-        renderDrawer();
-      })
-      .catch(function () { ldShowMsg("Couldn't check right now. Please try again."); })
-      .then(function () { if (btn) btn.disabled = false; });
-  }
-  // One entry field: an email or phone is checked as a friend; anything else is treated as an access code,
-  // which also needs the delivery ZIP. The worker still makes the unlock decision.
-  function ldLooksLikeContact(v) {
-    var s = String(v || "").trim();
-    if (!s) return true;
-    if (s.indexOf("@") >= 0) return true;
-    return /^[+]?[\d\s().-]+$/.test(s);
-  }
-  (function ldInit() {
-    if (!LOCAL_DELIVERY_ENABLED) return;
-    var toggle = document.getElementById("bag-local-toggle"), panel = document.getElementById("bag-local-panel");
-    if (!toggle || !panel) return;
-    var entry = document.getElementById("bag-local-entry"), applyBtn = document.getElementById("bag-local-apply");
-    var zipWrap = document.getElementById("bag-local-zipwrap"), zipInp = document.getElementById("bag-local-zip");
-    toggle.addEventListener("click", function () {
-      panel.hidden = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
-      if (!panel.hidden && entry) entry.focus({ preventScroll: true });
-    });
-    function syncZip() { if (zipWrap) zipWrap.hidden = ldLooksLikeContact(entry.value); }
-    function apply() {
-      var v = entry.value.trim();
-      if (!v) return;
-      if (ldLooksLikeContact(v)) ldCheck({ local_friend: v }, applyBtn);
-      else ldCheck({ local_code: v, local_zip: zipInp.value.trim() }, applyBtn);
-    }
-    entry.addEventListener("input", syncZip);
-    applyBtn.addEventListener("click", apply);
-    entry.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (ldLooksLikeContact(entry.value) || zipInp.value.trim()) apply(); else zipInp.focus(); } });
-    zipInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); apply(); } });
-    syncZip();
-    document.getElementById("bag-local-opts").addEventListener("change", function (e) {
-      if (e.target && e.target.name === "bag-delivery") { ld.chosen = e.target.value === "local"; renderDrawer(); }
-    });
-  })();
-  // END LOCAL DELIVERY (friends-only)
 
   // BEGIN DISCOUNT CODES (website codes)
   // The checkout worker decides whether a code is valid and how much it takes off. This only shows the answer.
@@ -7115,25 +6973,20 @@ function closeAddToHome() {
     document.getElementById("bag-code-amt").textContent = "\u2212" + money(dc.discount);
     document.getElementById("bag-code-applied-text").textContent = dc.label + ": \u2212" + money(dc.discount);
     var pay = isFinite(dc.itemsAfter) && dc.itemsAfter != null ? dc.itemsAfter : Math.max(0, payableSubtotalCents() - dc.discount);
-    var local = typeof ldSelected === "function" && ldSelected();
-    if (local) {
-      document.getElementById("bag-total").textContent = money(pay + (ld.price || 0));
-    } else {
-      var freeShip = pay >= FREE_SHIP_CENTS;
-      var shipping = freeShip ? 0 : SHIP_CENTS;
-      document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
-      document.getElementById("bag-total").textContent = money(pay + shipping);
-      var progressText = document.getElementById("bag-ship-progress-text");
-      if (progressText) {
-        var remaining = Math.max(0, FREE_SHIP_CENTS - pay);
-        var remainingText = remaining % 100 === 0 ? "$" + String(remaining / 100) : money(remaining);
-        progressText.textContent = freeShip ? "Free US Ground shipping unlocked" : "Add " + remainingText + " for free US Ground shipping";
-        document.getElementById("bag-ship-check").hidden = !freeShip;
-        document.getElementById("bag-ship-progress").classList.toggle("unlocked", freeShip);
-      }
+    var freeShip = pay >= FREE_SHIP_CENTS;
+    var shipping = freeShip ? 0 : SHIP_CENTS;
+    document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
+    document.getElementById("bag-total").textContent = money(pay + shipping);
+    var progressText = document.getElementById("bag-ship-progress-text");
+    if (progressText) {
+      var remaining = Math.max(0, FREE_SHIP_CENTS - pay);
+      var remainingText = remaining % 100 === 0 ? "$" + String(remaining / 100) : money(remaining);
+      progressText.textContent = freeShip ? "Free US Ground shipping unlocked" : "Add " + remainingText + " for free US Ground shipping";
+      document.getElementById("bag-ship-check").hidden = !freeShip;
+      document.getElementById("bag-ship-progress").classList.toggle("unlocked", freeShip);
     }
     var retNote = foot.querySelector(".bag-return-note");
-    if (retNote && hasFullBottle() && !local) {
+    if (retNote && hasFullBottle()) {
       var wantsSig = pay >= SIGNATURE_CENTS;
       var hasSig = /^Signature required on delivery/.test(retNote.innerHTML);
       if (wantsSig && !hasSig) retNote.innerHTML = "Signature required on delivery ($150+ order). " + retNote.innerHTML;
@@ -7240,7 +7093,7 @@ function closeAddToHome() {
       }
       var r = e.getBoundingClientRect();
       var target = top + Math.max(12, (bottom - top - r.height) / 2);
-      // Aim at the final layout even while the code or delivery section is expanding.
+      // Aim at the final layout even while the code section is expanding.
       var correction = 0;
       disclosures.forEach(function (x) {
         if (x.anim && x.opening && x.panel.contains(e)) return;
@@ -7324,7 +7177,7 @@ function closeAddToHome() {
     }
 
     var disclosures = [];
-    ["code", "local"].forEach(function (kind) {
+    ["code"].forEach(function (kind) {
       var panel = document.getElementById("bag-" + kind + "-panel");
       var toggle = document.getElementById("bag-" + kind + "-toggle");
       if (!panel || !toggle) return;
@@ -7525,9 +7378,6 @@ function closeAddToHome() {
         // BEGIN DISCOUNT CODES: only the code text is sent; the worker recomputes the discount
         ...(dc.applied && dc.code ? { discount_code: dc.code } : {}),
         // END DISCOUNT CODES
-        // BEGIN LOCAL DELIVERY (friends-only): re-checked server-side; ignored unless local delivery is selected
-        ...(ldSelected() ? { local_delivery: true, local_friend: ld.friend, local_code: ld.code, local_zip: ld.zip } : {})
-        // END LOCAL DELIVERY (friends-only)
       })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d || {} }; });
@@ -7536,9 +7386,6 @@ function closeAddToHome() {
       if (!consentUnavailable && res.status === 200 && res.d.ok && res.d.url) { rememberCheckoutSession(res.d.session_id || ""); window.location.href = res.d.url; return; }
       var msg;
       if (consentUnavailable) msg = "Checkout is temporarily unavailable. Please try again in a moment.";
-      // BEGIN LOCAL DELIVERY (friends-only)
-      else if (res.d.code === "local_delivery_unavailable") { msg = res.d.error || "Local delivery is not available."; ld.unlocked = false; ld.chosen = false; }
-      // END LOCAL DELIVERY (friends-only)
       // BEGIN DISCOUNT CODES
       else if (res.d.code === "discount_code_invalid") { msg = res.d.error || "This code isn't valid."; dcClear(msg); var cp = document.getElementById("bag-code-panel"); if (cp) cp.hidden = false; }
       // END DISCOUNT CODES

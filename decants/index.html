@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>10ml Decants | Ambrette</title>
-<meta name="description" content="Shop authentic 10ml fragrance decants, hand-decanted into glass sprays. Free US shipping on orders of $49 or more.">
+<meta name="description" content="Shop authentic 10ml fragrance decants, hand-decanted into glass sprays. Free shipping on orders of $49 or more after discounts.">
 <link rel="canonical" href="https://ambrette.store/decants/">
 <meta property="og:site_name" content="Ambrette">
 <meta property="og:title" content="10ml Decants | Ambrette">
-<meta property="og:description" content="Shop authentic 10ml fragrance decants, hand-decanted into glass sprays. Free US shipping on orders of $49 or more.">
+<meta property="og:description" content="Shop authentic 10ml fragrance decants, hand-decanted into glass sprays. Free shipping on orders of $49 or more after discounts.">
 <meta property="og:image" content="https://ambrette.store/images/og/ambrette-og-centered.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ambrette.store/decants/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="10ml Decants | Ambrette">
-<meta name="twitter:description" content="Shop authentic 10ml fragrance decants, hand-decanted into glass sprays. Free US shipping on orders of $49 or more.">
+<meta name="twitter:description" content="Shop authentic 10ml fragrance decants, hand-decanted into glass sprays. Free shipping on orders of $49 or more after discounts.">
 <meta name="twitter:image" content="https://ambrette.store/images/og/ambrette-og-centered.jpg">
 <link rel="icon" href="../favicon.ico?v=7f2ad3647e" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=7f2ad3647e">
@@ -151,6 +151,43 @@ body.dark .site-footer { color: #8e8e93; }
 </style>
 <link rel="alternate" type="application/json" title="Ambrette product feed (JSON)" href="https://ambrette-checkout.5csw8mhymb.workers.dev/products.json">
 <link rel="alternate" type="application/rss+xml" title="Ambrette product feed (XML)" href="https://ambrette-checkout.5csw8mhymb.workers.dev/feed.xml">
+<!-- BEGIN X (TWITTER) CONVERSION PIXEL -->
+<!-- X (Twitter) conversion tracking base and event code.
+     This block is the single configuration; scripts/x-pixel.js copies it to generated pages. -->
+<script>
+(function () {
+  var AMBRETTE_X_PIXEL = { id: "rp29x", purchaseEventId: "tw-rp29x-rp29z" };
+  var loaded = false, fired = {};
+  function loadBase() {
+    if (!AMBRETTE_X_PIXEL.id || loaded) return;
+    loaded = true;
+    !function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+    },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+    a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+    window.twq('config', AMBRETTE_X_PIXEL.id);
+  }
+  window.ambretteXTrackPurchase = function (value, conversionId) {
+    if (!AMBRETTE_X_PIXEL.id || !conversionId) return;
+    if (typeof value !== "number" || !isFinite(value)) return;
+    var storageKey = "ambrette-x-purchase:" + conversionId;
+    var seen = !!fired[storageKey];
+    try { if (window.localStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    try { if (window.sessionStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    if (seen) return;
+    loadBase();
+    fired[storageKey] = true;
+    try { window.localStorage.setItem(storageKey, "1"); } catch (e) {}
+    try { window.sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+    window.twq('event', AMBRETTE_X_PIXEL.purchaseEventId || 'Purchase', {
+      value: Math.round(value * 100) / 100,
+      currency: "USD",
+      conversion_id: conversionId
+    });
+  };
+  if (AMBRETTE_X_PIXEL.id) loadBase();
+})();
+</script>
+<!-- END X (TWITTER) CONVERSION PIXEL -->
 </head>
 <body>
 <script>

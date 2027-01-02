@@ -16,6 +16,43 @@
 <meta name="twitter:image" content="https://ambrette.store/images/og/cards/bottles/chanel-chance-eau-tendre-eau-de-toilette-3-4oz.jpg?v=v2-ba3d96c22c">
 <meta http-equiv="refresh" content="0;url=../bottles/chanel-chance-eau-tendre-eau-de-toilette-3-4oz/">
 <script>try{var nt=new URLSearchParams(location.search).get('notrack');if(nt==='1')localStorage.setItem('ambrette_notrack','1');else if(nt==='0')localStorage.removeItem('ambrette_notrack');}catch(e){}location.replace("../bottles/chanel-chance-eau-tendre-eau-de-toilette-3-4oz/");</script>
+<!-- BEGIN X (TWITTER) CONVERSION PIXEL -->
+<!-- X (Twitter) conversion tracking base and event code.
+     This block is the single configuration; scripts/x-pixel.js copies it to generated pages. -->
+<script>
+(function () {
+  var AMBRETTE_X_PIXEL = { id: "rp29x", purchaseEventId: "tw-rp29x-rp29z" };
+  var loaded = false, fired = {};
+  function loadBase() {
+    if (!AMBRETTE_X_PIXEL.id || loaded) return;
+    loaded = true;
+    !function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+    },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+    a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+    window.twq('config', AMBRETTE_X_PIXEL.id);
+  }
+  window.ambretteXTrackPurchase = function (value, conversionId) {
+    if (!AMBRETTE_X_PIXEL.id || !conversionId) return;
+    if (typeof value !== "number" || !isFinite(value)) return;
+    var storageKey = "ambrette-x-purchase:" + conversionId;
+    var seen = !!fired[storageKey];
+    try { if (window.localStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    try { if (window.sessionStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    if (seen) return;
+    loadBase();
+    fired[storageKey] = true;
+    try { window.localStorage.setItem(storageKey, "1"); } catch (e) {}
+    try { window.sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+    window.twq('event', AMBRETTE_X_PIXEL.purchaseEventId || 'Purchase', {
+      value: Math.round(value * 100) / 100,
+      currency: "USD",
+      conversion_id: conversionId
+    });
+  };
+  if (AMBRETTE_X_PIXEL.id) loadBase();
+})();
+</script>
+<!-- END X (TWITTER) CONVERSION PIXEL -->
 </head>
 <body>
 <p><a href="../bottles/chanel-chance-eau-tendre-eau-de-toilette-3-4oz/">Chanel Chance Eau Tendre EDT 3.4oz · Full Bottle</a></p>

@@ -677,6 +677,50 @@ html.dark .p-badge.alerts-on { background: rgba(48, 209, 88, 0.18); color: #30d1
       card.appendChild(f);
       var savedMsg = el("div", "saved");
       card.appendChild(savedMsg);
+      var refundedNow = o.refund_status === "refunded" || o.refund_status === "partially_refunded" || st === "refunded";
+      if (refundedNow && Array.isArray(o.restock_lines) && o.restock_lines.length) {
+        var rs = el("div", "restock-box");
+        rs.appendChild(el("div", "saved", "Refunded. Stock is not added back until you click Add back to stock."));
+        o.restock_lines.forEach(function (line) {
+          var row = el("div", "fulfil");
+          var already = Number(line.restocked_qty || 0);
+          row.appendChild(el("span", "", (line.label || line.id) + " (bought " + (line.qty || 1) + ")"));
+          if (already > 0) {
+            row.appendChild(el("span", "saved", "Added back: " + already));
+          } else {
+            var qin = el("input");
+            qin.type = "number";
+            qin.min = "1";
+            qin.max = String(line.qty || 1);
+            qin.value = String(line.qty || 1);
+            qin.style.width = "64px";
+            var btn = el("button", "btn", "Add back to stock");
+            btn.type = "button";
+            var msg = el("span", "saved");
+            btn.addEventListener("click", function () {
+              var qty = parseInt(qin.value, 10);
+              if (!qty || qty < 1) { msg.textContent = "Enter a quantity."; return; }
+              btn.disabled = true;
+              msg.textContent = "";
+              fetch(OAPI + "/orders/restock", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()), body: JSON.stringify({ order_id: oid(o), kind: line.kind, item_id: line.id, qty: qty }) })
+                .then(function (res) { return res.json().then(function (d) { return { ok: res.ok && d && d.ok, d: d, status: res.status }; }); })
+                .then(function (r) {
+                  if (!r.ok) throw new Error((r.d && r.d.error) || "bad");
+                  line.restocked_qty = r.d.restocked_qty || qty;
+                  msg.textContent = (r.d.already ? "Already added back. " : "Added back to stock. ") + (r.d.sheet_note || "");
+                  btn.disabled = true;
+                })
+                .catch(function (e) { btn.disabled = false; msg.textContent = e && e.message ? e.message : "Couldn't add back to stock."; msg.classList.add("err"); });
+            });
+            row.appendChild(qin);
+            row.appendChild(btn);
+            row.appendChild(msg);
+          }
+          rs.appendChild(row);
+        });
+        card.appendChild(rs);
+      }
+
       save.addEventListener("click", function () {
         save.disabled = true; savedMsg.textContent = ""; savedMsg.classList.remove("err");
         fetch(OAPI + "/orders/update", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()), body: JSON.stringify({ order_id: oid(o), fulfillment_status: sel.value, tracking_number: inp.value.trim() }) })

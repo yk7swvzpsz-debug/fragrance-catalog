@@ -209,6 +209,8 @@ function baseCss(root) {
 + '.dp-price { font-size: 24px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: baseline; gap: 10px; }\n'
 + '.dp-price .sale { color: #c00; }\n'
 + '.dp-price .retail { font-size: 16px; font-weight: 400; color: #888; text-decoration: line-through; }\n'
++ '.dp-price .retail-label, .dc-price .retail-label { font-size: 12px; font-weight: 500; color: #888; text-decoration: none; margin-right: -4px; }\n'
++ 'body.dark .dp-price .retail-label, body.dark .dc-price .retail-label { color: #8e8e93; }\n'
 + '.dp-sold-badge { display: inline-block; background: #222; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; margin-bottom: 14px; }\n'
 + 'body.dark .dp-sold-badge { background: #f5f5f7; color: #111; }\n'
 + '.dp-add { display: block; width: 100%; text-align: center; background: #111; color: #fff; text-decoration: none; font-size: 16px; font-weight: 600; padding: 14px 18px; border-radius: 10px; margin-bottom: 10px; }\n'
@@ -277,7 +279,7 @@ function headCommon(root, title, desc, url, ogImg, forceNoIndex, ogTitle) {
     + (ogImg ? '<meta name="twitter:image" content="' + esc(ogImg) + '">\n' : '')
     + iconLinks(root) + '\n'
     + '<style>\n' + baseCss(root) + '</style>\n'
-    + require('./feed-discovery').feedLinks(IS_PREVIEW) + '</head>\n<body>\n';
+    + require('./feed-discovery').feedLinks(IS_PREVIEW) + require('./x-pixel.js') + '</head>\n<body>\n';
 }
 
 function footerMarkup(root) {
@@ -297,7 +299,7 @@ function priceHtml(item) {
   const sale = Number(item.sale || 0);
   const retail = Number(item.retail || 0);
   if (retail > sale && sale > 0) {
-    return '<span class="sale">$' + money(sale) + '</span><span class="retail">$' + money(retail) + '</span>';
+    return '<span class="sale">$' + money(sale) + '</span><span class="retail-label">Retail</span><span class="retail">$' + money(retail) + '</span>';
   }
   return '<span class="sale">$' + money(sale || retail) + '</span>';
 }
@@ -477,7 +479,7 @@ function indexPage(allAvailable) {
   const root = '../';
   const url = SITE + '/bottles/';
   const title = 'Full-Size Bottles | Ambrette';
-  const desc = 'Shop brand-new, unused authentic full-size designer and niche fragrance bottles and testers. Free US shipping on orders of $49 or more.';
+  const desc = 'Shop brand-new, unused authentic full-size designer and niche fragrance bottles and testers. Free shipping on orders of $49 or more after discounts.';
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',

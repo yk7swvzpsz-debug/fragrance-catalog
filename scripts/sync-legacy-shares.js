@@ -105,7 +105,7 @@ async function main() {
       + '<meta name="twitter:image" content="' + twitterImage + '">\n'
       + '<meta http-equiv="refresh" content="0;url=' + esc(back) + '">\n'
       + '<script>try{var nt=new URLSearchParams(location.search).get(\'notrack\');if(nt===\'1\')localStorage.setItem(\'ambrette_notrack\',\'1\');else if(nt===\'0\')localStorage.removeItem(\'ambrette_notrack\');}catch(e){}location.replace(' + JSON.stringify(back) + ');<\/script>\n'
-      + '</head>\n<body>\n<p><a href="' + esc(back) + '">' + title + '</a></p>\n'
+      + require('./x-pixel.js') + '</head>\n<body>\n<p><a href="' + esc(back) + '">' + title + '</a></p>\n'
       + require('./web-analytics.js')
       + '</body>\n</html>\n';
     fs.writeFileSync(path.join(out, slug + '.html'), page);

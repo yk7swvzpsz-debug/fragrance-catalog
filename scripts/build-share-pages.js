@@ -178,7 +178,7 @@ function pageHtml(item, slug, siteTitle, cardKey) {
     + '<link rel="manifest" href="../site.webmanifest">\n'
     + '<meta name="application-name" content="Ambrette">\n'
     + '<meta name="apple-mobile-web-app-title" content="Ambrette">\n'
-    + '</head>\n'
+    + require('./x-pixel.js') + '</head>\n'
     + '<body>\n'
     + '<p><a href="' + esc(back) + '">' + esc(itemTitle(item)) + '</a></p>\n'
     + require('./web-analytics.js')

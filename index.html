@@ -53,9 +53,9 @@
 <link rel="preconnect" href="https://checkout.stripe.com">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ambrette | 10ml Fragrance Decants &amp; Authentic Designer Perfume</title>
-<meta name="description" content="Hand-decanted 10ml sprays of Baccarat Rouge 540, Le Gemme and more. Free US shipping over $49.">
+<meta name="description" content="Hand-decanted 10ml sprays of Baccarat Rouge 540, Le Gemme and more. Free shipping on orders of $49 or more after discounts.">
 <meta property="og:title" content="Ambrette | 10ml Fragrance Decants &amp; Authentic Designer Perfume">
-<meta property="og:description" content="Hand-decanted 10ml sprays of Baccarat Rouge 540, Le Gemme and more. Free US shipping over $49.">
+<meta property="og:description" content="Hand-decanted 10ml sprays of Baccarat Rouge 540, Le Gemme and more. Free shipping on orders of $49 or more after discounts.">
 <meta property="og:site_name" content="Ambrette">
 <meta property="og:image" content="https://ambrette.store/images/og/ambrette-og-centered.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -65,7 +65,7 @@
 <meta property="og:url" content="https://ambrette.store/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ambrette | 10ml Fragrance Decants &amp; Authentic Designer Perfume">
-<meta name="twitter:description" content="Hand-decanted 10ml sprays of Baccarat Rouge 540, Le Gemme and more. Free US shipping over $49.">
+<meta name="twitter:description" content="Hand-decanted 10ml sprays of Baccarat Rouge 540, Le Gemme and more. Free shipping on orders of $49 or more after discounts.">
 <meta name="twitter:image" content="https://ambrette.store/images/og/ambrette-og-centered.jpg">
 <style>
   .spin { display: inline-block; animation: spin 1.2s linear infinite; }
@@ -335,6 +335,8 @@ body.dark .modal-nav { background: rgba(0,0,0,0.8); border-color: #555; color: #
 
 .price { font-size: 15px; margin-top: 6px; }
 .price .retail { text-decoration: line-through; color: #888; margin-right: 8px; }
+.retail-label, .pc-meta .retail-label { font-size: 11px; font-weight: 500; color: #888; margin-right: 3px; text-decoration: none; letter-spacing: .01em; }
+body.dark .retail-label, body.dark .pc-meta .retail-label { color: #8e8e93; }
 .price .sale { color: #c00; font-weight: 600; }
 
 .card { display: flex; flex-direction: column; height: 100%; }
@@ -1407,6 +1409,8 @@ body.dark .tester-note { color: #aaa; }
   .site-footer p { max-width: 34em; margin: 0 auto; }
   .site-footer nav { margin-top: 8px; display: flex; justify-content: center; align-items: center; gap: 10px; }
   .site-footer a { color: inherit; text-decoration: none; }
+.site-footer .footer-support { margin-top: 8px; }
+.site-footer .footer-support a { text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
   body.dark .site-footer { color: #8e8e93; }
   @media (hover: hover) and (pointer: fine) { .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; } }
   @media (max-width: 700px) { .site-footer { padding: 0 20px 60px; } }
@@ -1534,6 +1538,8 @@ body.dark .bag-foot { border-top-color: rgba(255, 255, 255, 0.1); }
 body.dark .bag-line { color: #d1d1d6; }
 .bag-line.total { font-size: 17px; font-weight: 700; color: #111; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(0, 0, 0, 0.08); }
 body.dark .bag-line.total { color: #f5f5f7; border-top-color: rgba(255, 255, 255, 0.1); }
+.bag-tax-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.35; color: #6e6e73; text-align: center; }
+body.dark .bag-tax-note { color: #a1a1a6; }
 .policy-note { font-size: 11px; line-height: 1.45; color: var(--muted, #8e8e93); text-align: center; margin: 10px 0 0; }
 .policy-note a { color: inherit; text-decoration: underline; }
 .bag-disclaimer { margin: 12px 0 10px; font-size: 11.5px; line-height: 1.45; color: #86868b; text-align: center; }
@@ -2046,6 +2052,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <div class="bag-line code-line" id="bag-code-line" hidden><span id="bag-code-label">Code</span><span id="bag-code-amt">−$0.00</span></div>
     <div class="bag-line"><span id="bag-ship-label">Shipping (US Ground)</span><span id="bag-shipping">$5.00</span></div>
     <div class="bag-line total"><span id="bag-total-label">Total</span><span id="bag-total">$0.00</span></div>
+    <p class="bag-tax-note" id="bag-tax-note">Sales tax (if applicable) calculated at checkout.</p>
     <!-- BEGIN PREVIEW BAG PILLS -->
     <div class="bag-pills" id="bag-pills">
       <button type="button" class="bag-pill bag-code-toggle" id="bag-code-toggle" aria-expanded="false" aria-controls="bag-code-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Add code</span></button>
@@ -2063,10 +2070,9 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
       </div>
     </div>
     <!-- END DISCOUNT CODES (website codes) -->
-    <p class="bag-disclaimer" hidden>Independent hand-decanted fragrance samples from authentic manufacturer bottles. Not affiliated with or endorsed by any brand.</p>
     <p class="bag-err" id="bag-err" role="alert" hidden></p>
     <button type="button" class="bag-checkout" id="bag-checkout">Checkout</button>
-    <p class="policy-note bag-return-note">Decants are final sale except for damaged, leaking, missing or incorrect items. See our <a href="./terms/">Terms</a>.</p>
+    <p class="policy-note bag-return-note">Hand-decanted from authentic bottles · Not affiliated with any brand · Decants are final sale unless damaged or incorrect · <a href="./terms/">Terms</a></p>
   </div>
 </aside>
 <div class="order-modal" id="order-modal" hidden>
@@ -2110,6 +2116,43 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
 <link rel="alternate" type="application/json" title="Ambrette product feed (JSON)" href="https://ambrette-checkout.5csw8mhymb.workers.dev/products.json">
 <link rel="alternate" type="application/rss+xml" title="Ambrette product feed (XML)" href="https://ambrette-checkout.5csw8mhymb.workers.dev/feed.xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"OnlineStore","@id":"https://ambrette.store/#store","name":"Ambrette","url":"https://ambrette.store/","email":"support@ambrette.store","description":"Ambrette sells brand-new authentic full-size fragrance bottles, mostly manufacturer testers, and independently hand-decanted 10ml fragrance sprays."},{"@type":"WebSite","@id":"https://ambrette.store/#website","name":"Ambrette","url":"https://ambrette.store/","publisher":{"@id":"https://ambrette.store/#store"}}]}</script>
+<!-- BEGIN X (TWITTER) CONVERSION PIXEL -->
+<!-- X (Twitter) conversion tracking base and event code.
+     This block is the single configuration; scripts/x-pixel.js copies it to generated pages. -->
+<script>
+(function () {
+  var AMBRETTE_X_PIXEL = { id: "rp29x", purchaseEventId: "tw-rp29x-rp29z" };
+  var loaded = false, fired = {};
+  function loadBase() {
+    if (!AMBRETTE_X_PIXEL.id || loaded) return;
+    loaded = true;
+    !function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+    },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+    a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+    window.twq('config', AMBRETTE_X_PIXEL.id);
+  }
+  window.ambretteXTrackPurchase = function (value, conversionId) {
+    if (!AMBRETTE_X_PIXEL.id || !conversionId) return;
+    if (typeof value !== "number" || !isFinite(value)) return;
+    var storageKey = "ambrette-x-purchase:" + conversionId;
+    var seen = !!fired[storageKey];
+    try { if (window.localStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    try { if (window.sessionStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    if (seen) return;
+    loadBase();
+    fired[storageKey] = true;
+    try { window.localStorage.setItem(storageKey, "1"); } catch (e) {}
+    try { window.sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+    window.twq('event', AMBRETTE_X_PIXEL.purchaseEventId || 'Purchase', {
+      value: Math.round(value * 100) / 100,
+      currency: "USD",
+      conversion_id: conversionId
+    });
+  };
+  if (AMBRETTE_X_PIXEL.id) loadBase();
+})();
+</script>
+<!-- END X (TWITTER) CONVERSION PIXEL -->
 </head>
 <body>
 <script>
@@ -2158,7 +2201,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
   else done();
 })();
 </script>
-<button type="button" class="promo-bar" id="promo-bar"><span class="promo-bar-stack"><span class="promo-bar-msg" id="promo-bar-sale">The New Year Event! · 15% off 10ml decants through Jan&nbsp;7!</span><span class="promo-bar-msg is-inactive" id="promo-bar-ship" aria-hidden="true">Free shipping on orders over $49</span></span></button>
+<button type="button" class="promo-bar" id="promo-bar"><span class="promo-bar-stack"><span class="promo-bar-msg" id="promo-bar-sale">The New Year Event! · 15% off 10ml decants through Jan&nbsp;7!</span><span class="promo-bar-msg is-inactive" id="promo-bar-ship" aria-hidden="true">Free shipping on orders of $49 or more after discounts</span></span></button>
 <script>
 (function () {
   if (document.documentElement.classList.contains("promo-off")) {
@@ -2284,6 +2327,7 @@ body.dark #controls .search-field .search-cancel:active::before { background: rg
     <span aria-hidden="true">·</span>
     <a href="/privacy/">Privacy</a>
   </nav>
+  <p class="footer-support">Help with an order: <a href="mailto:support@ambrette.store">support@ambrette.store</a> · Ambrette, 21143 Hawthorne Blvd #707, Torrance, CA 90503</p>
 </footer>
 
 
@@ -2927,7 +2971,7 @@ function render() {
       <div class="card-info">
         <div class="brand">${item.brand}</div>
         <div class="name">${item.name}</div>
-        <div class="card-meta">${item.size ? `<div class="size" style="font-size:12px;color:#666;margin-top:2px;">${item.size}</div>` : ""}${item.retail ? `<div class="price"><span class="retail">$${item.retail}</span>${item.sale ? `<span class="sale">$${item.sale}</span>` : ""}</div>` : ""}</div>
+        <div class="card-meta">${item.size ? `<div class="size" style="font-size:12px;color:#666;margin-top:2px;">${item.size}</div>` : ""}${item.retail ? `<div class="price">${item.sale ? `<span class="retail-label">Retail</span>` : ""}<span class="retail">$${item.retail}</span>${item.sale ? `<span class="sale">$${item.sale}</span>` : ""}</div>` : ""}</div>
       </div>
     `;
     grid.appendChild(card);
@@ -3408,7 +3452,7 @@ const pcCarousel = (function () {
     card.info.scrollTop = 0;
   }
   function priceHtml(item) {
-    if (item.retail) return '<span class="retail">$' + item.retail + '</span>' + (item.sale ? '<span class="sale">$' + item.sale + '</span>' : "");
+    if (item.retail) return (item.sale ? '<span class="retail-label">Retail</span>' : '') + '<span class="retail">$' + item.retail + '</span>' + (item.sale ? '<span class="sale">$' + item.sale + '</span>' : "");
     if (item.sale) return '<span class="sale">$' + item.sale + '</span>';
     return "";
   }
@@ -6242,6 +6286,13 @@ function closeAddToHome() {
   var BAG_KEY = "fc-bag-10ml", MAX_PER = 10, MAX_TOTAL = 20, SHIP_CENTS = 500, FREE_SHIP_CENTS = 4900, SIGNATURE_CENTS = 15000;
   var bag = [];
   var bottleStatusMap = {}; // bottleId -> { state, held, sold, purchasable }
+  // Limited decant stock: "d10||brand||name" -> max units the bag may hold. The count itself is never shown.
+  var decantMaxMap = {};
+  function decantKeyOf(brand, name) { return "d10||" + (String(brand || "") + "||" + String(name || "")).toLowerCase(); }
+  function decantMaxFor(brand, name) {
+    var m = decantMaxMap[decantKeyOf(brand, name)];
+    return typeof m === "number" ? Math.min(MAX_PER, m) : MAX_PER;
+  }
 
   function normStr(s) {
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
@@ -6390,6 +6441,26 @@ function closeAddToHome() {
     document.getElementById("bag-ship-progress").classList.toggle("unlocked", free);
   }
 
+  function renderBagPolicyNote(pay) {
+    var note = document.querySelector("#bag-drawer .bag-return-note");
+    if (!note) return;
+    var terms = '<a href="./terms/">Terms</a>';
+    var parts;
+    if (hasFullBottle()) {
+      var bottleReturn = "Unused bottles with intact seal returnable within 14 days of delivery";
+      if (hasDecant()) {
+        parts = ["Authentic", "Not affiliated with any brand", "Decants are final sale unless damaged or incorrect", bottleReturn];
+      } else {
+        parts = ["Authentic", "Not affiliated with any brand", bottleReturn];
+      }
+      if (pay >= SIGNATURE_CENTS) parts.push("Signature required on delivery ($150+ after discounts)");
+    } else {
+      parts = ["Hand-decanted from authentic bottles", "Not affiliated with any brand", "Decants are final sale unless damaged or incorrect"];
+    }
+    parts.push(terms);
+    note.innerHTML = parts.join(" · ");
+  }
+
   function renderDrawer() {
     var n = count();
     document.getElementById("bag-n").textContent = n ? "(" + n + ")" : "";
@@ -6425,14 +6496,14 @@ function closeAddToHome() {
       var st = document.createElement("div"); st.className = "bag-step";
       var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "\u2212"; minus.setAttribute("aria-label", "Decrease quantity"); minus.disabled = isBottle;
       var q = document.createElement("span"); q.className = "bag-q"; q.textContent = String(x.qty);
-      var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", isBottle ? "Only 1 available" : "Increase quantity"); plus.disabled = isBottle || x.qty >= MAX_PER || n >= MAX_TOTAL;
+      var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", isBottle ? "Only 1 available" : "Increase quantity"); plus.disabled = isBottle || x.qty >= MAX_PER || n >= MAX_TOTAL || (!isBottle && x.qty >= decantMaxFor(x.brand, x.name));
       var rm = document.createElement("button"); rm.type = "button"; rm.className = "bag-remove"; rm.textContent = "Remove";
       if (!isBottle) {
         minus.addEventListener("click", function () {
           if (x.qty > 1) { x.qty--; changed(); }
           else removeByShopper(x);
         });
-        plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL) { x.qty++; changed(); } });
+        plus.addEventListener("click", function () { if (x.qty < MAX_PER && count() < MAX_TOTAL && x.qty < decantMaxFor(x.brand, x.name)) { x.qty++; changed(); } });
       }
       rm.addEventListener("click", function () { removeByShopper(x); });
       st.appendChild(minus); st.appendChild(q); st.appendChild(plus);
@@ -6464,17 +6535,7 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
     document.getElementById("bag-total").textContent = money(pay + shipping);
     renderShippingProgress(pay, false);
-    var retNote = foot.querySelector(".bag-return-note");
-    if (retNote) {
-      var sig = hasFullBottle() && pay >= SIGNATURE_CENTS;
-      if (hasFullBottle() && hasDecant()) {
-        retNote.innerHTML = (sig ? "Signature required on delivery ($150+ order). " : "") + 'Full bottles: 14-day returns if unopened with seal intact. Decants are final sale. See our <a href="./terms/">Terms</a>.';
-      } else if (hasFullBottle()) {
-        retNote.innerHTML = (sig ? "Signature required on delivery ($150+ order). " : "") + '14-day returns on unopened bottles with inner seal intact. See our <a href="./terms/">Terms</a>.';
-      } else {
-        retNote.innerHTML = 'Decants are final sale except for damaged, leaking, missing or incorrect items. See our <a href="./terms/">Terms</a>.';
-      }
-    }
+    renderBagPolicyNote(pay);
   }
   var shipBaseRenderDrawer = renderDrawer;
   renderDrawer = function () {
@@ -6532,6 +6593,16 @@ function closeAddToHome() {
         var map = {};
         d.bottles.forEach(function (b) { if (b && b.id) map[b.id] = b; });
         bottleStatusMap = map;
+        if (Array.isArray(d.items)) {
+          var dm = {};
+          d.items.forEach(function (it) {
+            if (!it || typeof it.max_qty !== "number") return;
+            dm[decantKeyOf(it.brand, it.name)] = it.max_qty;
+            if (it.full_name) dm[decantKeyOf(it.brand, it.full_name)] = it.max_qty;
+          });
+          decantMaxMap = dm;
+          if (drawer.classList.contains("open")) renderDrawer();
+        }
         if (typeof window.fcBagDecorateCards === "function") window.fcBagDecorateCards();
         refreshPopupButtons();
       }).catch(function () {});
@@ -6628,10 +6699,11 @@ function closeAddToHome() {
       changed();
       return true;
     }
+    if (decantMaxFor(item.brand, item.name) < 1) return false;
     var k = keyOf(item.brand, item.name, "decant_10ml", "");
     var ex = null;
     bag.forEach(function (x) { if (keyOf(x.brand, x.name, x.kind, x.bottleId) === k) ex = x; });
-    if (ex) { if (ex.qty >= MAX_PER) return false; ex.qty++; ex.price = Number(item.travelPrice) || ex.price; if (item.img) ex.img = item.img; }
+    if (ex) { if (ex.qty >= MAX_PER || ex.qty >= decantMaxFor(item.brand, item.name)) return false; ex.qty++; ex.price = Number(item.travelPrice) || ex.price; if (item.img) ex.img = item.img; }
     else bag.push({ kind: "decant_10ml", bottleId: "", brand: item.brand, name: item.name, conc: item.concentration || "", size: "10ml", type: "", cap: "", price: Number(item.travelPrice) || 0, img: item.img || "", qty: 1 });
     changed();
     return true;
@@ -6646,14 +6718,12 @@ function closeAddToHome() {
   function bottleCardLabel(item) {
     var st = bottleKvStateOf(item);
     if (st && st.sold) return { text: "Sold", disabled: true };
-    if (st && st.held) return { text: "Held in checkout", disabled: true };
     if (isBottleInBag(item)) return { text: "In Bag \u2713", disabled: false };
     return { text: "Add to Bag", disabled: false };
   }
   function bottlePopupLabel(item) {
     var st = bottleKvStateOf(item);
     if (st && st.sold) return { text: "Sold", disabled: true };
-    if (st && st.held) return { text: "Held in checkout", disabled: true };
     if (isBottleInBag(item)) return { text: "In Bag — View Bag", disabled: false };
     var p = Number(item.sale || 0);
     var pText = (Math.round(p * 100) % 100 === 0) ? String(Math.round(p)) : p.toFixed(2);
@@ -6856,13 +6926,7 @@ function closeAddToHome() {
     document.getElementById("bag-shipping").textContent = freeShip ? "Free" : money(shipping);
     document.getElementById("bag-total").textContent = money(pay + shipping);
     renderShippingProgress(pay, true);
-    var retNote = foot.querySelector(".bag-return-note");
-    if (retNote && hasFullBottle()) {
-      var wantsSig = pay >= SIGNATURE_CENTS;
-      var hasSig = /^Signature required on delivery/.test(retNote.innerHTML);
-      if (wantsSig && !hasSig) retNote.innerHTML = "Signature required on delivery ($150+ order). " + retNote.innerHTML;
-      if (!wantsSig && hasSig) retNote.innerHTML = retNote.innerHTML.replace(/^Signature required on delivery \(\$150\+ order\)\. /, "");
-    }
+    renderBagPolicyNote(pay);
   }
   var dcBaseRenderDrawer = renderDrawer;
   renderDrawer = function () {
@@ -7260,7 +7324,7 @@ function closeAddToHome() {
       // BEGIN DISCOUNT CODES
       else if (res.d.code === "discount_code_invalid") { msg = res.d.error || "This code isn't valid."; dcClear(msg); var cp = document.getElementById("bag-code-panel"); if (cp) cp.hidden = false; }
       // END DISCOUNT CODES
-      else if (res.status === 409 && res.d.state === "held") msg = res.d.error || "Someone is checking out this bottle right now. It will be available again in about 30 minutes if they don't finish.";
+      else if (res.status === 409 && res.d.state === "insufficient_stock") msg = res.d.error || "Sorry, we don't have that many left of one of the items in your bag. Please lower the quantity and try again.";
       else if (res.status === 409) msg = "One of the items in your bag just sold out or is no longer available. Please remove it and try again.";
       else if (res.status === 400) msg = res.d.error || "We couldn't start checkout for this bag. Please review your items and try again.";
       else msg = "Checkout is temporarily unavailable. Please try again in a moment.";
@@ -7313,7 +7377,9 @@ function closeAddToHome() {
     document.getElementById("order-shipping").textContent = ship === 0 ? "Free" : money(ship);
     document.getElementById("order-total").textContent = total != null ? money(total) : "";
     orderModal.hidden = false;
+    try { if (typeof window.ambretteXTrackPurchase === "function") window.ambretteXTrackPurchase(total != null ? total / 100 : null, sidForPixel); } catch (e) {}
   }
+  var sidForPixel = null;
   var toast = document.getElementById("checkout-toast"), toastTimer = null;
   function hideToast() { toast.hidden = true; clearTimeout(toastTimer); }
   document.getElementById("checkout-toast-x").addEventListener("click", hideToast);
@@ -7323,19 +7389,32 @@ function closeAddToHome() {
     var state = ps.get("checkout");
     if (state === "success" && ps.get("session_id")) {
       var sid = ps.get("session_id");
-      fetch(CHECKOUT_API + "/order-status?session_id=" + encodeURIComponent(sid), { cache: "no-store" })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d && d.ok !== false && (d.paid === true || d.payment_status === "paid" || d.status === "complete")) {
-            bag = []; saveBag(); syncBtn(); renderDrawer();
-            showOrder(d);
-          } else {
-            document.getElementById("checkout-toast-text").textContent = "We couldn't confirm this payment yet. If you were charged, you'll still receive a receipt by email.";
-            toast.hidden = false;
-          }
-          cleanParams(["checkout", "session_id"]);
-        })
-        .catch(function () { cleanParams(["checkout", "session_id"]); });
+      sidForPixel = sid;
+      (function pollStatus(attempt) {
+        fetch(CHECKOUT_API + "/order-status?session_id=" + encodeURIComponent(sid), { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.pending && attempt < 6) {
+              setTimeout(function () { pollStatus(attempt + 1); }, 1200);
+              return;
+            }
+            if (d && d.address_ineligible) {
+              document.getElementById("checkout-toast-text").textContent = d.message || "We only ship to the contiguous United States and Washington, D.C. This order was cancelled and refunded in full.";
+              toast.hidden = false;
+            } else if (d && d.bottle_unavailable) {
+              document.getElementById("checkout-toast-text").textContent = d.message || "Sorry, an item in your order was just purchased by another customer. You have not been charged, and any pending authorization on your card will be released by your bank.";
+              toast.hidden = false;
+            } else if (d && d.ok !== false && !d.pending && (d.paid === true || d.payment_status === "paid" || d.status === "complete")) {
+              bag = []; saveBag(); syncBtn(); renderDrawer();
+              showOrder(d);
+            } else {
+              document.getElementById("checkout-toast-text").textContent = "We couldn't confirm this payment yet. If you were charged, you'll still receive a receipt by email.";
+              toast.hidden = false;
+            }
+            cleanParams(["checkout", "session_id"]);
+          })
+          .catch(function () { cleanParams(["checkout", "session_id"]); });
+      })(0);
     } else if (state === "canceled") {
       releaseOwnCheckout();
       toast.hidden = false;

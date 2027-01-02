@@ -354,7 +354,7 @@ function headCommon(root, title, desc, canonical, image, ogTitle) {
     + iconLinks(root) + '\n'
     + '<meta name="apple-mobile-web-app-title" content="Ambrette">\n'
     + '<style>\n' + baseCss(root) + PAGE_CSS + '</style>\n'
-    + require('./feed-discovery').feedLinks(IS_PREVIEW) + '</head>\n<body>\n' + THEME_BOOT;
+    + require('./feed-discovery').feedLinks(IS_PREVIEW) + require('./x-pixel.js') + '</head>\n<body>\n' + THEME_BOOT;
 }
 
 function notesList(item) {
@@ -479,7 +479,7 @@ function pageFor(item, slug, all) {
     + (aliases.length ? '<p class="dp-aka">Also searched as: ' + esc(aliases.map((a) => a.text).join(', ')) + '.</p>\n' : '')
     + '</section>\n'
     + '<section>\n<h2>Shipping &amp; returns</h2>\n'
-    + '<p class="dp-policy">Free US Ground shipping on orders of $49 or more after discounts; orders under $49 pay $5.00 flat-rate US Ground shipping. United States shipping only. Because each decant is freshly filled, decants are final sale except for items that arrive damaged, leaking, missing or incorrect. See our <a href="' + root + 'terms/">Terms</a>.</p>\n'
+    + '<p class="dp-policy">Free US Ground shipping on orders of $49 or more after discounts; orders under $49 pay $5.00 flat-rate US Ground shipping. Ships to the contiguous United States and Washington, D.C. only. Because each decant is freshly filled, decants are final sale except for items that arrive damaged, leaking, missing or incorrect. See our <a href="' + root + 'terms/">Terms</a>.</p>\n'
     + '</section>\n'
     + (more.length ? "<section class=\"dc-more\" id=\"more-decants\"><h2>More decants</h2>" + cardGrid(more, root) + "</section>\n" : "")
     + '</main>\n'
@@ -522,7 +522,7 @@ function indexPage(all) {
   const root = '../';
   const url = SITE + '/decants/';
   const title = '10ml Decants | Ambrette';
-  const desc = 'Shop authentic 10ml fragrance decants, hand-decanted into glass sprays. Free US shipping on orders of $49 or more.';
+  const desc = 'Shop authentic 10ml fragrance decants, hand-decanted into glass sprays. Free shipping on orders of $49 or more after discounts.';
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',

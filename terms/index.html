@@ -94,6 +94,43 @@
 <meta name="apple-mobile-web-app-title" content="Ambrette">
 <link rel="alternate" type="application/json" title="Ambrette product feed (JSON)" href="https://ambrette-checkout.5csw8mhymb.workers.dev/products.json">
 <link rel="alternate" type="application/rss+xml" title="Ambrette product feed (XML)" href="https://ambrette-checkout.5csw8mhymb.workers.dev/feed.xml">
+<!-- BEGIN X (TWITTER) CONVERSION PIXEL -->
+<!-- X (Twitter) conversion tracking base and event code.
+     This block is the single configuration; scripts/x-pixel.js copies it to generated pages. -->
+<script>
+(function () {
+  var AMBRETTE_X_PIXEL = { id: "rp29x", purchaseEventId: "tw-rp29x-rp29z" };
+  var loaded = false, fired = {};
+  function loadBase() {
+    if (!AMBRETTE_X_PIXEL.id || loaded) return;
+    loaded = true;
+    !function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+    },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+    a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+    window.twq('config', AMBRETTE_X_PIXEL.id);
+  }
+  window.ambretteXTrackPurchase = function (value, conversionId) {
+    if (!AMBRETTE_X_PIXEL.id || !conversionId) return;
+    if (typeof value !== "number" || !isFinite(value)) return;
+    var storageKey = "ambrette-x-purchase:" + conversionId;
+    var seen = !!fired[storageKey];
+    try { if (window.localStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    try { if (window.sessionStorage.getItem(storageKey)) seen = true; } catch (e) {}
+    if (seen) return;
+    loadBase();
+    fired[storageKey] = true;
+    try { window.localStorage.setItem(storageKey, "1"); } catch (e) {}
+    try { window.sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+    window.twq('event', AMBRETTE_X_PIXEL.purchaseEventId || 'Purchase', {
+      value: Math.round(value * 100) / 100,
+      currency: "USD",
+      conversion_id: conversionId
+    });
+  };
+  if (AMBRETTE_X_PIXEL.id) loadBase();
+})();
+</script>
+<!-- END X (TWITTER) CONVERSION PIXEL -->
 </head>
 <body>
 <script>
@@ -107,11 +144,11 @@
 <main>
   <h2>Terms of Service</h2>
   <p class="updated">Ambrette Store</p>
-  <p class="updated">Last updated: December 29, 2026</p>
+  <p class="updated">Last updated: January 1, 2027</p>
 
   <section>
     <h3>About These Terms</h3>
-    <p>These Terms apply to every order with Ambrette Store. That includes orders placed through online checkout and orders arranged by text or email. Orders arranged by text or email are paid through a secure Stripe payment link, where you'll be asked to agree to these Terms before you pay. By placing an order, you agree to these Terms.</p>
+    <p>These Terms apply to every order with Ambrette Store. That includes orders placed through online checkout and orders arranged by text or email. Orders arranged by text or email are paid through a secure Stripe payment link. By paying, you agree to these Terms.</p>
   </section>
   <section>
     <h3>Independent Decant Disclaimer</h3>
@@ -136,9 +173,13 @@
     <p>Fragrances contain ingredients that can irritate sensitive skin. If you have allergies or sensitive skin, please check the ingredient list on the original bottle or ask us before ordering, and consider trying a small amount on a patch of skin first. Stop using any fragrance that irritates your skin. This doesn't limit your rights if a product is defective.</p>
   </section>
   <section>
+    <h3>Product Safety</h3>
+    <p>Fragrances contain alcohol and fragrance ingredients that can irritate skin. Test on a small area of skin first, and stop use if irritation occurs. Keep fragrances away from eyes, children, and open flame. Our decants are hand-transferred from authentic bottles, and ingredient lists are from the original manufacturer.</p>
+  </section>
+  <section>
     <h3>Pricing &amp; Payments</h3>
     <p>All prices are in USD. Applicable California sales tax is added at checkout for California orders. Payments are processed securely through Stripe; charges appear on your statement as <strong>AMBRETTE.STORE</strong> (Ambrette Store).</p>
-    <p>From time to time we run sales, such as The New Year Event: 15% off 10ml decants through Thursday, January 7, 2027, at 11:59 PM Pacific Time. Sales apply automatically at checkout, only to the items named in the sale, and never to shipping. We don't offer promo codes at checkout. If a discount doesn't show up the way the sale described, email us and we'll fix it.</p>
+    <p>From time to time we run sales, such as The New Year Event: 15% off 10ml decants through Thursday, January 7, 2027, at 11:59 PM Pacific Time. Sales apply automatically at checkout, only to the items named in the sale, and never to shipping. Discount codes can be entered in the bag before checkout. A code applies only as described when it is issued. If a discount doesn't show up the way the sale described, email us and we'll fix it.</p>
   </section>
   <section>
     <h3>Shipping</h3>
